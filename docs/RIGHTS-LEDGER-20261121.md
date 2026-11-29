@@ -125,3 +125,9 @@
 | `public/assets/certificate-frame-20261122.webp` | Codex 기본 imagegen(GPT 이미지), 풍선·바람개비·공기 펌프·구름 도시 수채 테두리. 글자 없음, 1회 생성, 1800×1273, 146,200 bytes | 2026-11-22. 원본 `assets/generated/certificate-20261122.png`, 프롬프트 `assets/generated/PROMPT-15.txt` | 생성 도구·외장 파일 직접 확인. 기존 Codex 사용자 확인(2026-11-21), 요금제 증빙 대기는 유지 |
 
 - 추가 뒤 전체36줄, 확인됨29줄·근거 약함7줄·출처 미확인0줄. 기존 대기 항목은 그대로입니다.
+
+### 2026-11-30 지도 고도화 추가
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/map-airship/balloon.webp`, `base.webp`, `base-deflated.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성 시트(열기구에 탄 주인공·여우, 풍선 악당 본거지, 바람 빠진 본거지). 참고 그림은 이 프로젝트의 지도·주인공·솔이·악당 스프라이트. 글자 없음, 투명 배경 | 원본 `references/map-upgrade-20261130/airships-sheet.png`(2172×724), 잘라서 webp 변환. 내장 임시 원본은 적용 확인 뒤 삭제 | 확인됨 |

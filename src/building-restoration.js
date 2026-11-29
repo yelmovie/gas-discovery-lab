@@ -63,11 +63,13 @@ export function buildingReveal(reduced, ids=[]) {
   let start;
   return now => {
     start ??= now;
-    const eased=clamp01((now-start-120)/1150);
+    const eased=clamp01((now-start-120)/1700);
     return id=>!reduced&&ids.includes(id)?1-(1-eased)**3:1;
   };
 }
-export function paintRestoredBuildings(ctx,{width,height,completed,progress=()=>1}) {
+export function paintRestoredBuildings(ctx,{width,height,completed,progress=()=>1,background=null}) {
+  // Unrestored facades turn grey; the colour comes back with the restoration progress (canvas filter where supported).
+  const grey=Boolean(background)&&'filter' in ctx,dim=grey?.45:1;
   const count=facades.reduce((n,[id])=>n+(completed(id)?progress(id):0),0);
   ctx.save();ctx.scale(width/850,height/478);
   if(count<facades.length){ctx.fillStyle=`rgba(14,36,49,${(night ? .19 : .105)*(1-count/facades.length)})`;ctx.fillRect(0,0,850,478);}
@@ -75,9 +77,10 @@ export function paintRestoredBuildings(ctx,{width,height,completed,progress=()=>
   for(const [id,shape,lights,[x,y,kind]] of facades){
     const on=completed(id),amount=on?progress(id):0;
     ctx.save();ctx.beginPath();shape.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.clip();
+    if(grey&&amount<1){ctx.filter=`grayscale(${1-amount}) brightness(${1-.1*(1-amount)})`;ctx.drawImage(background,0,0,850,478);ctx.filter='none';}
     const shade=ctx.createLinearGradient(x,y-64,x,y+70);
-    shade.addColorStop(0,`rgba(21,44,56,${(night ? .55 : .49)*(1-amount)})`);
-    shade.addColorStop(1,`rgba(27,43,48,${(night ? .73 : .62)*(1-amount)})`);
+    shade.addColorStop(0,`rgba(21,44,56,${(night ? .55 : .49)*(1-amount)*dim})`);
+    shade.addColorStop(1,`rgba(27,43,48,${(night ? .73 : .62)*(1-amount)*dim})`);
     ctx.fillStyle=shade;ctx.fillRect(0,0,850,478);
     if(amount>0){
       ctx.globalAlpha=amount;
@@ -92,6 +95,8 @@ export function paintRestoredBuildings(ctx,{width,height,completed,progress=()=>
     if(amount>0){ctx.save();ctx.globalAlpha=amount;detail(ctx,x,y,kind);ctx.restore();}
     if(on&&amount<1){ctx.save();const glow=Math.sin(amount*Math.PI);halo(ctx,x,y,64,'255,220,137',.52*glow);ctx.restore();}
     if(on&&amount<1)active=Math.max(active,Math.sin(amount*Math.PI));
+    // A golden ripple spreads from the facility while its colour returns.
+    if(on&&amount<1){const r=14+amount*120,fade=Math.sin(amount*Math.PI);ctx.save();ctx.strokeStyle=`rgba(255,214,110,${.9*fade})`;ctx.lineWidth=3+7*(1-amount);ctx.beginPath();ctx.ellipse(x,y+20,r,r*.62,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=`rgba(255,248,214,${.7*fade})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y+20,r*.78,r*.48,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
   }
   // Light gathers in the common square as records accumulate, even when animation is disabled.
   if(count>0)halo(ctx,meeting[0],meeting[1],count===facades.length?130:Math.max(1,16*count),'255,222,141',.024*count+active*.14);

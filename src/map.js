@@ -3,7 +3,7 @@ import { mountMapEncounters } from './map-encounters.js';
 import { encounterLook,encounterStage,loadEncounterActor,drawEncounterActor } from './map-encounter-theme.js';
 import { buildingReveal, paintRestoredBuildings } from './building-restoration.js';
 import { drawMapSprite } from './map-sprite.js';
-import {bindDirectionPad,MAP_VECTORS} from './map-controls.js';
+import {loadAirshipArt,createFlight,stepFlight,drawBalloon,drawTubes,createSpinners,mountVillainBase} from './map-airship.js';
 import { narration, voiceForText } from './game-voices.js';
 import { voiceLines } from './voice-lines.js';
 import {mountRepair} from './map-repair.js';
@@ -27,16 +27,10 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  const map=validateMap(geometry);
  if(background.naturalWidth!==map.width||background.naturalHeight!==map.height)throw new Error('배경 크기');
  host.innerHTML=`
-  <canvas class="map-canvas" tabindex="0" aria-label="연구 마을. 길을 누르거나 방향키와 WASD로 걸어요. 시설 앞에서 Enter로 들어가요."></canvas>
+  <canvas class="map-canvas" tabindex="0" aria-label="연구 마을. 시설 이름을 누르면 열기구로 날아가요. 길을 누르거나 방향키와 WASD로 걸어요. 시설 앞에서 Enter로 들어가요."></canvas>
   <div class="map-labels"></div>
-  <section class="map-controls" aria-label="지도 이동">
+  <section class="map-controls" aria-label="지도 이동" hidden>
    <div class="map-controls-body">
-    <div class="map-dpad" role="group" aria-label="이동 방향">
-     <button data-dir="up" aria-label="위로 이동">${icon('arrow')}</button>
-     <button data-dir="left" aria-label="왼쪽으로 이동">${icon('arrow')}</button>
-     <button data-dir="down" aria-label="아래로 이동">${icon('arrow')}</button>
-     <button data-dir="right" aria-label="오른쪽으로 이동">${icon('arrow')}</button>
-    </div>
     <button class="map-tool map-recenter" aria-label="내 위치로" title="내 위치로" hidden>${icon('target')}</button>
    </div>
   </section>
@@ -52,7 +46,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  if(ctx.save.settings.adminUnlockAll||STAGES.some(s=>completeStage(ctx.save,s.id)))mountRepair(host,{signal:ctx.signal,state:ctx.save,save:()=>ctx.persist(),preview:ctx.save.settings.adminUnlockAll,available:STAGES.map((s,i)=>({id:i,label:s.name,stage:s.id})).filter(s=>ctx.save.settings.adminUnlockAll||completeStage(ctx.save,s.stage))});
  const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),next=host.querySelector('.map-next'),speech=host.querySelector('.map-speech'),companion=host.querySelector('.map-companion');
  const returnBuilding=map.buildings.find(b=>b.id===ctx.returnFrom);let position=returnBuilding?{x:returnBuilding.return[0],y:returnBuilding.return[1]}:{...map.spawn};if(!canStand(map,position))position={...map.spawn};
- let follower={x:position.x-34,y:position.y+17},trail=[{...position}],path=[],goal=null,dir=0,walking=false,time=0,lastTime=0,frame=0,width=0,height=0,scale=1,cam={x:0,y:0},entered=false,stepWait=0;
+ let follower={x:position.x-34,y:position.y+17},trail=[{...position}],path=[],goal=null,flight=null,lift=0,dir=0,walking=false,time=0,lastTime=0,frame=0,width=0,height=0,scale=1,cam={x:0,y:0},entered=false,stepWait=0;
  const held=new Set(),reduced=ctx.save.settings.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const camera=createMapCamera({width:map.width,height:map.height,baseZoom:w=>w<1000?1.1:1.2,focusY:.53,reduced:()=>ctx.save.settings.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches});
  // An open achievement card or card album makes #app inert: keys, the direction pad and the camera wait like under a dialog.
@@ -70,11 +64,13 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   return [{...encounterStage(i,s.id,s.name,p),patrolRadius:18}];
  });
  const restoredIds=ctx.takeRestorations?.()??[];
+ const airship=loadAirshipArt(),spinners=createSpinners(),defeated=()=>STAGES.filter(s=>ctx.save.mapHits?.[s.id]===3).length;
+ const villainBase=mountVillainBase(host,{defeated:defeated(),still:()=>reduced,signal:ctx.signal});
  const encounters=mountMapEncounters({requiredFoes:0,host,clearStage:()=>restoredIds.filter(id=>id!=='core').at(-1),stages:encounterStages,progress:ctx.save.mapHits,
   // A villain's third hit wins its achievement card: it opens once the exit has played, or after a dialog that opened meanwhile.
   // The card is marked before the save is announced, so the header keeps its slot empty until the card lands.
   // The card also waits for the villain's exit line to finish (at most 6 s), so the reveal never talks over it.
-  onSave:patch=>{const before=ctx.save.mapHits,lineCap=performance.now()+6000;ctx.save.mapHits={...before,...patch};awardRewardCards(before,ctx.save.mapHits,{delay:reduced?520:760,hits:()=>ctx.save.mapHits,state:()=>ctx.signal.aborted?'gone':document.querySelector('dialog[open]')||performance.now()<lineCap&&narration.state.status==='playing'&&isVillain(narration.state.id)?'wait':'open'});ctx.persist();},
+  onSave:patch=>{const before=ctx.save.mapHits,lineCap=performance.now()+6000;ctx.save.mapHits={...before,...patch};const gone=defeated();setTimeout(()=>{if(!ctx.signal.aborted)villainBase.set(gone);},reduced?0:450);awardRewardCards(before,ctx.save.mapHits,{delay:reduced?520:760,hits:()=>ctx.save.mapHits,state:()=>ctx.signal.aborted?'gone':document.querySelector('dialog[open]')||performance.now()<lineCap&&narration.state.status==='playing'&&isVillain(narration.state.id)?'wait':'open'});ctx.persist();},
   // A card that is due holds the villains, so the all-villains finale always follows the card.
   blocked:()=>blocked()||rewardCardDue(),reduced:()=>reduced,tone:encounterTone,voice:text=>{const line=voiceLines.find(l=>l.text===text);if(!line)return;const free=()=>narration.state.status!=='playing'||isVillain(narration.state.id),say=()=>afterVoice(free,()=>narration.play(line.id),ctx.signal,true);
    // The exit line starts 300 ms after the third hit lands (the hit cue sits 90 ms after the press).
@@ -86,7 +82,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  const isRestored=id=>id==='core'?ctx.save.finaleCompleted:completeStage(ctx.save,id);
  const landscape=document.createElement('canvas');landscape.width=map.width;landscape.height=map.height;
  const land=landscape.getContext('2d');let lastRestoration=null;
- const guardLabels=mapLabelGuard(host,'.building-label','.global-controls button,.map-dpad button,.map-tool,.map-next,.map-companion,.map-speech,.map-repair[open],.map-repair summary');
+ const guardLabels=mapLabelGuard(host,'.building-label','.global-controls button,.villain-gauge,.map-tool,.map-next,.map-companion,.map-speech,.map-repair[open],.map-repair summary');
  host.addEventListener('toggle',event=>{if(event.target.matches('.map-repair'))guardLabels();},{capture:true,signal:ctx.signal});
  const labels=new Map();const completed=()=>STAGES.filter(s=>completeStage(ctx.save,s.id)).length;
  const allDone=()=>completed()===5;
@@ -99,20 +95,21 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  function hideHint(){speech.hidden=true;companion.setAttribute('aria-expanded','false');guardLabels();}
  function guideBusy(busy){
   if(busy===next.hasAttribute('aria-busy'))return;
-  if(busy){next.setAttribute('aria-busy','true');next.setAttribute('aria-disabled','true');next.textContent='길을 따라 이동 중…';}
+  if(busy){next.setAttribute('aria-busy','true');next.setAttribute('aria-disabled','true');next.textContent='열기구로 이동 중…';}
   else{next.removeAttribute('aria-busy');next.removeAttribute('aria-disabled');next.innerHTML=nextLabel;}
  }
- function cancelRoute(){path=[];goal=null;guideBusy(false);}
+ // A balloon ride is never cut short: it only pauses under a dialog and always lands at the door.
+ function cancelRoute(){if(flight)return;path=[];goal=null;guideBusy(false);}
  function canVisit(id){return id==='core'?allDone()||ctx.save.settings.adminUnlockAll:isStageOpen(ctx.save,STAGES.findIndex(s=>s.id===id));}
  function routeTo(id,guided=false){
-  if(entered||document.hidden||document.querySelector('dialog[open]')||host.querySelector('.map-repair[open]')||(guided&&next.hasAttribute('aria-busy')))return;
+  if(flight||entered||document.hidden||document.querySelector('dialog[open]')||host.querySelector('.map-repair[open]')||(guided&&next.hasAttribute('aria-busy')))return;
   cancelRoute();
   if(!canVisit(id)){tryEnter(id);return;}
-  const b=map.buildings.find(b=>b.id===id),[x,y]=map.nodes[b.entry],result=findPath(map,position,{x,y});
-  if(!result){hint('그곳까지 갈 길을 찾지 못했어요. 흙길이나 다른 입구를 눌러 보아요.');return;}
-  held.clear();path=result;goal=id;hideHint();narration.stop();follow();
-  syncTools();sound();if(guided)guideBusy(true);
+  const b=map.buildings.find(b=>b.id===id),[x,y]=map.nodes[b.entry];
+  held.clear();hideHint();narration.stop();follow();
+  syncTools();sound();
   if(reduced){position={x,y};tryEnter(id);return;}
+  flight=createFlight(position,{x,y},id);guideBusy(true);announce(`열기구를 타고 ${b.id==='core'?'중앙 공기 코어':STAGES.find(s=>s.id===id).name}로 날아가요.`);
   canvas.focus({preventScroll:true});
  }
  function tryEnter(id){if(entered)return;cancelRoute();const index=STAGES.findIndex(s=>s.id===id),allowed=canVisit(id);
@@ -133,7 +130,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   const pin=current||!open;
   const contents=pin?icon(current?'target':'lock'):`${done?icon('check'):''}<span>${name}</span>`;
   const label=button(contents,()=>routeTo(b.id,current),`building-label ${done?'restored':open?'open':'locked'}${current?' current':''}${pin?' map-pin':''}`);
-  label.setAttribute('aria-label',`${name} · ${done?'복구됨':open?'걸어가기':'잠김 안내'}`);
+  label.setAttribute('aria-label',`${name} · ${done?'복구됨, 열기구로 가기':open?'열기구로 가기':'잠김 안내'}`);
   label.title=name;
   mapLabels.append(label);
   labels.set(b.id,label);
@@ -142,25 +139,24 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  next.classList.toggle('map-next-cue',!teacher);
  const nextLabel=teacher?`${targetName} 바로 입장 ${icon('skip')}`:`${targetName}로 가기 ${icon('arrow')}`;
  next.innerHTML=nextLabel;
- next.onclick=()=>{if(teacher&&!ctx.save.finaleCompleted){const b=map.buildings.find(b=>b.id===nextId());position={x:map.nodes[b.entry][0],y:map.nodes[b.entry][1]};path=[];sound();tryEnter(b.id);return;}routeTo(nextId(),true);};
+ next.onclick=()=>{if(flight)return;if(teacher&&!ctx.save.finaleCompleted){const b=map.buildings.find(b=>b.id===nextId());position={x:map.nodes[b.entry][0],y:map.nodes[b.entry][1]};path=[];sound();tryEnter(b.id);return;}routeTo(nextId(),true);};
  const handButton=host.querySelector('.map-hand'),overviewButton=host.querySelector('.map-overview'),recenter=host.querySelector('.map-recenter');
  function syncTools(){
   const hand=camera.mode==='hand',overview=camera.mode==='overview';
   handButton.setAttribute('aria-pressed',String(hand));overviewButton.setAttribute('aria-pressed',String(overview));
   overviewButton.setAttribute('aria-label',overview?'이전 지도 보기':'지도 전체 보기');overviewButton.title=overviewButton.getAttribute('aria-label');
-  recenter.hidden=!hand;canvas.classList.toggle('hand-on',hand);
+  recenter.hidden=!hand;recenter.closest('.map-controls').hidden=!hand;canvas.classList.toggle('hand-on',hand);
  }
  function follow(){clearPointer();if(camera.mode!=='follow'){camera.follow(position);syncTools();}}
  handButton.onclick=()=>{if(blocked())return;clearPointer();cancelRoute();held.clear();camera.hand(position);sound();syncTools();announce(camera.mode==='hand'?'손 모드예요. 지도를 끌어서 둘러봐요.':'걷기 모드예요. 길을 누르면 걸어가요.');};
  overviewButton.onclick=()=>{if(blocked())return;clearPointer();cancelRoute();held.clear();camera.overview(position);sound();syncTools();};
  recenter.onclick=()=>{clearPointer();cancelRoute();follow();canvas.focus({preventScroll:true});};
  companion.onclick=()=>{cancelRoute();if(!speech.hidden){hideHint();if(!isVillain(narration.state.id))narration.stop();return;}hint(ctx.save.finaleCompleted?'복구된 시설에 들어가 다시 탐구할 수 있어요.':`다음은 ${targetName}예요. 시설 이름이나 흙길을 누르면 같이 걸어가요. 방향키로도 걸을 수 있어요.`);};
- const onKey=e=>{if(e.type==='keyup'){held.delete(e.code);return;}if(blocked()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};if(keys[e.code]){e.preventDefault();cancelRoute();follow();held.add(e.code);}if(e.code==='Enter'&&e.type==='keydown'&&!e.repeat&&!e.target.closest('button,a')){const b=map.buildings.find(b=>distance(position,{x:map.nodes[b.entry][0],y:map.nodes[b.entry][1]})<48);if(b)tryEnter(b.id);}};
+ const onKey=e=>{if(e.type==='keyup'){held.delete(e.code);return;}if(flight||blocked()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};if(keys[e.code]){e.preventDefault();cancelRoute();follow();held.add(e.code);}if(e.code==='Enter'&&e.type==='keydown'&&!e.repeat&&!e.target.closest('button,a')){const b=map.buildings.find(b=>distance(position,{x:map.nodes[b.entry][0],y:map.nodes[b.entry][1]})<48);if(b)tryEnter(b.id);}};
  window.addEventListener('keydown',onKey,{signal:ctx.signal});window.addEventListener('keyup',onKey,{signal:ctx.signal});
  window.addEventListener('blur',()=>{held.clear();cancelRoute();},{signal:ctx.signal});document.addEventListener('visibilitychange',()=>{held.clear();cancelRoute();lastTime=0;},{signal:ctx.signal});
- bindDirectionPad(host,'[data-dir]',b=>b.dataset.dir,{signal:ctx.signal,blocked,press:d=>{cancelRoute();follow();held.add(d);},release:d=>held.delete(d),tap:d=>{cancelRoute();follow();const v=MAP_VECTORS[d];position=movePoint(map,position,v.x*10,v.y*10);}});
  function walkTo(e){
-  cancelRoute();const rect=canvas.getBoundingClientRect(),target=camera.world({x:e.clientX-rect.left,y:e.clientY-rect.top});const result=findPath(map,position,target);
+  if(flight)return;cancelRoute();const rect=canvas.getBoundingClientRect(),target=camera.world({x:e.clientX-rect.left,y:e.clientY-rect.top});const result=findPath(map,position,target);
   if(result){path=result;goal=null;held.clear();hideHint();narration.stop();follow();if(reduced){position=result.at(-1);path=[];}}
   else hint('그곳은 걸을 수 없어요. 밝은 흙길이나 시설 이름을 눌러 주세요.');
   canvas.focus({preventScroll:true});
@@ -193,24 +189,33 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  function draw(now){if(ctx.signal.aborted)return;const dt=lastTime?Math.min((now-lastTime)/1000,.04):0;lastTime=now;time+=dt;
   const paused=Boolean(document.querySelector('dialog[open]')||host.querySelector('.map-repair[open]')||host.closest('[inert]'))||document.hidden;
   if(paused){held.clear();cancelRoute();walking=false;stepWait=0;}else{
-   const before={...position};let dx=0,dy=0;for(const code of held){if(['ArrowUp','KeyW','up'].includes(code))dy--;if(['ArrowDown','KeyS','down'].includes(code))dy++;if(['ArrowLeft','KeyA','left'].includes(code))dx--;if(['ArrowRight','KeyD','right'].includes(code))dx++;}
+   const before={...position};let dx=0,dy=0;
+   if(flight){const p=stepFlight(flight,dt);position={x:p.x,y:p.y};lift=p.lift;walking=false;stepWait=0;if(flight.t>=1){const id=flight.id;flight=null;lift=0;held.clear();follower={x:position.x-34,y:position.y+17};trail=[{...position}];guideBusy(false);tryEnter(id);}}
+   else{for(const code of held){if(['ArrowUp','KeyW','up'].includes(code))dy--;if(['ArrowDown','KeyS','down'].includes(code))dy++;if(['ArrowLeft','KeyA','left'].includes(code))dx--;if(['ArrowRight','KeyD','right'].includes(code))dx++;}
    if(dx||dy){const length=Math.hypot(dx,dy);position=movePoint(map,position,dx/length*185*dt,dy/length*185*dt);}
    else if(path.length){const target=path[0],d=distance(position,target);if(d<5){position={...target};path.shift();}else position=movePoint(map,position,(target.x-position.x)/d*185*dt,(target.y-position.y)/d*185*dt);}
-   walking=distance(before,position)>.05;
+   walking=!flight&&!lift&&distance(before,position)>.05;
    // Footsteps every 0.3 s while the walker really moves (held keys, pad or a tapped route); none when a wall stops it.
    if(walking){stepWait-=dt;if(stepWait<=0){stepWait=.3;footstep();}}else stepWait=0;
    if(walking){const dx=position.x-before.x,dy=position.y-before.y;dir=Math.abs(dx)>Math.abs(dy)?dx>0?2:1:dy>0?0:3;if(distance(trail.at(-1),position)>5)trail.push({...position});if(trail.length>80)trail.shift();let d=0,target=trail[0];for(let i=trail.length-1;i>0;i--){d+=distance(trail[i],trail[i-1]);if(d>59){target=trail[i-1];break;}}follower={...target};}
+   }
    if(goal&&!path.length){const b=map.buildings.find(b=>b.id===goal);if(distance(position,{x:map.nodes[b.entry][0],y:map.nodes[b.entry][1]})<35)tryEnter(goal);else cancelRoute();}
    if(entered||ctx.signal.aborted)return;
   }
   if(!paused)camera.update(position,dt);
   scale=camera.scale;cam.x=-camera.x;cam.y=-camera.y;
   g.clearRect(0,0,width,height);g.imageSmoothingEnabled=false;const progress=reveal(now),key=restoredIds.map(id=>progress(id)).join('|');
-  if(key!==lastRestoration){land.clearRect(0,0,map.width,map.height);paintRestoredBuildings(land,{width:map.width,height:map.height,completed:isRestored,progress});lastRestoration=key;}
+  if(key!==lastRestoration){land.clearRect(0,0,map.width,map.height);paintRestoredBuildings(land,{width:map.width,height:map.height,completed:isRestored,progress,background});lastRestoration=key;}
   g.drawImage(background,-cam.x,-cam.y,map.width*scale,map.height*scale);g.drawImage(landscape,-cam.x,-cam.y,map.width*scale,map.height*scale);
+  const project=p=>({x:p.x*scale-cam.x,y:p.y*scale-cam.y});
+  drawTubes(g,airship,{project,scale,time,restored:isRestored,still:reduced});
+  spinners(g,airship,{background,landscape,project,scale,dt:paused?0:dt,restored:isRestored,amount:progress,cam,size:map,still:reduced});
+  villainBase.draw(g,airship,{project,scale,now});
   for(const b of map.buildings){const done=b.id==='core'?ctx.save.finaleCompleted:completeStage(ctx.save,b.id);if(done||b.id===nextId()){const [x,y]=map.nodes[b.entry];g.beginPath();g.ellipse(x*scale-cam.x,y*scale-cam.y,34*scale,12*scale,0,0,Math.PI*2);g.fillStyle=done?'rgba(171,230,152,.55)':'rgba(255,220,112,.65)';g.fill();}const resident=residents.get(b.id);if(resident?.image.complete&&resident.image.naturalWidth){const h=66*scale,w=h*resident.image.naturalWidth/resident.image.naturalHeight,bob=reduced?0:Math.sin(time*2.2+b.label[0])*1.6*scale,px=resident.point.x*scale-cam.x,py=resident.point.y*scale-cam.y;g.save();g.globalAlpha=.28;g.fillStyle='#1d2b22';g.beginPath();g.ellipse(px,py,w*.34,5*scale,0,0,Math.PI*2);g.fill();g.restore();g.drawImage(resident.image,px-w/2,py-h+bob,w,h);}const label=labels.get(b.id),lx=b.label[0]*scale-cam.x,ly=b.label[1]*scale-cam.y;label.style.visibility=lx<-60||lx>width+60||ly<-60||ly>height+60?'hidden':'';label.style.left=`${Math.max(86,Math.min(width-86,lx))}px`;label.style.top=`${Math.max(98,Math.min(height-(width<600?254:150),ly))}px`;}
-  const reactions=encounters.update({hero:position,ally:follower,project:p=>({x:p.x*scale-cam.x,y:p.y*scale-cam.y}),scale,now});
-  if(position.y<=follower.y){drawStudent(position,reactions.hero);drawSoli(follower,reactions.ally);}else{drawSoli(follower,reactions.ally);drawStudent(position,reactions.hero);}
+  const riding=Boolean(flight);
+  const reactions=encounters.update({hero:riding?null:position,ally:riding?null:follower,project,scale,now});
+  if(riding&&drawBalloon(g,airship,project(position),lift,scale,time,reduced)){}
+  else if(position.y<=follower.y){drawStudent(position,reactions.hero);drawSoli(follower,reactions.ally);}else{drawSoli(follower,reactions.ally);drawStudent(position,reactions.hero);}
   const labelView=`${width},${height},${scale},${cam.x},${cam.y}`;
   if(lastLabelView!==labelView){lastLabelView=labelView;guardLabels();}
   const sx=follower.x*scale-cam.x,sy=follower.y*scale-cam.y;
