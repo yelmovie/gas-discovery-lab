@@ -131,3 +131,4 @@
 | 파일 | 도구·소재 | 원본·기록 | 상태 |
 |---|---|---|---|
 | `public/assets/map-airship/balloon.webp`, `base.webp`, `base-deflated.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성 시트(열기구에 탄 주인공·여우, 풍선 악당 본거지, 바람 빠진 본거지). 참고 그림은 이 프로젝트의 지도·주인공·솔이·악당 스프라이트. 글자 없음, 투명 배경 | 원본 `references/map-upgrade-20261130/airships-sheet.png`(2172×724), 잘라서 webp 변환. 내장 임시 원본은 적용 확인 뒤 삭제 | 확인됨 |
+| `public/assets/map-airship/` 2차 보강 18장(`gauge-frame`, `gauge-full`, `gauge-flat`, `base-sag`, `puff-a`, `puff-b`, `plug`, `sparkle`, `tube`, `joint`, `capsule`, `pinwheel`, `pole`, `btn-balloon`, `btn-boots`, `pad`, `dot`, `flame`) | Codex 기본 imagegen(GPT 이미지), 시트 4회 생성. 참고 그림은 이 프로젝트의 지도·1차 비행선 시트·악당 스프라이트. 글자 없음, 투명 배경 | 원본 `references/map-upgrade-20261130/gauge-sheet.png`, `base-sheet.png`, `tube-sheet.png`, `ride-sheet.png`. 알파 섬 단위로 잘라 webp 변환. 내장 임시 원본은 적용 확인 뒤 삭제 | 확인됨 |

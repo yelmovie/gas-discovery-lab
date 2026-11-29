@@ -1,9 +1,9 @@
 import { createMapCamera, bindMapCameraPointer, mapLabelGuard } from './map-camera.js';
 import { mountMapEncounters } from './map-encounters.js';
 import { encounterLook,encounterStage,loadEncounterActor,drawEncounterActor } from './map-encounter-theme.js';
-import { buildingReveal, paintRestoredBuildings } from './building-restoration.js';
+import { buildingReveal, paintRestoredBuildings, restorationZones } from './building-restoration.js';
 import { drawMapSprite } from './map-sprite.js';
-import {loadAirshipArt,createFlight,stepFlight,drawBalloon,drawTubes,createSpinners,mountVillainBase} from './map-airship.js';
+import {loadAirshipArt,createFlight,stepFlight,drawFlight,drawPad,createTubes,createSpinners,drawRestoreSparkles,mountVillainBase,mountVehicles} from './map-airship.js';
 import { narration, voiceForText } from './game-voices.js';
 import { voiceLines } from './voice-lines.js';
 import {mountRepair} from './map-repair.js';
@@ -22,6 +22,8 @@ bindRewardSound(cue);
 // otherwise it is skipped (the bubble still shows). A guide line that arrives while a villain speaks waits the same way.
 const VILLAIN='바람 훼방꾼',isVillain=id=>voiceLines.find(l=>l.id===id)?.speaker===VILLAIN;
 function afterVoice(ready,go,signal,skip=false){const until=performance.now()+2000;(function check(){if(signal.aborted)return;if(ready())go();else if(performance.now()<until)setTimeout(check,100);else if(!skip)go();})();}
+// How a tapped facility is reached. It lasts for the session and is never saved.
+let vehicle='balloon';
 export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  if(ctx.signal.aborted)return;
  const map=validateMap(geometry);
@@ -29,13 +31,9 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  host.innerHTML=`
   <canvas class="map-canvas" tabindex="0" aria-label="연구 마을. 시설 이름을 누르면 열기구로 날아가요. 길을 누르거나 방향키와 WASD로 걸어요. 시설 앞에서 Enter로 들어가요."></canvas>
   <div class="map-labels"></div>
-  <section class="map-controls" aria-label="지도 이동" hidden>
-   <div class="map-controls-body">
-    <button class="map-tool map-recenter" aria-label="내 위치로" title="내 위치로" hidden>${icon('target')}</button>
-   </div>
-  </section>
   <section class="map-next-card map-destination" aria-label="지도 보기와 목적지">
    <div class="map-camera-actions" role="group" aria-label="지도 보기">
+    <button class="map-tool map-recenter" aria-label="내 위치로" title="내 위치로" hidden>${icon('target')}</button>
     <button class="map-tool map-overview" aria-label="지도 전체 보기" title="지도 전체 보기" aria-pressed="false">${icon('fit')}</button>
     <button class="map-tool map-hand" aria-label="손으로 지도 이동" title="손으로 지도 이동" aria-pressed="false">${icon('hand')}</button>
    </div>
@@ -64,7 +62,8 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   return [{...encounterStage(i,s.id,s.name,p),patrolRadius:18}];
  });
  const restoredIds=ctx.takeRestorations?.()??[];
- const airship=loadAirshipArt(),spinners=createSpinners(),defeated=()=>STAGES.filter(s=>ctx.save.mapHits?.[s.id]===3).length;
+ const airship=loadAirshipArt(),spinners=createSpinners(),tubes=createTubes(map),zones=restorationZones(map.width,map.height),defeated=()=>STAGES.filter(s=>ctx.save.mapHits?.[s.id]===3).length;
+ mountVehicles(host,{current:()=>vehicle,choose:v=>{vehicle=v;sound();announce(v==='boots'?'걸어서 이동해요. 시설 이름을 누르면 길을 따라 걸어가요.':'열기구로 이동해요. 시설 이름을 누르면 날아가요.');},signal:ctx.signal});
  const villainBase=mountVillainBase(host,{defeated:defeated(),still:()=>reduced,signal:ctx.signal});
  const encounters=mountMapEncounters({requiredFoes:0,host,clearStage:()=>restoredIds.filter(id=>id!=='core').at(-1),stages:encounterStages,progress:ctx.save.mapHits,
   // A villain's third hit wins its achievement card: it opens once the exit has played, or after a dialog that opened meanwhile.
@@ -82,7 +81,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  const isRestored=id=>id==='core'?ctx.save.finaleCompleted:completeStage(ctx.save,id);
  const landscape=document.createElement('canvas');landscape.width=map.width;landscape.height=map.height;
  const land=landscape.getContext('2d');let lastRestoration=null;
- const guardLabels=mapLabelGuard(host,'.building-label','.global-controls button,.villain-gauge,.map-tool,.map-next,.map-companion,.map-speech,.map-repair[open],.map-repair summary');
+ const guardLabels=mapLabelGuard(host,'.building-label','.map-encounter-body,.global-controls button,.villain-gauge,.map-vehicles button,.map-tool,.map-next,.map-companion,.map-speech,.map-repair[open],.map-repair summary');
  host.addEventListener('toggle',event=>{if(event.target.matches('.map-repair'))guardLabels();},{capture:true,signal:ctx.signal});
  const labels=new Map();const completed=()=>STAGES.filter(s=>completeStage(ctx.save,s.id)).length;
  const allDone=()=>completed()===5;
@@ -95,7 +94,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  function hideHint(){speech.hidden=true;companion.setAttribute('aria-expanded','false');guardLabels();}
  function guideBusy(busy){
   if(busy===next.hasAttribute('aria-busy'))return;
-  if(busy){next.setAttribute('aria-busy','true');next.setAttribute('aria-disabled','true');next.textContent='열기구로 이동 중…';}
+  if(busy){next.setAttribute('aria-busy','true');next.setAttribute('aria-disabled','true');next.textContent=flight?'열기구로 이동 중…':'길을 따라 이동 중…';}
   else{next.removeAttribute('aria-busy');next.removeAttribute('aria-disabled');next.innerHTML=nextLabel;}
  }
  // A balloon ride is never cut short: it only pauses under a dialog and always lands at the door.
@@ -105,10 +104,12 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   if(flight||entered||document.hidden||document.querySelector('dialog[open]')||host.querySelector('.map-repair[open]')||(guided&&next.hasAttribute('aria-busy')))return;
   cancelRoute();
   if(!canVisit(id)){tryEnter(id);return;}
-  const b=map.buildings.find(b=>b.id===id),[x,y]=map.nodes[b.entry];
+  const b=map.buildings.find(b=>b.id===id),[x,y]=map.nodes[b.entry],walk=vehicle==='boots'?findPath(map,position,{x,y}):null;
+  if(vehicle==='boots'&&!walk){hint('그곳까지 갈 길을 찾지 못했어요. 흙길이나 다른 입구를 눌러 보아요.');return;}
   held.clear();hideHint();narration.stop();follow();
   syncTools();sound();
   if(reduced){position={x,y};tryEnter(id);return;}
+  if(walk){path=walk;goal=id;if(guided)guideBusy(true);canvas.focus({preventScroll:true});return;}
   flight=createFlight(position,{x,y},id);guideBusy(true);announce(`열기구를 타고 ${b.id==='core'?'중앙 공기 코어':STAGES.find(s=>s.id===id).name}로 날아가요.`);
   canvas.focus({preventScroll:true});
  }
@@ -127,10 +128,10 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   const index=STAGES.findIndex(s=>s.id===b.id),stage=STAGES[index],name=stage?.name||'중앙 공기 코어';
   const done=stage?completeStage(ctx.save,b.id):ctx.save.finaleCompleted;
   const open=canVisit(b.id),current=b.id===nextId()&&!ctx.save.finaleCompleted;
-  const pin=current||!open;
-  const contents=pin?icon(current?'target':'lock'):`${done?icon('check'):''}<span>${name}</span>`;
-  const label=button(contents,()=>routeTo(b.id,current),`building-label ${done?'restored':open?'open':'locked'}${current?' current':''}${pin?' map-pin':''}`);
-  label.setAttribute('aria-label',`${name} · ${done?'복구됨, 열기구로 가기':open?'열기구로 가기':'잠김 안내'}`);
+  // Every facility keeps its name; the state is the small icon in front (the door pad shows where to go next).
+  const contents=`${done?icon('check'):open?'':icon('lock')}<span>${name}</span>`;
+  const label=button(contents,()=>routeTo(b.id,current),`building-label ${done?'restored':open?'open':'locked'}${current?' current':''}`);
+  label.setAttribute('aria-label',`${name} · ${done?'복구됨, 가기':open?'가기':'잠김 안내'}`);
   label.title=name;
   mapLabels.append(label);
   labels.set(b.id,label);
@@ -145,7 +146,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   const hand=camera.mode==='hand',overview=camera.mode==='overview';
   handButton.setAttribute('aria-pressed',String(hand));overviewButton.setAttribute('aria-pressed',String(overview));
   overviewButton.setAttribute('aria-label',overview?'이전 지도 보기':'지도 전체 보기');overviewButton.title=overviewButton.getAttribute('aria-label');
-  recenter.hidden=!hand;recenter.closest('.map-controls').hidden=!hand;canvas.classList.toggle('hand-on',hand);
+  recenter.hidden=!hand;canvas.classList.toggle('hand-on',hand);
  }
  function follow(){clearPointer();if(camera.mode!=='follow'){camera.follow(position);syncTools();}}
  handButton.onclick=()=>{if(blocked())return;clearPointer();cancelRoute();held.clear();camera.hand(position);sound();syncTools();announce(camera.mode==='hand'?'손 모드예요. 지도를 끌어서 둘러봐요.':'걷기 모드예요. 길을 누르면 걸어가요.');};
@@ -162,7 +163,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   canvas.focus({preventScroll:true});
  }
  const clearPointer=bindMapCameraPointer(host,{camera,player:()=>position,blocked,signal:ctx.signal,
-  control:el=>!!el.closest('.map-controls,.map-next-card,.map-companion,.map-speech,.map-repair,.map-encounter-attack'),
+  control:el=>!!el.closest('.map-vehicles,.map-next-card,.map-companion,.map-speech,.map-repair,.map-encounter-attack'),
   onStart(){cancelRoute();held.clear();hideHint();narration.stop();},
   onMove:syncTools,onTap:e=>{if(e.target!==canvas)return;if(camera.mode!=='hand')walkTo(e);else canvas.focus({preventScroll:true});}
  });
@@ -185,7 +186,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   const x=p.x*scale-cam.x-f.pivotX*factor*scale,y=p.y*scale-cam.y-f.pivotY*factor*scale;
   drawMapSprite(g,student,f.left,f.top,f.width,f.height,x,y,f.width*factor*scale,f.height*factor*scale);
  }
- let lastLabelView='';
+ let lastLabelView='',lastGuard=0;
  function draw(now){if(ctx.signal.aborted)return;const dt=lastTime?Math.min((now-lastTime)/1000,.04):0;lastTime=now;time+=dt;
   const paused=Boolean(document.querySelector('dialog[open]')||host.querySelector('.map-repair[open]')||host.closest('[inert]'))||document.hidden;
   if(paused){held.clear();cancelRoute();walking=false;stepWait=0;}else{
@@ -208,16 +209,19 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   if(key!==lastRestoration){land.clearRect(0,0,map.width,map.height);paintRestoredBuildings(land,{width:map.width,height:map.height,completed:isRestored,progress,background});lastRestoration=key;}
   g.drawImage(background,-cam.x,-cam.y,map.width*scale,map.height*scale);g.drawImage(landscape,-cam.x,-cam.y,map.width*scale,map.height*scale);
   const project=p=>({x:p.x*scale-cam.x,y:p.y*scale-cam.y});
-  drawTubes(g,airship,{project,scale,time,restored:isRestored,still:reduced});
-  spinners(g,airship,{background,landscape,project,scale,dt:paused?0:dt,restored:isRestored,amount:progress,cam,size:map,still:reduced});
+  tubes(g,airship,{project,scale,time,restored:isRestored,still:reduced,cam});
+  spinners(g,airship,{background,landscape,project,scale,dt:paused?0:dt,time,restored:isRestored,amount:progress,cam,size:map,still:reduced});
+  drawRestoreSparkles(g,airship,{zones,amount:id=>restoredIds.includes(id)?progress(id):1,project,scale,time});
   villainBase.draw(g,airship,{project,scale,now});
-  for(const b of map.buildings){const done=b.id==='core'?ctx.save.finaleCompleted:completeStage(ctx.save,b.id);if(done||b.id===nextId()){const [x,y]=map.nodes[b.entry];g.beginPath();g.ellipse(x*scale-cam.x,y*scale-cam.y,34*scale,12*scale,0,0,Math.PI*2);g.fillStyle=done?'rgba(171,230,152,.55)':'rgba(255,220,112,.65)';g.fill();}const resident=residents.get(b.id);if(resident?.image.complete&&resident.image.naturalWidth){const h=66*scale,w=h*resident.image.naturalWidth/resident.image.naturalHeight,bob=reduced?0:Math.sin(time*2.2+b.label[0])*1.6*scale,px=resident.point.x*scale-cam.x,py=resident.point.y*scale-cam.y;g.save();g.globalAlpha=.28;g.fillStyle='#1d2b22';g.beginPath();g.ellipse(px,py,w*.34,5*scale,0,0,Math.PI*2);g.fill();g.restore();g.drawImage(resident.image,px-w/2,py-h+bob,w,h);}const label=labels.get(b.id),lx=b.label[0]*scale-cam.x,ly=b.label[1]*scale-cam.y;label.style.visibility=lx<-60||lx>width+60||ly<-60||ly>height+60?'hidden':'';label.style.left=`${Math.max(86,Math.min(width-86,lx))}px`;label.style.top=`${Math.max(98,Math.min(height-(width<600?254:150),ly))}px`;}
+  for(const b of map.buildings){const done=b.id==='core'?ctx.save.finaleCompleted:completeStage(ctx.save,b.id);if(done||b.id===nextId()){const [x,y]=map.nodes[b.entry];if(!(flight&&flight.id===b.id))drawPad(g,airship,project({x,y}),scale,{lit:!done,time,still:reduced});}const resident=residents.get(b.id);if(resident?.image.complete&&resident.image.naturalWidth){const h=66*scale,w=h*resident.image.naturalWidth/resident.image.naturalHeight,bob=reduced?0:Math.sin(time*2.2+b.label[0])*1.6*scale,px=resident.point.x*scale-cam.x,py=resident.point.y*scale-cam.y;g.save();g.globalAlpha=.28;g.fillStyle='#1d2b22';g.beginPath();g.ellipse(px,py,w*.34,5*scale,0,0,Math.PI*2);g.fill();g.restore();g.drawImage(resident.image,px-w/2,py-h+bob,w,h);}const label=labels.get(b.id),lx=b.label[0]*scale-cam.x,ly=b.label[1]*scale-cam.y;label.style.visibility=lx<-60||lx>width+60||ly<-60||ly>height+60?'hidden':'';label.style.left=`${Math.max(86,Math.min(width-86,lx))}px`;label.style.top=`${Math.max(Math.max(98,villainBase.bottom()+28),Math.min(height-(width<600?254:150),ly))}px`;}
   const riding=Boolean(flight);
+  if(companion.hidden!==riding)companion.hidden=riding;
   const reactions=encounters.update({hero:riding?null:position,ally:riding?null:follower,project,scale,now});
-  if(riding&&drawBalloon(g,airship,project(position),lift,scale,time,reduced)){}
+  if(riding&&drawFlight(g,airship,{flight,lift,project,position,scale,time,still:reduced})){}
   else if(position.y<=follower.y){drawStudent(position,reactions.hero);drawSoli(follower,reactions.ally);}else{drawSoli(follower,reactions.ally);drawStudent(position,reactions.hero);}
   const labelView=`${width},${height},${scale},${cam.x},${cam.y}`;
-  if(lastLabelView!==labelView){lastLabelView=labelView;guardLabels();}
+  // Villains patrol while the view stands still, so the label check also runs twice a second.
+  if(lastLabelView!==labelView||now-lastGuard>500){lastLabelView=labelView;lastGuard=now;guardLabels();}
   const sx=follower.x*scale-cam.x,sy=follower.y*scale-cam.y;
   companion.style.left=`${Math.max(24,Math.min(width-24,sx-26))}px`;
   companion.style.top=`${Math.max(100,Math.min(height-24,sy-soliHeight*scale+3))}px`;
