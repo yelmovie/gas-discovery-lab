@@ -78,6 +78,10 @@
 
 .activity-complete .engineering-layout :is(.parts-tray,.engineering-controls) { display: none; }
 .activity-complete .engineering-layout .test-panel { grid-template-rows: auto; }
+/* 새 장치 예측 문제를 푸는 동안에는 부품 상자 자리에 문제를 보여 준다. */
+.engineering-layout.is-applying .parts-tray { display: none; }
+.engineering-layout.is-applying .test-panel { grid-template-rows: auto; }
+.engineering-layout .evidence-slot .transfer-question h3 { font-size: clamp(18px, 1.5vw, 26px); line-height: 1.3; margin: 0 0 8px; word-break: keep-all; }
 
 @media (max-width: 600px) and (orientation: portrait) {
   .engineering-layout .parts-tray { grid-template-rows: repeat(2,clamp(66px,13dvh,108px)); }

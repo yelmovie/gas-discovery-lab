@@ -43,6 +43,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  if(i===0){await p.goto(QA+'/#map');await p.locator('.map-companion').click();await voice('map-next-'+stage.id);await p.goto(QA+'/#stage/'+stage.id);await voice('stage-'+stage.id);}
  await p.goto(`${QA}/#stage/${stage.id}/${i}`);await p.locator('.activity-screen').waitFor();await p.waitForTimeout(300);
  if(stage.id==='flow'){
+  if(task.predict)await p.locator('.pipe-cell').first().click();
   const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=p.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}
  }else if(stage.id==='weight'){
   if(!task.prepared){await p.locator('[data-action=level]').click();await p.locator('[data-action=zero]').click();await drag('.scale-jar','.scale-scene');}
@@ -62,6 +63,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  }else{
   for(const part of [task.requireSource==='balloon'?'풍선 공급부':'손 펌프',task.requireElbow?'굽은 관':'일자 관','노즐'])await p.locator('.part-card').filter({hasText:part}).click();
   if(task.nozzle==='backward')await p.locator('.direction-control').click();await p.locator('.valve-control').click();
+  if(task.apply){await p.getByRole('button',{name:task.apply.answer,exact:true}).click();await p.getByRole('button',{name:task.apply.reason,exact:true}).click();}
  }
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
  assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');

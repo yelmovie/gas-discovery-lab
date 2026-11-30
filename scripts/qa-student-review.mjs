@@ -39,6 +39,7 @@ async function mountain(){
 async function solve(stage,task,index){
  if(stage.id==='flow'){
   const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;
+  if(task.predict)await tap(page.locator('.pipe-cell').first());
   for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=page.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await tap(cell);}
  }else if(stage.id==='weight'){
   if(!task.prepared){await tap(page.locator('[data-action=level]'));await tap(page.locator('[data-action=zero]'));await drag(page.locator('.scale-jar'),page.locator('.scale-scene'));}
@@ -59,6 +60,7 @@ async function solve(stage,task,index){
   if(index===0)await tap(part('elbow'));
   if(index===1)await tap(part('elbow'));
   if(index===2){await tap(part('balloon'));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.direction-control'));}
+  if(task.apply){await tap(button(task.apply.answer));await tap(button(task.apply.reason));}
  }
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
 }

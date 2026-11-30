@@ -21,34 +21,42 @@ export function mountFlow(host,task,ctx){
  </div>`;
  const grid=host.querySelector('.pipe-grid'),status=host.querySelector('.flow-status');
  attempts=Math.max(1,attempts);
+ // 예측 의뢰(task.predict): 관을 돌리기 전에 공기가 멈출 칸을 하나 고른다. 고르기 전에는 바람 표시를 숨겨 답이 보이지 않게 한다.
+ const cellIndex=value=>Number.isInteger(value)&&value>=0&&value<9?value:null;
+ let prediction=cellIndex(draft.prediction),stopAt=cellIndex(draft.stopAt);
+ const predicting=()=>task.predict===true&&prediction===null,where=i=>`${Math.floor(i/3)+1}행 ${i%3+1}열`;
  const guide=()=>{
   ctx.nextAction?.('.pipe-grid');
+  if(predicting()){ctx.guide?.('막힌 곳 예측','공기가 더 가지 못할 것 같은 관 한 칸을 눌러 예측해요.',['입구에서 들어온 공기가 어느 쪽으로 나갈지 관 끝을 따라가 봐요.','관 끝이 서로 마주 보지 않으면 공기가 더 가지 못해요.']);return;}
+  if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,['밝게 표시된 관이 어디에서 끝나는지 살펴봐요.','서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.','펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.']);return;}
   ctx.guide?.('바람길 연결','관을 눌러 돌려 펌프와 팬을 이어요.',[
    '입구에서 들어온 파란 바람을 따라가 봐요.',
    '서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.',
    '펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.'
   ]);
  };
- function save(){ctx.saveDraft({cells,testing,attempts,turns});}
+ function save(){ctx.saveDraft({cells,testing,attempts,turns,...(prediction!==null?{prediction,stopAt}:{})});}
  function paintCell(b,cell){b.innerHTML=pipeArtwork(cell.type,cell.rotation,{flow:true});}
- cells.forEach(cell=>{const b=button('',()=>{if(solved||ctx.signal.aborted)return;cell.rotation=(cell.rotation+1)%4;turns++;if(testing)attempts++;paintCell(b,cell);sound('rotate');save();updateFlow();},'pipe-cell');paintCell(b,cell);grid.append(b);});
+ cells.forEach((cell,i)=>{const b=button('',()=>{if(solved||ctx.signal.aborted)return;if(predicting()){prediction=i;stopAt=cellIndex(tracePipe(cells).stop);sound();save();guide();updateFlow();return;}cell.rotation=(cell.rotation+1)%4;turns++;if(testing)attempts++;paintCell(b,cell);sound('rotate');save();updateFlow();},'pipe-cell');paintCell(b,cell);grid.append(b);});
  function updateFlow(){
   if(!testing||solved||ctx.signal.aborted)return;
   const result=tracePipe(cells);
-  const flow=new Set(result.path);
+  const flow=new Set(predicting()?[]:result.path);
   [...grid.children].forEach((b,i)=>{
    const cell=cells[i];
    const directions=ports(cell.type,cell.rotation).map(p=>['위','오른쪽','아래','왼쪽'][p]).join('·');
-   b.classList.toggle('has-flow',flow.has(i));
-   b.setAttribute('aria-label',`${Math.floor(i/3)+1}행 ${i%3+1}열 ${cell.type==='elbow'?'굽은 관':'일자 관'}, ${directions} 연결${flow.has(i)?', 공기가 지나가요':''}, 눌러 돌리기`);
+   b.classList.toggle('has-flow',flow.has(i));b.classList.toggle('is-predicted',prediction===i);
+   b.setAttribute('aria-label',`${where(i)} ${cell.type==='elbow'?'굽은 관':'일자 관'}, ${directions} 연결${flow.has(i)?', 공기가 지나가요':''}${prediction===i?', 내가 예측한 칸':''}, ${predicting()?'눌러 예측하기':'눌러 돌리기'}`);
    b.disabled=result.ok;
   });
   if(!result.ok)return;
   solved=true;ctx.nextAction?.([]);status.textContent='팬까지 바람이 도착했어요.';host.querySelector('.fan-target').classList.add('device-powered');sound('success');
-  completionTimer=setTimeout(()=>{if(!ctx.signal.aborted)ctx.complete(task.why,{path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1});},650/(ctx.getPlaybackSpeed?.()||1));
+  completionTimer=setTimeout(()=>{if(!ctx.signal.aborted)ctx.complete(task.why,{path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})});},650/(ctx.getPlaybackSpeed?.()||1));
  }
  ctx.playback?.({steps:()=>{
   if(solved)return [];
+  // 자동재생이 바람길을 먼저 보여 주면 예측이 되지 않는다.
+  if(predicting())return [{label:'공기가 멈출 것 같은 관 한 칸을 직접 눌러 예측해요.',target:'.pipe-grid',run:()=>false}];
   const result=tracePipe(cells),steps=[];
   steps.push({label:'지금 연결한 길을 따라가요.',target:'.source-end',run:()=>{},wait:600});
   for(const i of result.path)steps.push({label:'공기가 밝게 표시된 관을 지나가요.',target:`.pipe-cell:nth-child(${i+1})`,run:()=>{grid.querySelectorAll('.playback-observed').forEach(el=>el.classList.remove('playback-observed'));grid.children[i]?.classList.add('playback-observed');},wait:650});

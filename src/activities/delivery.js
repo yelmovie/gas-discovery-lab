@@ -38,9 +38,10 @@ export function mountDelivery(host,task,ctx){
   </aside>
  </div>`;
  const cards=host.querySelector('.gas-cards'),information=host.querySelector('.gas-information'),port=host.querySelector('.supply-port'),reasonSlot=host.querySelector('.reason-slot');
- // 키보드 사용자는 끌어 넣을 자리(시설 카드)에 Tab으로 가서 Enter·Space로 살펴본 기체를 넣는다. 마우스·손가락은 끌어 넣어야 한다.
+ // 키보드 사용자는 끌어 넣을 자리(시설 카드)에 Tab으로 가서 Enter·Space로 살펴본 기체를 넣는다.
+ // 2026-11-30: 끌기가 어려운 손가락·마우스도 같은 진도가 나오게, 살펴본 뒤 공급관(시설 카드)을 눌러도 실린다. 카드만 눌러서는 여전히 실리지 않는다.
  const dropZone=host.querySelector('.facility-request');
- if(mustDrag){dropZone.tabIndex=0;dropZone.setAttribute('role','button');dropZone.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(previewId)chooseGas(previewId);},{signal:ctx.signal});}
+ if(mustDrag){dropZone.tabIndex=0;dropZone.setAttribute('role','button');dropZone.addEventListener('click',()=>{if(previewId)chooseGas(previewId);},{signal:ctx.signal});dropZone.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(previewId)chooseGas(previewId);},{signal:ctx.signal});}
  function save(){ctx.saveDraft({selected,reason,read:[...read],...(misses?{misses}:{})});}
  function chooseGas(id){if(delivered||ctx.signal.aborted)return;previewId=null;
   if(selected!==id){reason=null;reasonSlot.querySelectorAll('.choice').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false');});}
@@ -62,7 +63,7 @@ export function mountDelivery(host,task,ctx){
  }
  function guideSelection(){
   const placing=mustDrag&&previewId,choosingReason=selected&&!placing;
-  const direction=placing?'보낼 기체 통을 공급관에 끌어 넣어요.':choosingReason?'시설에 필요한 성질을 골라요.':'기체 통을 눌러 성질을 살펴봐요.';
+  const direction=placing?'보낼 기체 통을 공급관에 끌어 넣거나 공급관을 눌러요.':choosingReason?'시설에 필요한 성질을 골라요.':'기체 통을 눌러 성질을 살펴봐요.';
   ctx.guide?.(placing?'기체 넣기':choosingReason?'성질 선택':'기체 조사',direction,['시설이 무엇을 필요로 하는지 먼저 살펴봐요.','기체 카드에 있는 성질을 비교해요.','고른 기체와 성질을 시설의 부탁과 함께 살펴봐요.']);
   ctx.nextAction?.(placing?'.facility-request':choosingReason?'.reason-slot .choice-group':'.gas-cards');
  }
@@ -81,7 +82,8 @@ export function mountDelivery(host,task,ctx){
   const result=validateDelivery(selected,reason,task);
   if(!result.ok){
    if(byLearner){misses++;save();}
-   const hint='시설의 부탁과 고른 기체의 성질을 다시 비교해요.';
+   // 무엇을 다시 비교할지 한 줄로 알려 준다. 고른 기체의 성질 카드는 왼쪽에 그대로 다시 보인다.
+   const hint=result.kind==='gas'?'시설이 부탁한 일을 다시 읽고, 그 일에 맞는 성질을 가진 기체를 찾아봐요.':'고른 기체 카드에 적힌 성질 두 가지 중, 이 시설에 필요한 것은 어느 쪽일까요?';
    ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.('.gas-cards, .reason-slot .choice-group');announce(hint);if(byLearner)sound('retry');
    return;
   }

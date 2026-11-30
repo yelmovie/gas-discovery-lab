@@ -8,11 +8,11 @@ export const STANDARDS = [
 // 콘텐츠 검수 정보: 교사 검수 전이므로 needsReview는 true로 둔다(검수 후 reviewer·reviewedAt을 채운다).
 export const CONTENT_REVIEW = {needsReview:true,reviewer:null,reviewedAt:null,sources:['2022 개정 과학과 교육과정 성취기준 [4과15-01]~[4과15-04]','경기도교육청 「초등 깊이있는 수업 프레임워크 부록」 77쪽(2026-11-08 확인): 입자 모형 설명은 범위 밖'],scope:'초등 4학년 과학 「여러 가지 기체」'};
 export const STAGES = [
- {id:'flow',name:'바람 동력소',chapter:'끊어진 공기 길',short:'공기를 보내요',npc:'air',color:'teal',evidence:'공기 흐름 기록',badge:'바람길 개척자',description:'공기는 이동하며 물체를 밀 수 있어요. 관을 이어 팬에 공기를 보내요.',keyTerms:['공기','이동','밀'],bridge:'다음은 공기의 무게를 비교해요.',reward:'멈춘 풍차가 다시 돌아가요.',standard:'4과15-04',tasks:[
+ {id:'flow',name:'바람 동력소',chapter:'끊어진 공기 길',short:'공기를 보내요',npc:'air',color:'teal',evidence:'공기 흐름 기록',badge:'바람길 개척자',description:'끊어진 관을 이어요. 공기를 보내 팬을 돌려요.',keyTerms:['공기','이동','밀'],bridge:'다음은 공기의 무게를 비교해요.',reward:'멈춘 풍차가 다시 돌아가요.',standard:'4과15-04',tasks:[
   {id:'flow-1',title:'멈춘 환기팬을 돌려요',goal:'관을 돌려 공기 길을 이어요.',pattern:0,why:'공기가 관을 따라 이동해 팬을 밀었어요.'},
-  {id:'flow-2',title:'아래쪽 길도 이어 볼까요?',goal:'관을 이어 아래쪽 길을 시험해요.',pattern:1,why:'굽은 관을 지나도 공기는 이동해요.'},
+  {id:'flow-2',title:'아래쪽 길도 이어 볼까요?',goal:'관을 이어 아래쪽 길을 시험해요.',pattern:1,predict:true,why:'굽은 관을 지나도 공기는 이동해요.'},
   {id:'flow-3',title:'중간에서 새는 바람을 찾아요',goal:'입구와 출구가 맞도록 관을 돌려요.',pattern:2,why:'관이 끊기면 팬까지 공기를 보낼 수 없어요.'},
-  {id:'flow-4',title:'온실의 바람길까지 복구해요',goal:'지금까지 찾은 방법으로 새 길을 이어요.',pattern:3,why:'공기를 보낼 길이 이어져야 장치를 움직여요.'}
+  {id:'flow-4',title:'온실의 바람길까지 복구해요',goal:'지금까지 찾은 방법으로 새 길을 이어요.',pattern:3,why:'공기는 이동하며 물체를 밀 수 있어요. 이어진 길로 온 공기가 팬을 돌렸어요.'}
  ]},
  {id:'weight',name:'무게 연구소',chapter:'보이지 않는 무게',short:'무게를 비교해요',npc:'lumi',color:'blue',evidence:'기체 무게 측정 기록',badge:'꼼꼼한 측정가',description:'공기에도 무게가 있을까요? 같은 용기에서 공기의 양만 바꾸어 비교해요.',keyTerms:['무게','같은 용기','공기의 양','0점','수평'],bridge:'다음은 같은 공기의 부피를 비교해요.',reward:'마을의 물류 저울이 다시 작동해요.',standard:'4과15-01',tasks:[
   {id:'weight-1',title:'공기를 더 넣으면 어떨까요?',goal:'빈 저울을 맞춘 뒤, 공기를 넣기 전후를 재요.',direction:1,minDelta:1,initial:3,level:-2},
@@ -36,7 +36,7 @@ export const STAGES = [
   {id:'engineering-1',title:'공기로 작은 팬을 돌려요',goal:'부품을 연결해 팬까지 공기를 보내요.',target:'fan',nozzle:'forward',why:'공기를 모아 관으로 보내면 팬을 움직일 수 있어요.'},
   {id:'engineering-2',title:'다른 길로 풍차를 돌려요',goal:'장치를 조립하고 풍차까지 공기를 보내요.',target:'windmill',nozzle:'forward',requireElbow:true,why:'공기 길은 여러 모양으로 만들 수 있어요. 연결과 방향이 중요해요.'},
   {id:'engineering-3',title:'자동차가 나아가게 해요',goal:'공기를 이용해 자동차를 움직이는 장치를 설계해요.',target:'car',requireSource:'balloon',nozzle:'backward',why:'공기가 뒤로 나가면서 풍선 자동차가 앞으로 움직여요.'},
-  {id:'engineering-4',title:'중앙 코어의 복구 장치',goal:'공기를 코어 쪽으로 보내는 장치를 완성해요.',target:'core',nozzle:'forward',why:'공기의 이동을 이용한 내 장치로 중앙 코어를 다시 움직일 수 있어요.'}
+  {id:'engineering-4',title:'중앙 코어의 복구 장치',goal:'공기를 코어 쪽으로 보내는 장치를 완성해요.',target:'core',nozzle:'forward',apply:{question:'새 장치: 공기를 가둔 통 위 받침에 무거운 상자를 올리면?',choices:['받침이 조금 내려가요.','받침이 더 올라가요.'],answer:'받침이 조금 내려가요.',reasonQuestion:'그렇게 예측한 이유는?',reasons:['누르는 압력이 커지면 공기의 부피가 작아져요.','눌린 공기는 모두 사라져요.','공기에는 무게가 없어요.'],reason:'누르는 압력이 커지면 공기의 부피가 작아져요.',retry:'피스톤으로 눌렀을 때를 떠올려요. 공기의 양은 그대로이고 차지하는 공간만 작아졌어요.'},why:'공기의 이동을 이용한 내 장치로 중앙 코어를 다시 움직일 수 있어요.'}
  ]}
 ];
 export const GASES = [

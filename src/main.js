@@ -43,7 +43,7 @@ function navigate(route,{replace=false,fromHistory=false}={}){
  quietAudio(false);setScreenMusic(['ending','certificate'].includes(current.screen)?'finale':'main');
  if(current.screen==='home')showHome(screen);else if(current.screen==='story')showStory(screen,current.index||0);else if(current.screen==='map')showMap(screen,abort.signal);else if(current.screen==='stage')showStage(screen,stageById(current.stageId));else if(current.screen==='activity')enterActivity(screen,stageById(current.stageId),current.index||0,abort.signal);else if(current.screen==='finale')showFinale(screen);else if(current.screen==='ending')showEnding(screen,current.index||0);else if(current.screen==='certificate')renderCertificate(screen);
  if(current.screen==='story')attachVoice(screen.querySelector('.story-card'),`story-${(current.index||0)+1}`,abort.signal);
- else if(current.screen==='stage')attachVoice(screen.querySelector('.stage-description'),`brief-${current.stageId}`,abort.signal);
+ else if(current.screen==='stage')voiceForText(screen.querySelector('.stage-description'),stageById(current.stageId).description,abort.signal); // 화면 글과 같은 녹음만 읽는다(입구에서 결론을 먼저 말하지 않게).
  else if(current.screen==='ending')attachVoice(screen.querySelector('.ending-copy'),`ending-${(current.index||0)+1}`,abort.signal);
  else if(current.screen==='certificate')attachVoice(screen.querySelector('.certificate-options'),'certificate',abort.signal);
  if(store.save.settings.adminUnlockAll&&TEACHER_SCREENS.includes(current.screen)&&current.screen!=='activity'){

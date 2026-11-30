@@ -155,6 +155,7 @@ for(const [width,height] of viewports){
         if(stage.id==='flow'){
           const cells=createPipePuzzle(task.pattern),solution=PIPE_PATTERNS[task.pattern].solved;
           // 바람은 처음부터 흐르고, 길이 이어지면 바로 완료된다(2026-11-16).
+          if(task.predict)await page.locator('.pipe-cell').first().click();
           for(let j=0;j<9;j++)for(let k=0;k<(solution[j]-cells[j].rotation+4)%4;k++){const cell=page.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}
         }else if(stage.id==='weight'){
           for(const action of ['level','zero']){const b=page.locator(`[data-action=${action}]`);if(await b.isEnabled())await b.click();}
@@ -174,6 +175,7 @@ for(const [width,height] of viewports){
           await check(null,'assembled',i===0);
           // 밸브를 여는 순간 시험된다(2026-11-16).
           await page.locator('.valve-control').click();
+          if(task.apply){await check(null,'apply-question',true);await page.getByRole('button',{name:task.apply.answer,exact:true}).click();await page.getByRole('button',{name:task.apply.reason,exact:true}).click();}
         }
         await page.locator('.discovery-result').waitFor();
         await check(null,'complete',i===0);

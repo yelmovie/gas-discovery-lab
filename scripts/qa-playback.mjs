@@ -27,6 +27,8 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
   }else{await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing cannot open the valve');}
   // 자동재생은 연결을 보여 주기만 하고, 밸브는 학생이 직접 연다(2026-11-16).
   await p.locator('.valve-control').tap();
+  // 새 장치 예측 문제도 자동재생이 대신 풀지 않는다(2026-11-30).
+  if(t.apply){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer the transfer question');assert.equal(await p.locator('.evidence-slot .choice[aria-pressed=true]').count(),0);await p.getByRole('button',{name:t.apply.answer,exact:true}).tap();await p.getByRole('button',{name:t.apply.reason,exact:true}).tap();}
   await p.locator('.discovery-result').waitFor();
  }else{
   await play();

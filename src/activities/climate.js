@@ -92,7 +92,7 @@ function mountClassic(host,task,ctx){
     if(completed)return;
     if(value===task.answer){
      completed=true;slider.disabled=true;scene.setAttribute('aria-disabled','true');host.querySelector('.comparison-panel').classList.add('answered');feedback.replaceChildren();ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');ctx.complete(task.why,{mode:task.mode,records,transfer:value,attempts:misses+1,firstTry:misses===0});
-    }else{misses++;ctx.saveDraft({condition,records,...(misses?{misses}:{})});const retry='바꾸기 전과 뒤의 부피 막대를 다시 비교해요.';ctx.guide?.('다시 생각해요',retry);announce(retry);sound('retry');}
+    }else{misses++;ctx.saveDraft({condition,records,...(misses?{misses}:{})});const retry=task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.';ctx.guide?.('다시 생각해요',retry);announce(retry);sound('retry');}
    },{terms:ctx.terms}));
   }
  }
