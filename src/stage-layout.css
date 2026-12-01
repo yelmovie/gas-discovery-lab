@@ -48,6 +48,8 @@
 .activity-complete .delivery-layout .facility-panel{display:flex;justify-content:center}
 .activity-complete .delivery-layout .gas-use-result .gas-use-copy p{display:none}
 .activity-screen.teacher-mode~.save-status{display:none}
+/* 폰 가로(높이 520 이하) 교사 시연: 시설 소개·마지막 의뢰에서도 아래 교사 도구가 시연 중임을 알려 주므로 위 안내를 감춰 제목을 가리지 않는다(2026-12-01, C4). */
+@media(max-height:520px){.stage-screen.teacher-mode~.save-status,.finale-screen.teacher-mode~.save-status{display:none}}
 .activity-screen~.save-status{top:58px;width:max-content;max-width:calc(100vw - 32px);font-size:14px}
 .activity-screen:has(~.save-status):not(.teacher-mode){padding-top:96px}
 .teacher-nav-dialog .teacher-dock,.teacher-nav-dialog .teacher-pad,.teacher-nav-dialog .teacher-skip{position:static;pointer-events:auto}
