@@ -1,7 +1,7 @@
 import { createPipePuzzle, tracePipe, ports } from '../model.js';
 import { button, prop } from '../ui.js';
 import {icon} from '../icons.js';
-import {sound} from '../audio.js';
+import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
 export function mountFlow(host,task,ctx){
@@ -24,13 +24,13 @@ export function mountFlow(host,task,ctx){
  // 예측 의뢰(task.predict): 관을 돌리기 전에 공기가 멈출 칸을 하나 고른다. 고르기 전에는 바람 표시를 숨겨 답이 보이지 않게 한다.
  const cellIndex=value=>Number.isInteger(value)&&value>=0&&value<9?value:null;
  let prediction=cellIndex(draft.prediction),stopAt=cellIndex(draft.stopAt);
- const predicting=()=>task.predict===true&&prediction===null,where=i=>`${Math.floor(i/3)+1}행 ${i%3+1}열`;
+ const predicting=()=>task.predict===true&&prediction===null,ORDER=['첫째','둘째','셋째'],where=i=>`${ORDER[Math.floor(i/3)]} 줄 ${ORDER[i%3]} 칸`;
  const guide=()=>{
   ctx.nextAction?.('.pipe-grid');
   if(predicting()){ctx.guide?.('막힌 곳 예측','공기가 더 가지 못할 것 같은 관 한 칸을 눌러 예측해요.',['입구에서 들어온 공기가 어느 쪽으로 나갈지 관 끝을 따라가 봐요.','관 끝이 서로 마주 보지 않으면 공기가 더 가지 못해요.']);return;}
-  if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,['밝게 표시된 관이 어디에서 끝나는지 살펴봐요.','서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.','펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.']);return;}
+  if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,['흰 바람 그림이 보이는 곳에서 공기가 새고 있어요.','서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.','펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.']);return;}
   ctx.guide?.('바람길 연결','관을 눌러 돌려 펌프와 팬을 이어요.',[
-   '입구에서 들어온 파란 바람을 따라가 봐요.',
+   '흰 바람 그림이 보이는 곳에서 공기가 새고 있어요.',
    '서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.',
    '펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.'
   ]);
@@ -38,6 +38,15 @@ export function mountFlow(host,task,ctx){
  function save(){ctx.saveDraft({cells,testing,attempts,turns,...(prediction!==null?{prediction,stopAt}:{})});}
  function paintCell(b,cell){b.innerHTML=pipeArtwork(cell.type,cell.rotation,{flow:true});}
  cells.forEach((cell,i)=>{const b=button('',()=>{if(solved||ctx.signal.aborted)return;if(predicting()){prediction=i;stopAt=cellIndex(tracePipe(cells).stop);sound();save();guide();updateFlow();return;}cell.rotation=(cell.rotation+1)%4;turns++;if(testing)attempts++;paintCell(b,cell);sound('rotate');save();updateFlow();},'pipe-cell');paintCell(b,cell);grid.append(b);});
+ // 공기가 멈춘 곳(이어지지 않은 관 끝)에서 바람이 새는 모습을 그림으로 보여 준다(2026-12-01).
+ const leak=document.createElement('img');leak.className='pipe-leak';leak.src='/assets/visuals/air-gust-v1.webp';leak.alt='';leak.draggable=false;
+ function leakSpot(result){
+  if(result.ok)return null;
+  if(!result.path.length)return {cell:0,side:3};
+  let enter=3;
+  for(const [n,cell] of result.path.entries()){const exit=ports(cells[cell].type,cells[cell].rotation).find(d=>d!==enter);if(n===result.path.length-1)return {cell,side:exit};enter=(exit+2)%4;}
+  return null;
+ }
  function updateFlow(){
   if(!testing||solved||ctx.signal.aborted)return;
   const result=tracePipe(cells);
@@ -49,8 +58,10 @@ export function mountFlow(host,task,ctx){
    b.setAttribute('aria-label',`${where(i)} ${cell.type==='elbow'?'굽은 관':'일자 관'}, ${directions} 연결${flow.has(i)?', 공기가 지나가요':''}${prediction===i?', 내가 예측한 칸':''}, ${predicting()?'눌러 예측하기':'눌러 돌리기'}`);
    b.disabled=result.ok;
   });
+  const spot=predicting()?null:leakSpot(result);
+  if(spot){leak.dataset.side=String(spot.side);grid.children[spot.cell].append(leak);}else leak.remove();
   if(!result.ok)return;
-  solved=true;ctx.nextAction?.([]);status.textContent='팬까지 바람이 도착했어요.';host.querySelector('.fan-target').classList.add('device-powered');sound('success');
+  solved=true;ctx.nextAction?.([]);status.textContent='팬까지 바람이 도착했어요.';host.querySelector('.fan-target').classList.add('device-powered');cue('fan');cue('success',{delay:.35});
   completionTimer=setTimeout(()=>{if(!ctx.signal.aborted)ctx.complete(task.why,{path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})});},650/(ctx.getPlaybackSpeed?.()||1));
  }
  ctx.playback?.({steps:()=>{

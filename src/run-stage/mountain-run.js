@@ -1,10 +1,11 @@
 // 「높은 산의 과자 봉지」 3D 산길. 무대·캐릭터·입력·겹침 화면을 맡고, 기록과 완료는 mountain-rules와 기존 ctx로 넘긴다.
 // 봉지 크기는 걸은 높이에 따라 보이기만 하고, 저장되는 값은 두 관측 지점의 모형 값뿐이다.
 import * as THREE from '/assets/vendor/three/three.module.min.js';
-import {COURSE,PREDICTIONS,PRESSURE_LABELS,MOUNTAIN_HINTS,runEvidence,restoreRun,recordStation,readyToCompare,runDraft,bagRatio,createRunner,advanceRunner,stationAt,heightFraction,patrolX,touchPatrol,groundAt,obstacleAhead} from './mountain-rules.js';
+import {COURSE,PREDICTIONS,PREDICTION_SEEN,MOUNTAIN_RETRY,observedChange,PRESSURE_LABELS,MOUNTAIN_HINTS,runEvidence,restoreRun,recordStation,readyToCompare,runDraft,bagRatio,createRunner,advanceRunner,stationAt,heightFraction,patrolX,touchPatrol,groundAt,obstacleAhead} from './mountain-rules.js';
+import {predictionNote,mountTransfer} from '../activities/transfer.js';
 import {volumeFor} from '../model.js';
 import {bindDirectionPad,mapKeyDirection,MAP_VECTORS} from '../map-controls.js';
-import {choices,escapeHTML,announce,shuffle} from '../ui.js';
+import {choices,announce} from '../ui.js';
 import {icon} from '../icons.js';
 import {sound,cue,footstep,preloadFootsteps} from '../audio.js';
 
@@ -35,7 +36,7 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  host.innerHTML=`<div class="run-stage" data-phase="${phase}">
   <canvas class="run-canvas" tabindex="0" aria-label="관측소에서 산꼭대기까지 이어진 산길. 방향 버튼이나 WASD·방향키로 걷고, 점프 버튼이나 스페이스로 뛰어요."></canvas>
   <div class="run-labels" aria-hidden="true"><span class="run-label" data-station="base">산 아래 관측 지점</span><span class="run-label" data-station="summit">산꼭대기 관측 지점</span></div>
-  <div class="run-top"><span class="run-place"></span><span class="climate-constants">공기 양·온도 일정</span><button type="button" class="button secondary run-classic">기존 방식으로 하기</button></div>
+  <div class="run-top"><span class="run-place"></span><span class="climate-constants">공기 양·온도는 그대로</span><button type="button" class="button secondary run-classic">기존 방식으로 하기</button></div>
   <figure class="run-bag" aria-label="손에 든 밀봉 과자 봉지"><div class="run-bag-art"><img class="run-bag-normal" src="${ART}bag-normal.webp" alt="" draggable="false"><img class="run-bag-puffed" src="${ART}bag-puffed.webp" alt="" draggable="false"></div></figure>
   <p class="run-speech" role="status" hidden></p>
   <div class="run-pad" role="group" aria-label="이동 방향"><button type="button" data-run-dir="up" aria-label="앞으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="left" aria-label="왼쪽으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="down" aria-label="뒤로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="right" aria-label="오른쪽으로 걷기">${icon('arrow')}</button></div>
@@ -168,20 +169,16 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
    const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,record.condition):0;
    return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?LABELS[record.condition]:'기록 전'}</strong><div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}"><span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
-  const note=root.querySelector('.run-prediction-note'),picked=PREDICTIONS.find(p=>p.value===state.prediction);
-  note.hidden=!picked;
-  if(picked)note.textContent=`내 예상: ${picked.label}`;
+  const note=root.querySelector('.run-prediction-note'),text=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
+  note.hidden=!text;note.textContent=text;
   const slot=root.querySelector('.transfer-slot');
   if(slot.childElementCount)return;
-  slot.innerHTML=`<div class="transfer-question"><h3>${escapeHTML(task.transfer)}</h3></div>`;
-  slot.append(choices(shuffle(task.choices),value=>{
-   if(completed)return;
-   const evidence=runEvidence(state,task,value,misses);
-   if(evidence){
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+   onCorrect:value=>{
+    const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;
     completed=true;feedback.replaceChildren();root.classList.add('answered');ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');
     ctx.complete(task.why,evidence);
-   }else{misses++;save();const retry='산 아래와 산꼭대기의 막대 길이를 다시 비교해요.';ctx.guide?.('다시 생각해요',retry);announce(retry);sound('retry');}
-  },{terms:ctx.terms}));
+   }});
  }
  root.querySelector('.run-predict-choices').append(choices(PREDICTIONS,value=>{
   if(phase!=='predict')return;

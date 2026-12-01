@@ -1,8 +1,9 @@
 // WebGL 없이도 같은 봉지·조건·예상·관찰을 사용하는 산악 관측소.
 import {volumeFor} from '../model.js';
-import {choices,escapeHTML,announce,shuffle} from '../ui.js';
+import {choices,announce} from '../ui.js';
+import {predictionNote,mountTransfer} from '../activities/transfer.js';
 import {sound} from '../audio.js';
-import {COURSE,PREDICTIONS,PRESSURE_LABELS,MOUNTAIN_HINTS,restoreRun,recordStation,readyToCompare,runDraft,runEvidence} from './mountain-rules.js';
+import {COURSE,PREDICTIONS,PREDICTION_SEEN,PRESSURE_LABELS,MOUNTAIN_HINTS,MOUNTAIN_RETRY,observedChange,restoreRun,recordStation,readyToCompare,runDraft,runEvidence} from './mountain-rules.js';
 
 const ART='/assets/run-stage/';
 export function mountMountainClassic(host,task,ctx){
@@ -12,7 +13,7 @@ export function mountMountainClassic(host,task,ctx){
  let station=['base','summit'].includes(ctx.draft?.station)&&phase!=='predict'?ctx.draft.station:state.checkpoint===COURSE.checkpoints.length-1?'summit':'base';
  host.innerHTML=`<div class="climate-layout mountain-classic" data-phase="${phase}">
   <section class="lab-panel mountain-observer" aria-label="산 아래와 산꼭대기의 밀봉 봉지">
-   <span class="climate-constants">공기 양·온도 일정</span>
+   <span class="climate-constants">공기 양·온도는 그대로</span>
    <div class="mountain-scene" role="img">
     <img class="mountain-backdrop" src="${ART}mountain-backdrop.webp" alt="">
     <strong class="mountain-place"></strong>
@@ -49,7 +50,7 @@ export function mountMountainClassic(host,task,ctx){
   root.querySelector('.mountain-bag img').src=ART+(station==='summit'?'bag-puffed.webp':'bag-normal.webp');
   root.querySelector('.mountain-stations').hidden=phase==='predict';
   root.querySelectorAll('.mountain-stations [data-station]').forEach(button=>{button.disabled=phase==='predict'||completed;button.setAttribute('aria-pressed',String(button.dataset.station===station));});
-  recordButton.hidden=phase!=='observe';recordButton.disabled=station!=='summit'||completed;
+  recordButton.hidden=phase!=='observe'||station!=='summit';recordButton.disabled=completed;
   predict.hidden=phase!=='predict';
   records.hidden=phase!=='compare';note.hidden=phase!=='compare'||!state.prediction;
   slot.hidden=phase!=='compare';
@@ -79,16 +80,10 @@ export function mountMountainClassic(host,task,ctx){
    const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,condition):0;
    return `<div class="volume-record ${record?'recorded':'awaiting'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?PRESSURE_LABELS[condition]:'기록 전'}</strong><div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}"><span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
-  const picked=PREDICTIONS.find(p=>p.value===state.prediction);
-  if(picked)note.textContent=`내 예상: ${picked.label}`;
+  note.textContent=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
   if(slot.querySelector('.transfer-question'))return;
-  slot.innerHTML=`<div class="transfer-question"><h3>${escapeHTML(task.transfer)}</h3></div>`;
-  slot.append(choices(shuffle(task.choices),value=>{
-   if(completed)return;
-   const evidence=runEvidence(state,task,value,misses);
-   if(evidence){completed=true;render();ctx.nextAction?.([]);sound('success');ctx.complete(task.why,evidence);}
-   else{misses++;save();const retry='산 아래와 산꼭대기의 막대 길이를 다시 비교해요.';ctx.guide?.('다시 생각해요',retry);announce(retry);sound('retry');}
-  },{terms:ctx.terms}));
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+   onCorrect:value=>{const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;completed=true;render();ctx.nextAction?.([]);sound('success');ctx.complete(task.why,evidence);}});
  }
  ctx.playback?.({steps:()=>{
   if(completed||phase==='compare')return [];

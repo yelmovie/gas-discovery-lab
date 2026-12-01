@@ -163,3 +163,42 @@
  .mountain-classic .mountain-predict h2{font-size:21px;margin-bottom:6px}
  .mountain-classic .volume-record,.mountain-classic .transfer-question h3,.mountain-classic .choice{font-size:18px}
 }
+
+/* 2026-12-01 세부 활동 고도화: 예상 → 해 보기 → 견주기 → 생활 속 예. 변화가 눈에 보이게 하고 처음 크기를 남긴다. */
+.climate-layout .climate-scene { background: #e9f3f1 url('/assets/visuals/climate-room-v1.webp') center 70% / cover no-repeat; }
+.climate-layout .climate-scene.temperature[data-condition="0"], .climate-layout .climate-scene.temperature[data-condition="2"], .climate-layout .climate-scene.pressure { background: #e9f3f1 url('/assets/visuals/climate-room-v1.webp') center 70% / cover no-repeat; }
+.climate-layout .thermal-balloon { bottom: 49%; width: 46%; height: 35%; left: 27%; z-index: 2; }
+/* 처음 크기: 같은 풍선 그림을 흐리게 겹쳐 둔다. */
+.climate-layout .thermal-start { position: absolute; left: 27%; bottom: 49%; width: 46%; height: 35%; z-index: 3; opacity: 0; transition: opacity var(--climate-motion, 350ms) ease-out; pointer-events: none; }
+.climate-layout .thermal-start .thermal-balloon-art { filter: brightness(0) invert(1); opacity: .34; }
+.climate-layout .thermal-start span, .climate-layout .piston-start { position: absolute; padding: 2px 9px; border-radius: 999px; background: #fffef7f2; color: #245d59; font: 700 18px/1.3 var(--font-display); white-space: nowrap; box-shadow: 0 3px 10px #1d3b4a2e; }
+.climate-layout .thermal-start span { left: 100%; top: 36%; margin-left: 8px; }
+.climate-layout .climate-scene[data-changed=true] .thermal-start { opacity: 1; }
+.climate-layout .climate-scene.temperature[data-condition="2"] .thermal-start { z-index: 3; }
+.climate-layout .climate-scene.temperature[data-condition="0"] .thermal-start { z-index: 1; }
+.climate-layout .climate-scene.temperature[data-condition="0"] .thermal-start .thermal-balloon-art { opacity: .5; }
+.climate-layout .piston-start { left: 66%; bottom: calc(16% + var(--start-air-height, 31.85%)); translate: 0 50%; z-index: 4; opacity: 0; transition: opacity var(--climate-motion, 350ms) ease-out; }
+.climate-layout .piston-start::before { content: ""; position: absolute; right: 100%; top: 50%; width: clamp(60px, 16cqw, 150px); border-top: 3px dashed #fffef7; filter: drop-shadow(0 1px 1px #1d3b4a80); }
+.climate-layout .climate-scene[data-changed=true] .piston-start { opacity: 1; }
+/* 예상 고르기 */
+.climate-layout .climate-predict h2 { margin: 0 0 var(--space-2); font: clamp(20px, 1.6vw, 28px) / 1.3 var(--font-display); color: var(--teal-950); word-break: keep-all; }
+.climate-simulation:has(.climate-predict:not([hidden])) .drag-cue { display: none; }
+.climate-simulation:has(.climate-predict:not([hidden])) .climate-controls { opacity: .55; }
+/* 비교 막대를 크게 */
+#app .climate-layout .volume-records { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px; border-radius: var(--radius-small); background: var(--cream-50); box-shadow: var(--shadow); }
+#app .climate-layout .volume-record { grid-template-columns: minmax(64px, auto) minmax(0, 1fr); grid-template-rows: auto; align-items: center; gap: 4px 10px; }
+#app .climate-layout .volume-record > div.record-stage { grid-row: 1; }
+#app .climate-layout .volume-record .record-condition { grid-column: 1; grid-row: 2; text-align: left; }
+#app .climate-layout .volume-record .comparison-track { grid-column: 2; grid-row: 1 / span 2; height: clamp(20px, 3.4dvh, 30px); border-radius: 9px; }
+#app .climate-layout .comparison-track > i { border-radius: 8px; }
+.climate-layout .climate-prediction-note, .climate-layout .mountain-prediction-note, .run-stage .run-prediction-note { margin: 0; padding: 8px 12px; border-radius: var(--radius-small); background: #fff6d8; color: #4c3a12; font: clamp(18px, 1.35vw, 22px) / 1.35 var(--font-display); word-break: keep-all; box-shadow: var(--shadow); }
+/* 생활 속 예: 그림과 질문을 나란히 */
+.transfer-question.has-example { display: grid; grid-template-columns: clamp(84px, 13dvh, 132px) minmax(0, 1fr); align-items: center; gap: 12px; margin-bottom: 10px; }
+.transfer-example { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; box-shadow: 0 3px 10px #1d3b4a2e; }
+@media (max-height: 600px) {
+  #app .climate-layout .volume-records { padding: 6px 8px; gap: 5px; }
+  #app .climate-layout .volume-record .comparison-track { height: 14px; }
+  .transfer-question.has-example { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; margin-bottom: 6px; }
+  .climate-layout .thermal-start span, .climate-layout .piston-start { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .climate-layout .thermal-start, .climate-layout .piston-start { transition: none; } }

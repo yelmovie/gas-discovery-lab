@@ -87,3 +87,62 @@
   .engineering-layout .parts-tray { grid-template-rows: repeat(2,clamp(66px,13dvh,108px)); }
   .engineering-layout .assembly-scene { height: 100%; }
 }
+
+/* 2026-12-01 세부 활동 고도화: 목표 장치를 크게, 밸브를 열면 바람이 실제로 간 곳까지 그림으로 흐른다. */
+#app .engineering-layout .assembly-scene { grid-template-columns: minmax(0, 2.05fr) minmax(0, 1.4fr); }
+#app .engineering-layout .slot-caption small { display: block; font: inherit; font-family: var(--font-body, inherit); opacity: .82; }
+.engineering-layout .design-destination.is-raised { grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr) auto; row-gap: 0; }
+.engineering-layout .is-raised .design-target { grid-row: 1; }
+.engineering-layout .is-raised .output-path { grid-row: 2; }
+.engineering-layout .is-raised .target-stand { grid-column: 2; grid-row: 2; display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center top; filter: drop-shadow(0 4px 3px #153e4228); }
+.engineering-layout .is-raised .target-caption { grid-row: 3; }
+.engineering-layout .air-stream { position: absolute; z-index: 4; top: 50%; left: 57%; width: 30%; height: clamp(38px, 24%, 92px); translate: 0 -50%; pointer-events: none; display: none; transform-origin: left center; }
+.engineering-layout .air-stream img { position: absolute; left: 0; top: 0; height: 100%; width: auto; opacity: 0; }
+.engineering-layout .assembly-scene[data-air]:not([data-air=""]) .air-stream { display: block; }
+.engineering-layout .assembly-scene[data-air] .air-stream img { animation: gust-travel calc(1.15s / var(--playback-rate, 1)) linear infinite; }
+.engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(2) { animation-delay: .38s; }
+.engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(3) { animation-delay: .76s; }
+/* 막힌 관: 관 칸 안에서 멈춘다. */
+.engineering-layout .assembly-scene[data-air=blocked] .air-stream { left: 23%; width: 12%; }
+.engineering-layout .assembly-scene[data-air=blocked] .air-stream img { animation-name: gust-stuck; }
+/* 일자 관으로 높은 풍차를 겨눔: 곧게 가다 상자에 막힌다. */
+.engineering-layout .assembly-scene[data-air=miss] .air-stream { top: 74%; width: 14%; }
+.engineering-layout .assembly-scene[data-air=miss] .air-stream img { animation-name: gust-stuck; }
+.engineering-layout .assembly-scene:has(.is-raised)[data-air=reach] .air-stream { rotate: -38deg; top: 58%; }
+/* 방향이 뒤: 조립 칸 위로 거꾸로 흐른다. */
+.engineering-layout .assembly-scene[data-air=away] .air-stream { left: 22%; width: 34%; scale: -1 1; transform-origin: center; }
+/* 자동차: 바람은 차에서 나가고 차는 반대쪽으로 움직인다. */
+.engineering-layout .assembly-scene[data-air=thrust] .air-stream { left: 50%; width: 16%; scale: -1 1; transform-origin: center; }
+.engineering-layout .assembly-scene[data-air=recoil] .air-stream { left: 88%; width: 12%; }
+.engineering-layout .assembly-scene[data-air=pulse] .air-stream { left: 57%; width: 10%; }
+.engineering-layout .assembly-scene[data-air=pulse] .air-stream img { animation: gust-stuck .9s ease-out 1 both; }
+.engineering-layout .assembly-scene[data-air=pulse] .air-stream img:nth-child(n+2) { display: none; }
+.engineering-layout .assembly-scene[data-air=recoil] .target-car .car-art { width: 100%; height: 100%; aspect-ratio: auto; clip-path: none; translate: none; }
+.engineering-layout .assembly-scene[data-air=recoil] .target-car { animation: car-recoil calc(2.2s / var(--playback-rate, 1)) ease-in-out infinite; }
+.engineering-layout .assembly-scene[data-air=pulse] .target-car { animation: car-nudge 1s ease-out 1; }
+@keyframes gust-travel { 0% { opacity: 0; transform: translateX(0) scale(.55); } 14% { opacity: .95; } 78% { opacity: .9; } 100% { opacity: 0; transform: translateX(240%) scale(1.05); } }
+@keyframes gust-stuck { 0% { opacity: 0; transform: translateX(0) scale(.5); } 30% { opacity: .95; transform: translateX(22%) scale(.95); } 60% { opacity: .8; transform: translateX(10%) scale(1.05) rotate(-8deg); } 100% { opacity: 0; transform: translateX(14%) scale(1.2) rotate(6deg); } }
+@keyframes car-recoil { 0%, 100% { transform: translateX(0); } 55% { transform: translateX(-26%); } }
+@keyframes car-nudge { 30% { transform: translateX(5%); } 100% { transform: translateX(0); } }
+.engineering-layout .target-car.car-moving { animation-name: car-forward; }
+@keyframes car-forward { 0%, 100% { transform: translateX(-6%); } 65% { transform: translateX(14%); } }
+/* 새 장치 예측 문제: 그림과 질문을 한 카드에 담는다(배경 위에 글자만 뜨지 않게). */
+#app .engineering-layout .apply-question { display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border-radius: 18px; background: #fffdf5f5; box-shadow: 0 8px 24px rgba(24, 64, 47, .14); color: var(--teal-950); }
+#app .engineering-layout .apply-question h3 { margin: 0; color: var(--teal-950); }
+.engineering-layout .apply-picture { display: grid; justify-items: center; margin: 0; }
+.engineering-layout .apply-picture img { display: block; width: 78%; height: auto; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.engineering-layout .apply-picture .apply-load { width: 58%; margin-bottom: -6%; position: relative; z-index: 1; }
+.engineering-layout .apply-picture .apply-bag { transform-origin: center bottom; }
+.engineering-layout .apply-picture.is-pressed .apply-bag { transform: scaleY(.78); }
+.engineering-layout .apply-picture.is-pressed .apply-load { transform: translateY(26%); }
+@media (prefers-reduced-motion: reduce) {
+  .engineering-layout .assembly-scene[data-air] .air-stream img { animation: none; opacity: .9; transform: translateX(60%); }
+  .engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(n+2) { display: none; }
+  .engineering-layout .assembly-scene[data-air] .target-car { animation: none; }
+  .engineering-layout .assembly-scene[data-air=recoil] .target-car { transform: translateX(-20%); }
+}
+.reduce-motion .engineering-layout .assembly-scene[data-air] .air-stream img { animation: none; opacity: .9; transform: translateX(60%); }
+.reduce-motion .engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(n+2) { display: none; }
+.reduce-motion .engineering-layout .assembly-scene[data-air] .target-car { animation: none; }
+.reduce-motion .engineering-layout .assembly-scene[data-air=recoil] .target-car { transform: translateX(-20%); }
+.engineering-layout.is-applying .engineering-controls { visibility: hidden; }

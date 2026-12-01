@@ -35,3 +35,17 @@ test('wrong answers point back to an observation that has a recording',()=>{for(
 test('+1 transfer: one gas property predicts a new device, with a reason and a retry observation',()=>{const tasks=STAGES.flatMap(s=>s.tasks).filter(t=>t.apply);assert.deepEqual(tasks.map(t=>t.id),['engineering-4']);const a=tasks[0].apply;assert.ok(a.choices.includes(a.answer)&&a.choices.length>=2);assert.ok(a.reasons.includes(a.reason)&&a.reasons.length>=3);assert.equal(new Set([...a.choices,...a.reasons]).size,a.choices.length+a.reasons.length);assert.ok(a.question&&a.reasonQuestion&&a.retry);assert.ok(a.reason.includes('압력')&&a.reason.includes('부피'));});
 import {CONTENT_REVIEW,STANDARDS as REVIEW_STANDARDS} from '../src/data.js';
 test('content carries review metadata and every stage standard is a listed code',()=>{assert.equal(typeof CONTENT_REVIEW.needsReview,'boolean');assert.ok(CONTENT_REVIEW.sources.length>0);const codes=new Set(REVIEW_STANDARDS.map(s=>s[0]));for(const stage of STAGES)assert.ok(codes.has(stage.standard),stage.id);});
+// 2026-12-01 세부 활동 고도화
+import {GASES as POLISH_GASES} from '../src/data.js';
+test('delivery: the reason is one of the two properties on the chosen gas card, and cards state properties, not uses',()=>{
+ for(const t of STAGES[3].tasks){const gas=POLISH_GASES.find(g=>g.id===t.gas);assert.ok(gas.facts.includes(t.reason),t.id);assert.ok(t.clue&&!t.clue.includes(gas.name),t.id);}
+ for(const gas of POLISH_GASES){assert.equal(gas.facts.length,2);for(const fact of gas.facts)assert.ok(!/포장|탄산음료|소화기|과자/.test(fact),fact);}
+ const carbon=STAGES[3].tasks.filter(t=>t.gas==='carbon');assert.equal(new Set(carbon.map(t=>t.reason)).size,2,'the two CO2 requests need different properties');
+});
+test('climate: each task ends with an everyday example (picture) and hints in three steps that never state the choice',()=>{
+ for(const t of STAGES[2].tasks){assert.ok(t.example&&t.exampleAlt,t.id);assert.ok(t.choices.includes(t.answer),t.id);for(const hint of [t.retry,t.clue,t.half].filter(Boolean))assert.ok(!hint.includes(t.answer),t.id);assert.ok(t.half,t.id);if(!t.runStage)assert.ok(t.clue,t.id);}
+});
+test('engineering-4 apply and predictions: hints go from where to look to a half-worked answer; weight 1·2 and flow 2 predict first',()=>{
+ const a=STAGES[4].tasks[3].apply;for(const hint of [a.retry,a.clue,a.half]){assert.ok(hint);assert.ok(!hint.includes(a.answer));}
+ assert.deepEqual(STAGES[1].tasks.filter(t=>t.predict).map(t=>t.id),['weight-1','weight-2']);
+});

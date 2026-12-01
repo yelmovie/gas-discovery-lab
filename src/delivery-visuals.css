@@ -201,3 +201,43 @@
   .delivery-layout .facility-request[role="button"] { grid-template-columns: 55px minmax(0, 1fr) auto; }
   .delivery-layout .facility-request[role="button"] .supply-port { grid-column: auto; }
 }
+
+/* 2026-12-01 세부 활동 고도화: 시설의 부탁을 큰 그림으로 먼저 보여 주고, 기체 통을 키운다. 판은 위에 붙여 단계가 바뀌어도 튀지 않는다. */
+#app .activity-screen .activity-host > .delivery-layout { align-items: start; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
+#app .activity-screen .delivery-layout > :is(.research-panel, .facility-panel) { align-self: start; align-content: start; }
+#app .activity-screen .delivery-layout > .facility-panel { order: -1; }
+#app .delivery-layout .facility-request { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2); border-radius: 22px; }
+#app .delivery-layout .facility-art { aspect-ratio: 4 / 3; max-height: 48dvh; border-radius: 16px; object-position: center 40%; }
+#app .delivery-layout .facility-request .facility-copy { padding: 2px var(--space-2) var(--space-1); font: clamp(20px, 1.7vw, 28px) / 1.35 var(--font-display); word-break: keep-all; text-align: center; }
+#app .delivery-layout .facility-request[role="button"] .supply-port { grid-column: 1; min-height: 52px; font: 20px / 1.2 var(--font-display); color: var(--teal-950); }
+#app .delivery-layout .gas-cards { gap: var(--space-3); }
+#app .delivery-layout .gas-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; min-height: clamp(128px, 27dvh, 236px); gap: var(--space-1); padding: var(--space-2); }
+#app .delivery-layout .gas-orb.gas-tank { width: clamp(64px, 13dvh, 118px); height: clamp(82px, 17dvh, 152px); }
+#app .delivery-layout .gas-card strong { font-size: clamp(20px, 1.6vw, 28px); }
+#app .delivery-layout .gas-card.is-ruled-out { opacity: .45; filter: grayscale(.7); cursor: default; }
+#app .delivery-layout .reason-slot { padding: var(--space-3); border: 1px solid var(--line); border-radius: 22px; background: var(--cream-50); box-shadow: var(--shadow); }
+#app .delivery-layout .reason-title { margin: 0 0 var(--space-2); color: var(--teal-950); font: clamp(20px, 1.6vw, 26px) / 1.3 var(--font-display); word-break: keep-all; }
+#app .activity-screen .delivery-layout .reason-slot .choice { min-height: 56px; font-size: clamp(18px, 1.5vw, 24px); }
+#app .delivery-layout .gas-information ul { font-size: clamp(18px, 1.5vw, 24px); }
+#app .activity-complete .delivery-layout .reason-slot { display: none; }
+/* 완료: 부탁한 시설 그림은 그대로 두고, 오른쪽에 기체가 쓰이는 모습을 크게 보여 준다. */
+#app .activity-complete .delivery-layout .facility-request { display: grid; }
+#app .activity-complete .delivery-layout .facility-art { max-height: 34dvh; aspect-ratio: 16 / 9; }
+#app .activity-complete .delivery-layout .facility-panel { display: grid; justify-content: stretch; gap: var(--space-2); }
+#app .activity-complete .delivery-layout .supply-port { display: none; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #app .delivery-layout .facility-request { grid-template-columns: clamp(96px, 30dvh, 150px) minmax(0, 1fr); align-items: center; }
+  #app .delivery-layout .facility-art { aspect-ratio: 1; max-height: none; }
+  #app .delivery-layout .facility-request .facility-copy { text-align: left; font-size: 18px; }
+  #app .delivery-layout .facility-request[role="button"] .supply-port { grid-column: 1 / -1; min-height: 44px; }
+  #app .delivery-layout .gas-card { min-height: 84px; grid-template-columns: auto minmax(0, 1fr); }
+  #app .delivery-layout .gas-orb.gas-tank { width: 40px; height: 52px; }
+  #app .delivery-layout .reason-title { font-size: 18px; margin-bottom: var(--space-1); }
+  #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 44px; font-size: 18px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #app .activity-screen .activity-host > .delivery-layout { grid-template-columns: minmax(0, 1fr); }
+  #app .delivery-layout .facility-art { max-height: 22dvh; }
+  #app .delivery-layout .gas-card { min-height: 96px; }
+  #app .delivery-layout .gas-orb.gas-tank { width: 48px; height: 62px; }
+}

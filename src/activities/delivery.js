@@ -4,7 +4,7 @@ import {GASES} from '../data.js';
 import {validateDelivery} from '../model.js';
 import {button,choices,escapeHTML,announce,shuffle} from '../ui.js';
 import {icon} from '../icons.js';
-import {sound} from '../audio.js';
+import {sound,cue} from '../audio.js';
 const USE_VISUALS={
  nitrogen:{src:'/assets/prop-packet.webp',alt:'질소를 넣어 포장한 과자 봉지'},
  oxygen:{src:'/assets/visuals/oxygen-support-v1.webp',alt:'산소 용기에 호스와 호흡 마스크가 연결된 가상 호흡 지원 장치'},
@@ -16,9 +16,10 @@ const FACILITY_ART={'delivery-1':'/assets/visuals/facility-snack-v1.webp','deliv
 const useVisual=(gas,task)=>USE_VISUALS[gas==='carbon'&&task.id==='delivery-4'?'extinguisher':gas];
 export function mountDelivery(host,task,ctx){
  let selected=ctx.draft?.selected||null,reason=ctx.draft?.reason||null,read=new Set(ctx.draft?.read||[]),delivered=false,previewId=null,misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
- const reasons=[task.reason,...['다른 물질과 쉽게 반응하지 않아요.','사람의 호흡에 필요해요.','물에 녹아 탄산음료를 만들어요.','불이 타는 것을 돕지 않아요.'].filter(x=>x!==task.reason).slice(0,2)];
- // 이유와 기체 카드 순서는 화면을 열 때마다 섞는다(2026-11-21: 정답이 늘 첫 자리여서 첫 칸만 눌러도 통과하던 문제).
- const orderedReasons=shuffle(reasons);
+ // 이유 보기는 고른 기체 카드에 적힌 성질 두 가지다(2026-12-01). 같은 기체라도 시설마다 쓰이는 성질이 달라, 카드와 부탁을 견주어야 고를 수 있다.
+ // 보기와 기체 카드 순서는 화면을 열 때마다 섞는다(2026-11-21: 정답이 늘 첫 자리여서 첫 칸만 눌러도 통과하던 문제).
+ const reasonOrder=Object.fromEntries(GASES.map(gas=>[gas.id,shuffle(gas.facts)]));
+ let gasMisses=0;
  // 4번 안전 시설(2026-11-21, 3-3b A17): 카드를 눌러서는 성질만 살펴보고, 기체는 시설 공급관으로 직접 끌어 넣어야 실린다.
  // 배우는 것: 조사한 성질(불이 타는 것을 돕지 않음)을 근거로 고른 기체를 장치에 손으로 연결해 「성질 → 쓰임」을 잇는다. 키보드는 공급관의 「살펴본 기체 넣기」 버튼.
  const mustDrag=task.id==='delivery-4';
@@ -26,14 +27,14 @@ export function mountDelivery(host,task,ctx){
   <section class="lab-panel research-panel" aria-label="기체 조사">
    <div class="gas-cards" role="group" aria-label="조사할 기체. 카드 색은 구분용이에요."></div>
    <div class="gas-information" hidden></div>
+   <div class="reason-slot" aria-label="시설에 필요한 기체의 성질" hidden></div>
   </section>
   <aside class="lab-panel facility-panel" aria-label="${escapeHTML(task.facility)}">
    <div class="facility-request" aria-label="${escapeHTML(task.facility)}의 부탁">
     <img class="facility-art" src="${FACILITY_ART[task.id]}" alt="" draggable="false">
     <p class="facility-copy">${escapeHTML(task.goal)}</p>
-    <span class="supply-port" aria-hidden="true">${icon('flask')}${icon('arrow')}</span>
+    <span class="supply-port" aria-hidden="true">${icon('arrow')}<b>기체 넣는 곳</b></span>
    </div>
-   <div class="reason-slot" aria-label="시설에 필요한 기체의 성질" hidden></div>
    <div class="evidence-slot"></div>
   </aside>
  </div>`;
@@ -44,8 +45,8 @@ export function mountDelivery(host,task,ctx){
  if(mustDrag){dropZone.tabIndex=0;dropZone.setAttribute('role','button');dropZone.addEventListener('click',()=>{if(previewId)chooseGas(previewId);},{signal:ctx.signal});dropZone.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(previewId)chooseGas(previewId);},{signal:ctx.signal});}
  function save(){ctx.saveDraft({selected,reason,read:[...read],...(misses?{misses}:{})});}
  function chooseGas(id){if(delivered||ctx.signal.aborted)return;previewId=null;
-  if(selected!==id){reason=null;reasonSlot.querySelectorAll('.choice').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false');});}
-  selected=id;read.add(id);sound();render();port.classList.remove('just-loaded');void port.offsetWidth;port.classList.add('just-loaded');}
+  if(selected!==id)reason=null;
+  selected=id;read.add(id);sound('connect');showReasons();render();port.classList.remove('just-loaded');void port.offsetWidth;port.classList.add('just-loaded');}
  function inspectGas(id){if(delivered||ctx.signal.aborted)return;previewId=id;read.add(id);sound();render();}
  for(const gas of shuffle(GASES)){
   const b=button(`<span class="gas-orb gas-tank" style="--gas-color:${gas.color}" aria-hidden="true"><img src="/assets/visuals/gas-${gas.id}-v1.webp" alt="" draggable="false"><b>${escapeHTML(gas.symbol)}</b></span><strong>${gas.name}</strong>`,()=>mustDrag?inspectGas(gas.id):chooseGas(gas.id),'gas-card');
@@ -56,7 +57,8 @@ export function mountDelivery(host,task,ctx){
  function showInformation(){
   if(delivered||ctx.signal.aborted)return;
   for(const b of cards.children)b.classList.toggle('is-observing',b.dataset.gas===previewId);
-  const gas=GASES.find(g=>g.id===(previewId||selected));
+  // 고른 기체의 성질은 오른쪽 보기로 보여 주므로, 목록은 살펴보는 동안에만 보인다.
+  const gas=GASES.find(g=>g.id===previewId);
   information.hidden=!gas;
   if(!gas){information.replaceChildren();return;}
   information.innerHTML=`<div class="gas-use-copy" aria-label="${escapeHTML(gas.name)}의 성질"><ul>${gas.facts.map(f=>`<li>${emphasizeConcept(f,ctx.terms)}</li>`).join('')}</ul></div>`;
@@ -68,7 +70,7 @@ export function mountDelivery(host,task,ctx){
   ctx.nextAction?.(placing?'.facility-request':choosingReason?'.reason-slot .choice-group':'.gas-cards');
  }
  function render(){
-  for(const b of cards.children){const active=b.dataset.gas===selected;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));b.disabled=delivered;}
+  for(const b of cards.children){const active=b.dataset.gas===selected;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));b.disabled=delivered||b.classList.contains('is-ruled-out');}
   reasonSlot.hidden=!selected||Boolean(mustDrag&&previewId);
   guideSelection();
   showInformation();
@@ -76,14 +78,27 @@ export function mountDelivery(host,task,ctx){
   if(mustDrag){const look=GASES.find(g=>g.id===previewId);dropZone.setAttribute('aria-label',look?`살펴본 ${look.name} 기체를 공급관에 넣기`:'기체 통을 끌어 넣는 공급관');}
   save();
  }
- reasonSlot.append(choices(orderedReasons,value=>{if(delivered||ctx.signal.aborted)return;reason=value;sound();render();deliver(true);},{selected:reason,terms:ctx.terms}));
+ function showReasons(){
+  const gas=GASES.find(g=>g.id===selected);reasonSlot.replaceChildren();if(!gas)return;
+  if(!gas.facts.includes(reason))reason=null;
+  const title=document.createElement('h3');title.className='reason-title';title.textContent=`${gas.name}의 어떤 성질이 필요할까요?`;
+  reasonSlot.append(title,choices(reasonOrder[gas.id],value=>{if(delivered||ctx.signal.aborted)return;reason=value;sound();render();deliver(true);},{selected:reason,terms:ctx.terms}));
+ }
+ showReasons();
  function deliver(byLearner=false){
   if(delivered||ctx.signal.aborted||!selected||!reason)return;
   const result=validateDelivery(selected,reason,task);
   if(!result.ok){
    if(byLearner){misses++;save();}
    // 무엇을 다시 비교할지 한 줄로 알려 준다. 고른 기체의 성질 카드는 왼쪽에 그대로 다시 보인다.
-   const hint=result.kind==='gas'?'시설이 부탁한 일을 다시 읽고, 그 일에 맞는 성질을 가진 기체를 찾아봐요.':'고른 기체 카드에 적힌 성질 두 가지 중, 이 시설에 필요한 것은 어느 쪽일까요?';
+   // 기체를 잘못 골랐을 때: 1번째 다시 볼 곳(녹음된 문장) → 2번째 비교 단서 → 3번째부터 맞지 않은 기체를 빼고 둘만 견준다.
+   let hint='고른 기체 카드에 적힌 성질 두 가지 중, 이 시설에 필요한 것은 어느 쪽일까요?';
+   if(result.kind==='gas'){
+    if(byLearner)gasMisses++;
+    hint='시설이 부탁한 일을 다시 읽고, 그 일에 맞는 성질을 가진 기체를 찾아봐요.';
+    if(gasMisses===2&&task.clue)hint=task.clue;
+    else if(gasMisses>=3){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}는 이 부탁과 맞지 않았어요. 남은 기체의 성질을 견주어 봐요.`;selected=null;reason=null;showReasons();render();}
+   }
    ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.('.gas-cards, .reason-slot .choice-group');announce(hint);if(byLearner)sound('retry');
    return;
   }
@@ -93,8 +108,8 @@ export function mountDelivery(host,task,ctx){
   reasonSlot.querySelectorAll('button').forEach(b=>b.disabled=true);
   host.querySelector('.research-panel').classList.add('delivery-complete');
   const visual=useVisual(task.gas,task);
-  information.innerHTML=`<img class="gas-use-image" src="${visual.src}" alt="${escapeHTML(visual.alt)}" draggable="false">`;
-  port.classList.add('connected');sound('connect');
+  information.hidden=false;information.innerHTML=`<img class="gas-use-image" src="${visual.src}" alt="${escapeHTML(visual.alt)}" draggable="false">`;
+  port.classList.add('connected');sound('connect');if(task.prop==='soda')cue('fizz',{delay:.2});
   ctx.complete(task.why,{gas:selected,reason,investigated:[...read],attempts:misses+1,firstTry:misses===0});
  }
  host.querySelector('.facility-request').addEventListener('dragover',event=>{if(delivered)return;event.preventDefault();port.classList.add('drag-over');},{signal:ctx.signal});

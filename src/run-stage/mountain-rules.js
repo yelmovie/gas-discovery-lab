@@ -12,6 +12,10 @@ export const PREDICTIONS=[
  {value:'same',label:'그대로예요'},
  {value:'smaller',label:'줄어들어요'}
 ];
+/** 예상과 견줄 때 쓰는 본 것의 말. */
+export const PREDICTION_SEEN={bigger:'봉지가 더 부풀었어요',smaller:'봉지가 줄어들었어요'};
+/** 새 상황 질문을 처음 틀렸을 때 다시 볼 곳. 두 번째부터는 의뢰의 retry(녹음 있음), half로 이어진다. */
+export const MOUNTAIN_RETRY='산 아래와 산꼭대기의 막대 길이를 다시 비교해요.';
 /** 예상과 비교할 결과도 기존 모형에서 읽는다. */
 export function observedChange(task){const before=volumeFor(task.mode,task.baseline??1),after=volumeFor(task.mode,task.target);return after>before?'bigger':after<before?'smaller':'same';}
 

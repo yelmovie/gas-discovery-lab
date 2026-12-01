@@ -2,13 +2,22 @@ import {touchDrag} from '../touch.js';
 import {validateDevice} from '../model.js';
 import {html,button,message,prop,choices,escapeHTML,announce,shuffle} from '../ui.js';
 import {icon} from '../icons.js';
-import {sound} from '../audio.js';
+import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
 const PARTS=[{id:'balloon',slot:'source',name:'풍선 공급부',prop:'balloon'},{id:'pump',slot:'source',name:'손 펌프',prop:'pump'},{id:'straight',slot:'pipe',name:'일자 관'},{id:'elbow',slot:'pipe',name:'굽은 관'},{id:'cap',slot:'pipe',name:'막힌 관'},{id:'nozzle',slot:'nozzle',name:'노즐',prop:'nozzle'}];
 function pipeArt(type){return pipeArtwork(type,0,{className:'part-diagram'});}
+// 시험이 실패하면 화면에서 본 것부터 말한다. 같은 까닭으로 다시 실패하면 비교 단서, 세 번째부터는 절반을 함께 푼다(2026-12-01).
+const TARGET_TOPIC={fan:'팬은',windmill:'풍차는',core:'공기 코어는',car:'자동차는'};
+const FEEDBACK={
+ pipe:()=>['바람이 관 안에서 막혀 멈췄어요. 관의 양쪽 끝을 살펴봐요.','세 가지 관의 끝을 비교해요. 양쪽 끝이 모두 뚫린 관은 어느 것일까요?','막힌 관은 한쪽 끝이 막혀 있어요. 일자 관이나 굽은 관으로 바꿔요.'],
+ route:()=>['바람이 곧게 나가 상자에 막혔어요. 풍차는 상자 위에 있어요.','바람이 가는 방향을 위쪽으로 꺾어 줄 관은 어느 것일까요?','굽은 관은 바람의 방향을 꺾어 줘요. 관을 굽은 관으로 바꿔요.'],
+ direction:task=>task.target==='car'?['바람이 앞으로 나가자 자동차가 뒤로 밀려났어요!','자동차는 바람이 나가는 쪽과 반대로 움직였어요. 앞으로 가려면 바람을 어느 쪽으로 내보낼까요?','공기 방향 버튼을 눌러 바람을 뒤쪽으로 내보내요.']:[`바람이 뒤쪽으로 나갔어요. ${TARGET_TOPIC[task.target]} 앞쪽에 있어요.`,'바람이 나가는 쪽과 움직일 장치가 있는 쪽을 비교해요.','공기 방향 버튼을 눌러 바람을 앞쪽으로 돌려요.'],
+ source:()=>['손 펌프는 손으로 누를 때만 바람이 나와요. 손을 떼자 자동차가 멈췄어요.','자동차에 싣고 달리면서 스스로 바람을 내보내는 것은 어느 것일까요?','풍선은 입구를 열면 스스로 바람을 내보내요. 풍선 공급부로 바꿔요.']
+};
+const AIR_STATE={pipe:'blocked',route:'miss',source:'pulse'};
 export function mountEngineering(host,task,ctx){
- let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
+ let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,fails={},misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
  const targetName={car:'자동차',core:'공기 코어',windmill:'풍차',fan:'팬'}[task.target];
  const illustrations={
   car:'<img class="generated-target car-art" src="/assets/visuals/balloon-car.webp" alt="자동차 차체" draggable="false">',
@@ -20,11 +29,13 @@ export function mountEngineering(host,task,ctx){
   <section class="workbench-panel" aria-label="공기 장치 조립대">
    <div class="assembly-scene">
     <div class="design-slots"></div>
-    <div class="design-destination">
+    <div class="design-destination${task.requireElbow?' is-raised':''}">
      <div class="output-path" aria-hidden="true">${icon('arrow')}</div>
      <div class="design-target target-${task.target}">${illustrations[task.target]}</div>
+     ${task.requireElbow?'<img class="target-stand" src="/assets/visuals/cargo-crate-v1.webp" alt="풍차를 받친 높은 상자" draggable="false">':''}
      <span class="target-caption">${targetName}</span>
     </div>
+    <div class="air-stream" aria-hidden="true">${'<img src="/assets/visuals/air-gust-v1.webp" alt="" draggable="false">'.repeat(3)}</div>
    </div>
    <div class="engineering-controls"><button class="button secondary valve-control"></button><button class="button secondary direction-control"></button></div>
   </section>
@@ -68,9 +79,9 @@ export function mountEngineering(host,task,ctx){
   host.querySelector('.test-panel').classList.toggle('is-success',successful);
   guideNext();
   slots.replaceChildren();
-  for(const [slot,label]of [['source','공급부'],['pipe','관'],['nozzle','노즐']]){
+  for(const [slot,label,job]of [['source','공급부','보내는 곳'],['pipe','관','지나는 길'],['nozzle','노즐','나가는 곳']]){
    const id=slot==='nozzle'?(design.nozzle?'nozzle':null):design[slot],part=PARTS.find(p=>p.id===id);
-   const box=html(`<div class="design-slot ${part?'filled':''} ${slot==='nozzle'&&design.direction==='backward'?'backward':''}" role="group" aria-label="${label} 연결 칸${part?': '+part.name:''}"><span class="slot-caption">${label}</span><span class="slot-art">${part?(part.prop?prop(part.prop):pipeArt(part.id)):'<span class="slot-plus" aria-hidden="true">+</span>'}</span></div>`);
+   const box=html(`<div class="design-slot ${part?'filled':''} ${slot==='nozzle'&&design.direction==='backward'?'backward':''}" role="group" aria-label="${label} 연결 칸${part?': '+part.name:''}"><span class="slot-caption">${label}<small>${job}</small></span><span class="slot-art">${part?(part.prop?prop(part.prop):pipeArt(part.id)):'<span class="slot-plus" aria-hidden="true">+</span>'}</span></div>`);
    box.dataset.slot=slot;
    box.ondragover=event=>event.preventDefault();
    box.ondrop=event=>{event.preventDefault();const part=PARTS.find(p=>p.id===event.dataTransfer.getData('text/plain'));if(part)assign(part,slot);};slots.append(box);
@@ -78,35 +89,42 @@ export function mountEngineering(host,task,ctx){
   for(const b of tray.children){const part=PARTS.find(p=>p.id===b.dataset.part),placed=part.slot==='nozzle'?design.nozzle:design[part.slot]===part.id;b.classList.toggle('selected',Boolean(placed));b.setAttribute('aria-pressed',String(Boolean(placed)));b.disabled=successful;}
   valveButton.innerHTML=`<span class="control-state">${design.valve?'밸브 닫기':'밸브 열기'}</span>`;valveButton.setAttribute('aria-pressed',String(design.valve));valveButton.disabled=successful||!hasAllParts();
   directionButton.innerHTML=`<span class="control-state">공기 방향</span>${icon(design.direction==='forward'?'arrow':'back')}`;directionButton.setAttribute('aria-label',`공기 방향 ${design.direction==='forward'?'앞쪽':'뒤쪽'}, 눌러 바꾸기`);directionButton.disabled=successful;
-  const scene=host.querySelector('.assembly-scene');scene.dataset.direction=design.direction;scene.dataset.valve=design.valve?'open':'closed';
+  const scene=host.querySelector('.assembly-scene');scene.dataset.direction=design.direction;scene.dataset.valve=design.valve?'open':'closed';if(!design.valve&&!successful)delete scene.dataset.air;
   host.querySelector('.target-caption').textContent=task.target==='car'&&successful?'자동차 →':targetName;
   clearButton.hidden=successful||!(design.source||design.pipe||design.nozzle||design.direction!=='forward');save();
  }
- valveButton.onclick=()=>{if(successful||ctx.signal.aborted||!hasAllParts())return;design.valve=!design.valve;sound(design.valve?'pump':undefined);if(!design.valve){lastResult=null;feedback.replaceChildren();render();return;}test();if(lastResult)sound('retry');};
+ valveButton.onclick=()=>{if(successful||ctx.signal.aborted||!hasAllParts())return;design.valve=!design.valve;if(!design.valve){sound();lastResult=null;feedback.replaceChildren();render();return;}test();};
  directionButton.onclick=()=>{if(successful||ctx.signal.aborted)return;design.direction=design.direction==='forward'?'backward':'forward';sound();render();if(design.valve)test();};
- clearButton.onclick=()=>{if(successful||ctx.signal.aborted)return;attempts=0;lastResult=null;design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false};feedback.replaceChildren();render();};
+ clearButton.onclick=()=>{if(successful||ctx.signal.aborted)return;attempts=0;lastResult=null;fails={};design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false};feedback.replaceChildren();render();};
  function test(){
   if(successful||ctx.signal.aborted)return;
-  attempts++;const result=validateDevice(design,task);
-  if(!result.ok){lastResult='장치가 움직이지 않았어요. 부품과 공기 길을 살펴보고 다시 시험해요.';message(feedback,lastResult);render();return;}
+  attempts++;const result=validateDevice(design,task),scene=host.querySelector('.assembly-scene');
+  // 소리: 바람이 나가고(휙) → 움직이면 팬·풍선 소리와 성공음, 아니면 아쉬움 소리.
+  cue('air');if(result.ok){cue(task.target==='car'?'balloon':'fan',{delay:.15});cue('success',{delay:.5});}else cue('retry',{delay:.4});
+  // 같은 결과를 다시 시험해도 바람이 처음부터 다시 흐르게 한다.
+  delete scene.dataset.air;void scene.offsetWidth;
+  scene.dataset.air=result.ok?(task.target==='car'?'thrust':'reach'):result.kind==='direction'?(task.target==='car'?'recoil':'away'):AIR_STATE[result.kind]||'';
+  if(!result.ok){const steps=FEEDBACK[result.kind]?.(task),n=fails[result.kind]=(fails[result.kind]||0)+1;lastResult=steps?steps[Math.min(n,steps.length)-1]:result.message;message(feedback,lastResult);render();return;}
   lastResult=null;successful=true;host.querySelector('.assembly-scene').classList.add(task.target==='car'?'car-air-running':'air-running');host.querySelector('.design-target').classList.add(task.target==='car'?'car-moving':task.target==='core'?'core-active':'device-powered');
   if(task.target==='car')host.querySelector('.car-art').alt='움직이는 풍선 자동차';
-  feedback.replaceChildren();sound('success');render();
+  feedback.replaceChildren();render();
   if(task.apply){askApply();return;}
   ctx.complete(task.why,{design:{...design},attempts});
  }
  // +1(2026-11-30): 장치가 움직인 뒤, 기체의 성질 한 가지로 새 장치의 움직임을 예측하고 이유를 고른다. 둘 다 직접 골라야 완료된다.
  function askApply(){
-  const a=task.apply,slot=host.querySelector('.evidence-slot');let prediction=null;
+  const a=task.apply,slot=host.querySelector('.evidence-slot');let prediction=null,wrong=0;
+  const steps=[a.retry,a.clue,a.half].filter(Boolean);
   applying=true;host.firstElementChild.classList.add('is-applying');
   const ask=(step,direction,title,options,answer,next)=>{
-   slot.innerHTML=`<div class="transfer-question"><h3>${escapeHTML(title)}</h3></div>`;
+   slot.innerHTML=`<div class="transfer-question apply-question"><figure class="apply-picture${prediction?' is-pressed':''}" role="img" aria-label="공기를 가둔 주머니 위 받침에 무거운 상자를 올린 장치"><img class="apply-load" src="/assets/visuals/cargo-crate-v1.webp" alt="" draggable="false"><img class="apply-bag" src="/assets/visuals/pneumatic-bellows-v1.webp" alt="" draggable="false"></figure><h3>${escapeHTML(title)}</h3></div>`;
    slot.append(choices(shuffle(options),value=>{
     if(ctx.signal.aborted)return;
-    if(value!==answer){misses++;save();ctx.guide?.('다시 생각해요',a.retry);announce(a.retry);sound('retry');return;}
+    if(value!==answer){misses++;wrong++;save();const hint=steps[Math.min(wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}
+    wrong=0;
     sound();next(value);
    },{terms:ctx.terms}));
-   ctx.guide?.(step,direction,['공기를 가둔 통은 입구를 막은 주사기와 비슷해요.','환경 관측소에서 피스톤을 눌렀을 때 부피 막대가 어떻게 달라졌는지 떠올려요.']);
+   ctx.guide?.(step,direction,['공기를 가둔 주머니는 입구를 막은 주사기와 비슷해요.','환경 관측소에서 피스톤을 눌렀을 때 부피 막대가 어떻게 달라졌는지 떠올려요.']);
    ctx.nextAction?.('.evidence-slot .choice-group');
   };
   ask('새 장치 예측','새 장치가 어떻게 움직일지 예측해 골라요.',a.question,a.choices,a.answer,value=>{
