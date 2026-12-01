@@ -97,7 +97,7 @@
 .engineering-layout .is-raised .target-stand { grid-column: 2; grid-row: 2; display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center top; filter: drop-shadow(0 4px 3px #153e4228); }
 .engineering-layout .is-raised .target-caption { grid-row: 3; }
 .engineering-layout .air-stream { position: absolute; z-index: 4; top: 50%; left: 57%; width: 30%; height: clamp(38px, 24%, 92px); translate: 0 -50%; pointer-events: none; display: none; transform-origin: left center; }
-.engineering-layout .air-stream img { position: absolute; left: 0; top: 0; height: 100%; width: auto; opacity: 0; }
+.engineering-layout .air-stream img { position: absolute; left: 0; top: 0; height: 100%; width: auto; opacity: 0; filter: drop-shadow(0 1px 2px #0d4f6699); }
 .engineering-layout .assembly-scene[data-air]:not([data-air=""]) .air-stream { display: block; }
 .engineering-layout .assembly-scene[data-air] .air-stream img { animation: gust-travel calc(1.15s / var(--playback-rate, 1)) linear infinite; }
 .engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(2) { animation-delay: .38s; }
@@ -112,8 +112,8 @@
 /* 방향이 뒤: 조립 칸 위로 거꾸로 흐른다. */
 .engineering-layout .assembly-scene[data-air=away] .air-stream { left: 30%; width: 22%; scale: -1 1; transform-origin: center; --gust-run: 110%; }
 /* 자동차: 바람은 차에서 나가고 차는 반대쪽으로 움직인다. */
-.engineering-layout .assembly-scene[data-air=thrust] .air-stream { left: 50%; width: 15%; scale: -1 1; transform-origin: center; --gust-run: 70%; }
-.engineering-layout .assembly-scene[data-air=recoil] .air-stream { left: 82%; width: 13%; --gust-run: 60%; }
+.engineering-layout .assembly-scene[data-air=thrust] .air-stream { left: 55%; width: 14%; height: clamp(26px, 15%, 60px); scale: -1 1; transform-origin: center; --gust-run: 45%; }
+.engineering-layout .assembly-scene[data-air=recoil] .air-stream { left: 84%; width: 12%; height: clamp(26px, 15%, 60px); --gust-run: 45%; }
 .engineering-layout .assembly-scene[data-air=pulse] .air-stream { left: 57%; width: 10%; }
 .engineering-layout .assembly-scene[data-air=pulse] .air-stream img { animation: gust-stuck .9s ease-out 1 both; }
 .engineering-layout .assembly-scene[data-air=pulse] .air-stream img:nth-child(n+2) { display: none; }

@@ -1,0 +1,27 @@
+기체 도시 대작전 · 세부 활동 고도화 그림 프롬프트 (2026-12-01)
+도구: Codex 기본 imagegen(GPT 이미지), `gpt-imagegen` 스킬(`gpt-image.sh`). 그림마다 1회 생성(탁구공만 첫 시도에서 저장이 안 돼 같은 명령을 한 번 더 실행).
+공통 문장(모든 프롬프트 끝): Stylized 3D cartoon render for a children's science game, soft studio lighting, clean shapes, gentle glossy highlights, teal and warm brass accent colours, same art style and light direction as the reference images. No text, no letters, no numbers, no logos, no people.
+
+[air-gust-v1] 원본 asset-bank/original/generated-20261201/air-gust-v1.png (SHA-256 91e5f267d250843d24da895396887661b1c9c0286da72d44335e8105f86afe2c)
+참고 그림: public/assets/prop-balloon.webp, public/assets/visuals/pressure-chamber-v1.webp
+A single soft gust of blowing air drawn as a visible wind puff: three flowing pale sky-blue and white streaks with small curls at the end, moving from left to right, slightly translucent, wide horizontal shape, isolated on a fully transparent background (PNG with alpha), no shadow, no ground.
+
+[climate-room-v1] 원본 asset-bank/original/generated-20261201/climate-room-v1.png (SHA-256 5f4b0bfcd0145d7c54f57d12d5f17c2588861a758ce64cb68f5ab742cb41fed1)
+참고 그림: public/assets/visuals/climate-warm-v1.webp, public/assets/visuals/climate-cold-v1.webp
+Background scene, 16:9 landscape: a bright room-temperature laboratory corner with a clean wooden table top across the lower third, pale cream wall, a window with soft daylight, a small green plant and a round wall thermometer in the corner, calm neutral colours (neither hot nor cold). The centre of the picture must stay empty so an object can be placed on the table. Painterly stylized illustration matching the reference backgrounds.
+
+[example-pingpong-v1] 원본 asset-bank/original/generated-20261201/example-pingpong-v1.png (SHA-256 ed3470de1b1769274faa95f03d139340a044e504ce97ce17a08da03c326b3aa0)
+참고 그림: public/assets/prop-balloon.webp, public/assets/visuals/pressure-chamber-v1.webp
+Square picture card: a white ping-pong ball with one clearly dented, crushed-in side, held just above a glass cup of steaming hot water on a kitchen table, simple warm background. The ball is still dented.
+
+[example-fridge-bottle-v1] 원본 asset-bank/original/generated-20261201/example-fridge-bottle-v1.png (SHA-256 b22203ad0ad9df51def5dde4fdc839c443c18f2a148d2d5b1fa6e912b242ef5f)
+참고 그림: public/assets/visuals/empty-bottle-v1.webp, public/assets/prop-balloon.webp
+Square picture card: an empty clear plastic drink bottle with its cap tightly closed, standing normal and undented on the shelf of an open refrigerator with cool blue light and a little frost, a few simple food items beside it.
+
+[example-air-cushion-v1] 원본 asset-bank/original/generated-20261201/example-air-cushion-v1.png (SHA-256 656936d7eb375538d2294f7134718e7a37ee2686057b38f1e942ebcb5c17d113)
+참고 그림: public/assets/prop-packet.webp, public/assets/prop-balloon.webp
+Square picture card: a sealed clear plastic air cushion (inflated packing air pillow) lying on a table, with a child's hand hovering just above it about to press down, simple light background. The cushion is not yet squashed.
+
+[example-airplane-bag-v1] 원본 asset-bank/original/generated-20261201/example-airplane-bag-v1.png (SHA-256 4b6d80cda5d42457570aadfecf5799012621b7941fab53c69cbdc56772cbb868)
+참고 그림: public/assets/prop-packet.webp, public/assets/visuals/climate-warm-v1.webp
+Square picture card: the same sealed snack bag from the reference, lying on an airplane seat tray table next to a round airplane window showing blue sky and clouds far below, simple cabin interior. The bag looks normal, not yet puffed.

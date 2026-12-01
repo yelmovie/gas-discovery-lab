@@ -165,8 +165,8 @@
 }
 
 /* 2026-12-01 세부 활동 고도화: 예상 → 해 보기 → 견주기 → 생활 속 예. 변화가 눈에 보이게 하고 처음 크기를 남긴다. */
-.climate-layout .climate-scene { background: #e9f3f1 url('/assets/visuals/climate-room-v1.webp') center 70% / cover no-repeat; }
-.climate-layout .climate-scene.temperature[data-condition="0"], .climate-layout .climate-scene.temperature[data-condition="2"], .climate-layout .climate-scene.pressure { background: #e9f3f1 url('/assets/visuals/climate-room-v1.webp') center 70% / cover no-repeat; }
+/* 보통 온도의 방: 탁자 윗면이 실험 도구 바닥에 오도록 크게 깔고, 벽의 온도계가 보이게 오른쪽으로 맞춘다. */
+.climate-layout .climate-scene, .climate-layout .climate-scene.temperature[data-condition="0"], .climate-layout .climate-scene.temperature[data-condition="2"], .climate-layout .climate-scene.pressure { background: #efe3cf url('/assets/visuals/climate-room-v1.webp') 82% 62% / auto 135% no-repeat; }
 .climate-layout .thermal-balloon { bottom: 49%; width: 46%; height: 35%; left: 27%; z-index: 2; }
 /* 처음 크기: 같은 풍선 그림을 흐리게 겹쳐 둔다. */
 .climate-layout .thermal-start { position: absolute; left: 27%; bottom: 49%; width: 46%; height: 35%; z-index: 3; opacity: 0; transition: opacity var(--climate-motion, 350ms) ease-out; pointer-events: none; }
@@ -225,3 +225,5 @@
 }
 /* 그림을 불러오지 못해도 대체 글자가 칸을 밀어내지 않게 한다. */
 .transfer-example { overflow: hidden; font-size: 0; background: #e6efe9; }
+/* 조건 표시 칩은 왼쪽 위로 옮겨 배경의 온도계 그림을 가리지 않는다. */
+#app .climate-simulation .climate-scene-head { justify-content: flex-start; }

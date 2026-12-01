@@ -150,3 +150,16 @@ Kenney, **Interface Sounds 1.0** — https://kenney.nl/assets/interface-sounds
 | `public/assets/audio/sfx/act-balloon.mp3` | 풍선 자동차가 바람을 내뿜으며 나아갈 때(공작소 3번) | Air rushing out of a rubber party balloon nozzle: quick airy pfffft whoosh with a light rubber flutter, playful, clean, no music, no voice, 1 second | `sf6PzAlLx9xTb7BP9Ovl`(4개 중 1번). 앞 무음 제거, -3 dB, 끝 0.1초 페이드, 모노 44.1 kHz 112 kbps. 0.84초, -25.8 LUFS, 피크 -2.6 dBFS | `83f4c354f59b0139adb6d2a7500d6e3475a331ca535066c04950cc31c242ce84` |
 
 - 재생: `src/audio.js`의 `sound()`가 종류마다 위 파일을 `cue()`로 낸다. 파일을 불러오지 못하면 예전의 코드 음으로 대신한다. 효과음 스위치·효과음 크기·전체 소리 끄기·개념 영상 재생 중·탭 숨김을 따른다.
+
+## 세부 활동 그림 6장 · 2026-12-01
+
+Codex 기본 imagegen(GPT 이미지)으로 그림마다 1회 생성했다. 참고 그림은 이 프로젝트의 기존 소품·배경이고 글자는 없다. 원본은 `asset-bank/original/generated-20261201/`(Git 제외), 프롬프트와 원본 해시는 `assets/generated/PROMPT-15-activity-20261201.txt`. WebP로 바꿔 넣었다.
+
+| 파일 | 쓰는 곳 | 가공·크기 | SHA-256 앞 16자 |
+|---|---|---|---|
+| `public/assets/visuals/air-gust-v1.webp` | 공작소에서 밸브를 열었을 때 흐르는 바람, 바람 동력소에서 공기가 새는 곳 | 투명 배경. 배경 제거 부스러기를 알파 침식·큰 덩어리만 남기기로 정리(`.tmp` 스크립트), 640×278 | `27685c950b2b6941` |
+| `public/assets/visuals/climate-room-v1.webp` | 환경 관측소 1~3번의 보통 온도 실험실 배경 | 1600×900 | `6e3a1b8bb29e9b4b` |
+| `public/assets/visuals/example-pingpong-v1.webp` | 환경 관측소 1번 생활 속 예(찌그러진 탁구공과 뜨거운 물) | 480×480 | `95b9d735505a5e87` |
+| `public/assets/visuals/example-fridge-bottle-v1.webp` | 환경 관측소 2번 생활 속 예(냉장고 속 뚜껑 닫은 빈 페트병) | 480×480 | `69ef4f87813e3144` |
+| `public/assets/visuals/example-air-cushion-v1.webp` | 환경 관측소 3번 생활 속 예(입구를 막은 공기 주머니와 손) | 480×480 | `50510831e21ff19b` |
+| `public/assets/visuals/example-airplane-bag-v1.webp` | 환경 관측소 4번 생활 속 예(비행기 안 밀봉한 과자 봉지) | 480×480 | `a251e8870508a25d` |

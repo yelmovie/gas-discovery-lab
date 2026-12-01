@@ -153,6 +153,66 @@
       "jobId": "a7be378c-0522-41a6-977f-dd7519a630f1",
       "original": "asset-bank/original/generated-20261112/cargo-crate.png",
       "usage": "Pneumatic lift game prop; generated separately, alpha preserved, trimmed and resized to WebP"
+    },
+    {
+      "file": "air-gust-v1.webp",
+      "url": "/assets/visuals/air-gust-v1.webp",
+      "bytes": 28902,
+      "width": 640,
+      "height": 278,
+      "alpha": true,
+      "sha256": "27685c950b2b69418edce3b860215e89fb8e2e898f0774fd11d9f78ad4009736",
+      "generated": "2026-12-01"
+    },
+    {
+      "file": "climate-room-v1.webp",
+      "url": "/assets/visuals/climate-room-v1.webp",
+      "bytes": 42916,
+      "width": 1600,
+      "height": 900,
+      "alpha": false,
+      "sha256": "6e3a1b8bb29e9b4b9d31ffc1878d9f49e498abd4d63c42dfd4d6ec5df1edda9d",
+      "generated": "2026-12-01"
+    },
+    {
+      "file": "example-pingpong-v1.webp",
+      "url": "/assets/visuals/example-pingpong-v1.webp",
+      "bytes": 29652,
+      "width": 480,
+      "height": 480,
+      "alpha": false,
+      "sha256": "95b9d735505a5e87bf4d42013395cb41526e77a15d84e64212c3d2393211a30c",
+      "generated": "2026-12-01"
+    },
+    {
+      "file": "example-fridge-bottle-v1.webp",
+      "url": "/assets/visuals/example-fridge-bottle-v1.webp",
+      "bytes": 27908,
+      "width": 480,
+      "height": 480,
+      "alpha": false,
+      "sha256": "69ef4f87813e3144baf32d3ade7ca3e1eb6b53f511fc1820904bf3154d7c68a9",
+      "generated": "2026-12-01"
+    },
+    {
+      "file": "example-air-cushion-v1.webp",
+      "url": "/assets/visuals/example-air-cushion-v1.webp",
+      "bytes": 18150,
+      "width": 480,
+      "height": 480,
+      "alpha": false,
+      "sha256": "50510831e21ff19b6544263b928452a866341e9a6a7e623c6937ced77d59583d",
+      "generated": "2026-12-01"
+    },
+    {
+      "file": "example-airplane-bag-v1.webp",
+      "url": "/assets/visuals/example-airplane-bag-v1.webp",
+      "bytes": 34792,
+      "width": 480,
+      "height": 480,
+      "alpha": false,
+      "sha256": "a251e8870508a25dc7ade113960882a5ec345216611e7461407e62747442ac4f",
+      "generated": "2026-12-01"
     }
   ]
 }
