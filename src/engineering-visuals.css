@@ -150,3 +150,15 @@
 .engineering-layout .slot-art > .pipe-figure.part-diagram { width: 100%; height: auto; max-height: 100%; aspect-ratio: 1; align-self: center; }
 .engineering-layout .part-card .pipe-figure.part-diagram { width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; justify-self: center; }
 .engineering-layout .assembly-scene:is([data-air=blocked], [data-air=miss], [data-air=pulse]) .air-stream { overflow: visible; }
+/* 낮은 화면: 적용 문제의 그림을 줄이고 보기를 촘촘히 둔다. 높이 400px 아래(폰 가로)에서는 그림을 접어 보기 세 개가 모두 보이게 한다. */
+@media (max-height: 520px) {
+  #app .engineering-layout .apply-question { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; margin-bottom: 4px; padding: 4px 8px; border-radius: 12px; }
+  #app .engineering-layout .apply-question h3 { font-size: 18px; line-height: 1.25; }
+  #app .engineering-layout .evidence-slot .choice-group { gap: 4px; }
+  #app .engineering-layout .evidence-slot .choice { min-height: 44px; padding: 2px 8px; font-size: 18px; line-height: 1.2; }
+}
+@media (max-height: 400px) {
+  #app .engineering-layout .apply-question { grid-template-columns: minmax(0, 1fr); padding: 2px 8px; }
+  #app .engineering-layout .apply-question .apply-picture { display: none; }
+}
+@media (max-height: 520px) { #app .engineering-layout .slot-caption small { display: none; } }
