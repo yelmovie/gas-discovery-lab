@@ -33,7 +33,7 @@ test('footsteps keep their own lane, the stage opening layers a sparkle, and the
  audio.duckNarration(true);started.length=0;await audio.footstep();assert.equal(started[0].gain,.08,'half under a voice');audio.duckNarration(false);
  // The full-set jingle is the all-villains fanfare: footsteps and the finale overlay leave it ringing,
  // and the finale theme rises from silence underneath it.
- started.length=0;await audio.cue('card-complete');await audio.footstep();audio.sound('tap');audio.setFinaleOverlay(true);
+ started.length=0;await audio.cue('card-complete');await audio.footstep();audio.sound('tap');await new Promise(r=>setTimeout(r,0));assert.equal(started.at(-1).file,'act-tap.mp3','a tap plays its own sample');audio.setFinaleOverlay(true);
  assert.deepEqual(stopped,[],'nothing stops the jingle');
  const rising=players.find(p=>p.dataset.track==='finale');
  assert.equal(rising.paused,false);assert.ok(rising.volume<.05,`finale starts near silence (${rising.volume})`);

@@ -7,7 +7,7 @@ import {store,persist,award,allComplete,completeFinale,resetProgress} from './st
 import {completeStage,isStageOpen,teacherRoute} from './model.js';
 import {html,button,openDialog,portrait,prop,buddy,choices,escapeHTML,announce,holdButton,SOLI_IMAGE} from './ui.js';
 import {icon} from './icons.js';
-import {sound,syncAudio,unlockAudio,quietAudio,setScreenMusic} from './audio.js';
+import {sound,cue,syncAudio,unlockAudio,quietAudio,setScreenMusic} from './audio.js';
 import {loadActivity,loadPlayMission,loadMapAssets,loadConceptVisuals,waitForScreen} from './screen-loaders.js';
 import {refreshOffline} from './offline.js';
 import {renderCertificate as certificateScreen} from './certificate.js';
@@ -304,7 +304,7 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
   playback:spec=>player.configure(spec),nextAction,getPlaybackSpeed:()=>player.speed,
   saveDraft:draft=>{if(completing||context.signal.aborted)return;store.save.drafts[task.id]=draft;persist();},
   guide:(step,text,newHints)=>{host.dataset.step=step;if(player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},
-  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id);award(stage,task,summary,details);sound('award');
+  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id);award(stage,task,summary,details);cue('award',{delay:.95});
    const finished=completeStage(store.save,stage.id);
    if(finished&&!alreadyComplete&&!store.demo)pendingRestoration.add(stage.id);
    const nextIndex=index<stage.tasks.length-1?index+1:stage.tasks.findIndex(t=>!store.save.evidence[stage.id].some(e=>e.taskId===t.id));

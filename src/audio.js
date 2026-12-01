@@ -32,8 +32,10 @@ export function setFinaleOverlay(value){
  setTrack(screenTrack,Boolean(value));
 }
 export function syncAudio(settings){config={...settings};effects.sync();syncMusic();if(ctx&&(!config.sfx||quiet))stopNotes(active);}
-export function unlockAudio(settings){started=true;init();effects.unlock();ctx?.resume().catch(()=>{});syncAudio(settings);preloadFootsteps();}
-export function sound(kind='tap'){ if(ctx) effects.play(kind); }
+export function unlockAudio(settings){started=true;init();effects.unlock();ctx?.resume().catch(()=>{});syncAudio(settings);preloadFootsteps();if(ctx)for(const kind of ['tap','rotate','connect','pump','success','retry','award'])cueBuffer(kind);}
+// Activity sounds (2026-12-01): each kind of handling has its own CC0 sample or ElevenLabs effect (assets/CREDITS.md).
+// A kind without a file, or a file that fails to load, keeps the themed tone.
+export function sound(kind='tap'){ if(!ctx)return; if(cueFiles[kind])cue(kind); else effects.play(kind); }
 // Map encounter cues: CC0 samples (assets/CREDITS.md) on the same SFX switch, mute and hidden-tab rules.
 // They may layer (swing, then hit); a file that fails falls back to the themed tone.
 // No victory jingle: the finale theme starts 2.9 s after the last hit and every library jingle is longer than the gap.
@@ -48,6 +50,9 @@ Object.assign(cueLevel,{'card-whoosh':.4,'card-reveal':.55,'card-epic':.55,'card
 // Stage opening (soft open, then a sparkle 0.12 s later) and the mountain-trail record pickup, same library.
 Object.assign(cueFiles,{'stage-open':'stage-open.mp3','stage-twinkle':'stage-twinkle.mp3',pickup:'pickup.mp3'});
 Object.assign(cueLevel,{'stage-open':.5,'stage-twinkle':.45,pickup:.45});
+Object.assign(cueFiles,{tap:'act-tap.mp3',rotate:'act-rotate.mp3',connect:'act-connect.mp3',pump:'act-pump.mp3',success:'act-success.mp3',retry:'act-retry.mp3',award:'act-award.mp3',hint:'act-hint.mp3',air:'act-air.mp3',fizz:'act-fizz.mp3',measure:'act-measure.mp3',fan:'act-fan.mp3',balloon:'act-balloon.mp3'});
+Object.assign(cueLevel,{tap:.55,rotate:.6,connect:.5,pump:.32,success:.5,retry:.5,award:.45,hint:.6,air:.45,fizz:.45,measure:.45,fan:.5,balloon:.55});
+Object.assign(cueFallback,{tap:'tap',rotate:'rotate',connect:'connect',pump:'pump',success:'success',retry:'retry',award:'award',hint:'hint',air:'pump',fizz:'success',measure:'tap',fan:'success',balloon:'pump'});
 const buffers=new Map();
 const cueAllowed=()=>Boolean(ctx)&&config.sfx!==false&&!quiet&&!document.hidden;
 function cueBuffer(kind){if(!buffers.has(kind))buffers.set(kind,fetch(`/assets/audio/sfx/${cueFiles[kind]}`).then(r=>{if(!r.ok)throw Error(kind);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).catch(()=>{buffers.delete(kind);return null;}));return buffers.get(kind);}
