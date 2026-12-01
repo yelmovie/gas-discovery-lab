@@ -96,7 +96,7 @@
 .engineering-layout .is-raised .output-path { grid-row: 2; }
 .engineering-layout .is-raised .target-stand { grid-column: 2; grid-row: 2; display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center top; filter: drop-shadow(0 4px 3px #153e4228); }
 .engineering-layout .is-raised .target-caption { grid-row: 3; }
-.engineering-layout .air-stream { position: absolute; z-index: 4; top: 50%; left: 57%; width: 30%; height: clamp(38px, 24%, 92px); translate: 0 -50%; pointer-events: none; display: none; transform-origin: left center; }
+.engineering-layout .air-stream { position: absolute; z-index: 4; top: 50%; left: 54%; width: 20%; height: clamp(30px, 17%, 64px); translate: 0 -50%; pointer-events: none; display: none; transform-origin: left center; overflow: hidden; }
 .engineering-layout .air-stream img { position: absolute; left: 0; top: 0; height: 100%; width: auto; opacity: 0; filter: drop-shadow(0 1px 2px #0d4f6699); }
 .engineering-layout .assembly-scene[data-air]:not([data-air=""]) .air-stream { display: block; }
 .engineering-layout .assembly-scene[data-air] .air-stream img { animation: gust-travel calc(1.15s / var(--playback-rate, 1)) linear infinite; }
@@ -120,7 +120,7 @@
 .engineering-layout .assembly-scene[data-air=recoil] .target-car .car-art { width: 100%; height: 100%; aspect-ratio: auto; clip-path: none; translate: none; }
 .engineering-layout .assembly-scene[data-air=recoil] .target-car { animation: car-recoil calc(2.2s / var(--playback-rate, 1)) ease-in-out infinite; }
 .engineering-layout .assembly-scene[data-air=pulse] .target-car { animation: car-nudge 1s ease-out 1; }
-@keyframes gust-travel { 0% { opacity: 0; transform: translateX(0) scale(.55); } 14% { opacity: .95; } 78% { opacity: .9; } 100% { opacity: 0; transform: translateX(var(--gust-run, 150%)) scale(1.05); } }
+@keyframes gust-travel { 0% { opacity: 0; transform: translateX(0) scale(.55); } 14% { opacity: .95; } 78% { opacity: .9; } 100% { opacity: 0; transform: translateX(var(--gust-run, 60%)) scale(1.05); } }
 @keyframes gust-stuck { 0% { opacity: 0; transform: translateX(0) scale(.5); } 30% { opacity: .95; transform: translateX(22%) scale(.95); } 60% { opacity: .8; transform: translateX(10%) scale(1.05) rotate(-8deg); } 100% { opacity: 0; transform: translateX(14%) scale(1.2) rotate(6deg); } }
 @keyframes car-recoil { 0%, 100% { transform: translateX(0); } 55% { transform: translateX(-26%); } }
 @keyframes car-nudge { 30% { transform: translateX(5%); } 100% { transform: translateX(0); } }
@@ -146,3 +146,7 @@
 .reduce-motion .engineering-layout .assembly-scene[data-air] .target-car { animation: none; }
 .reduce-motion .engineering-layout .assembly-scene[data-air=recoil] .target-car { transform: translateX(-20%); }
 .engineering-layout.is-applying .engineering-controls { visibility: hidden; }
+/* 그림 비율(2026-12-01): 조립 칸과 부품 상자의 관 그림이 칸 모양대로 늘어나지 않게 정사각형으로 둔다. */
+.engineering-layout .slot-art > .pipe-figure.part-diagram { width: 100%; height: auto; max-height: 100%; aspect-ratio: 1; align-self: center; }
+.engineering-layout .part-card .pipe-figure.part-diagram { width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; justify-self: center; }
+.engineering-layout .assembly-scene:is([data-air=blocked], [data-air=miss], [data-air=pulse]) .air-stream { overflow: visible; }

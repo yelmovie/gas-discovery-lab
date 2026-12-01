@@ -227,3 +227,28 @@
 .transfer-example { overflow: hidden; font-size: 0; background: #e6efe9; }
 /* 조건 표시 칩은 왼쪽 위로 옮겨 배경의 온도계 그림을 가리지 않는다. */
 #app .climate-simulation .climate-scene-head { justify-content: flex-start; }
+/* 그림 비율(2026-12-01): 가로로 늘려 그리던 풍선과 좁게 눌려 있던 병을 원래 비율로 그린다. */
+.climate-layout .thermal-bottle { object-fit: contain; object-position: center bottom; }
+.climate-layout .thermal-balloon, .climate-layout .thermal-start { left: 31.5%; width: 37%; height: 38%; bottom: 43.5%; }
+.climate-layout .thermal-balloon-art { object-fit: contain; object-position: center bottom; }
+@media (max-height: 520px) {
+  #app .climate-layout .transfer-slot { padding: 4px 6px; gap: 4px; }
+  #app .climate-layout .transfer-slot .choice-group { gap: 4px; }
+  .transfer-question.has-example { margin-bottom: 2px; }
+}
+/* 폰 세로: 그림은 접고(질문 글에 대상이 적혀 있다) 예상 견주기 줄은 남긴다. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .transfer-question.has-example { grid-template-columns: minmax(0, 1fr); margin-bottom: 4px; }
+  .transfer-question.has-example .transfer-example { display: none; }
+  #app .climate-layout .transfer-slot { padding: 6px 8px; gap: 6px; }
+  .climate-layout .climate-prediction-note, .climate-layout .mountain-prediction-note { padding: 2px 8px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .climate-layout .climate-prediction-note, .climate-layout .mountain-prediction-note { display: none; }
+}
+/* 폰 가로(높이 400px 아래): 예상 칸의 여백을 줄여 한 화면에 넣는다. */
+@media (max-height: 400px) {
+  #app .climate-layout .mountain-predict { padding: 4px 6px; }
+  #app .climate-layout .mountain-predict h2 { margin: 0 0 4px; font-size: 18px; line-height: 1.25; }
+  #app .climate-layout .mountain-predict .choice-group { gap: 4px; }
+}
