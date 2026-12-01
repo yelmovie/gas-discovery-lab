@@ -138,6 +138,7 @@
 | 파일 | 도구·소재 | 원본·기록 | 상태 |
 |---|---|---|---|
 | `public/assets/visuals/air-gust-v1.webp`, `climate-room-v1.webp`, `example-pingpong-v1.webp`, `example-fridge-bottle-v1.webp`, `example-air-cushion-v1.webp`, `example-airplane-bag-v1.webp` | Codex 기본 imagegen(GPT 이미지), 그림마다 1회 생성. 참고 그림은 이 프로젝트의 기존 소품·배경. 글자 없음 | 2026-12-01. 원본 `asset-bank/original/generated-20261201/`(Git 제외), 프롬프트·원본 해시 `assets/generated/PROMPT-15-activity-20261201.txt`, 쓰는 곳 `public/assets/CREDITS.md` 「세부 활동 그림 6장」 | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
+| `public/assets/visuals/example-soccer-pump-v1.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성. 참고 그림 `example-pingpong-v1.webp`. 글자 없음 | 2026-12-01(120점 고도화). 원본 `asset-bank/original/generated-20261201/example-soccer-pump-v1.png`(Git 제외), 프롬프트·원본 해시 `assets/generated/PROMPT-15-activity-20261201.txt` | 생성 기록 확인됨 |
 | `public/assets/audio/sfx/act-tap.mp3` 등 CC0 효과음 11개 | 과학34 공통 효과음 라이브러리(`_shared/sfx-library-20261117`)에서 이름만 바꿔 복사. 모두 CC0, 라이브러리 `manifest.json`에 원본 페이지 재확인 기록 | 2026-12-01. 파일별 원본·제작자·출처는 `public/assets/CREDITS.md` 「활동 효과음」 | 확인됨(라이브러리 파일과 해시 같음) |
 | `public/assets/audio/sfx/act-fan.mp3`, `act-balloon.mp3` | ElevenLabs 효과음 `eleven_text_to_sound_v3`. 2026-12-01 계정 조회: Creator 요금제(연간, 사용 중) | 2026-12-01. 생성 ID `NGsBegw5WtH4yt7qS7eb`, `sf6PzAlLx9xTb7BP9Ovl`. 프롬프트·가공·해시는 `public/assets/CREDITS.md` 「활동 효과음」, 원본 `asset-bank/original/generated-20261201/sfx/`(Git 제외) | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
 

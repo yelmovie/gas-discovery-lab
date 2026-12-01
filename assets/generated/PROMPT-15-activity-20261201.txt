@@ -25,3 +25,7 @@ Square picture card: a sealed clear plastic air cushion (inflated packing air pi
 [example-airplane-bag-v1] 원본 asset-bank/original/generated-20261201/example-airplane-bag-v1.png (SHA-256 4b6d80cda5d42457570aadfecf5799012621b7941fab53c69cbdc56772cbb868)
 참고 그림: public/assets/prop-packet.webp, public/assets/visuals/climate-warm-v1.webp
 Square picture card: the same sealed snack bag from the reference, lying on an airplane seat tray table next to a round airplane window showing blue sky and clouds far below, simple cabin interior. The bag looks normal, not yet puffed.
+
+[example-soccer-pump-v1] (2026-12-01 120점 고도화, 무게 4번 생활 속 예) 원본 asset-bank/original/generated-20261201/example-soccer-pump-v1.png (SHA-256 50aa36993fb51e871491d7bdefa3a102cca08b8361e36dceaee263bccc01df9c) → 480×480 webp(sharp, quality 82)
+참고 그림: public/assets/visuals/example-pingpong-v1.webp
+Square picture card: a slightly soft soccer ball resting on a wooden table, with a small hand air pump connected to the ball by a short hose, the pump handle pushed halfway down as if adding air into the ball, simple warm background. (+ 공통 문장, no hands)

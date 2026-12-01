@@ -4,6 +4,7 @@ import {icon} from '../icons.js';
 import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
+import {mountTransfer} from './transfer.js';
 export function mountFlow(host,task,ctx){
  const draft=ctx.draft||{},initial=createPipePuzzle(task.pattern);
  const cells=Array.isArray(draft.cells)&&draft.cells.length===9&&draft.cells.every((c,i)=>c?.type===initial[i].type&&Number.isInteger(c.rotation))?draft.cells.map(c=>({...c,rotation:((c.rotation%4)+4)%4})):initial;
@@ -62,7 +63,13 @@ export function mountFlow(host,task,ctx){
   if(spot){leak.dataset.side=String(spot.side);grid.children[spot.cell].append(leak);}else leak.remove();
   if(!result.ok)return;
   solved=true;ctx.nextAction?.([]);status.textContent='팬까지 바람이 도착했어요.';host.querySelector('.fan-target').classList.add('device-powered');cue('fan');cue('success',{delay:.35});
-  completionTimer=setTimeout(()=>{if(!ctx.signal.aborted)ctx.complete(task.why,{path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})});},650/(ctx.getPlaybackSpeed?.()||1));
+  completionTimer=setTimeout(()=>{if(ctx.signal.aborted)return;const details={path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})};
+   if(!task.transfer){ctx.complete(task.why,details);return;}
+   // 4번(2026-12-01, L5): 팬을 돌린 뒤 생활 속 새 상황(부채 바람과 바람개비)에 써 본다. 틀리면 다시 볼 곳 → 비교 단서 → 절반 풀이.
+   const slot=host.querySelector('.evidence-slot');let misses=0;ctx.guide?.('생활 속 예',task.why);
+   mountTransfer(slot,task,ctx,{hints:task.transferHints,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(`${task.why} ${task.transferWhy}`,{...details,transfer:value,transferTries:misses+1});}});
+   ctx.nextAction?.('.evidence-slot .choice-group');
+  },650/(ctx.getPlaybackSpeed?.()||1));
  }
  ctx.playback?.({steps:()=>{
   if(solved)return [];

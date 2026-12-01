@@ -37,7 +37,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
   if(s.id==='weight'){
    // 자동재생은 준비까지만 하고, 다시 재기는 학생이 직접 누른다(2026-11-16).
    await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing cannot record the comparison');assert.equal((await evidence(t)).date,'before');
-   await p.locator('.record-button').tap();await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
+   await p.locator('.record-button').tap();if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await p.getByRole('button',{name:t.answer,exact:true}).tap();}await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
   }else{
    await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await evidence(t)).date,'before','Observing cannot award a correct answer');
    const after=await draft(t);

@@ -161,5 +161,6 @@ Codex 기본 imagegen(GPT 이미지)으로 그림마다 1회 생성했다. 참�
 | `public/assets/visuals/climate-room-v1.webp` | 환경 관측소 1~3번의 보통 온도 실험실 배경 | 1600×900 | `6e3a1b8bb29e9b4b` |
 | `public/assets/visuals/example-pingpong-v1.webp` | 환경 관측소 1번 생활 속 예(찌그러진 탁구공과 뜨거운 물) | 480×480 | `95b9d735505a5e87` |
 | `public/assets/visuals/example-fridge-bottle-v1.webp` | 환경 관측소 2번 생활 속 예(냉장고 속 뚜껑 닫은 빈 페트병) | 480×480 | `69ef4f87813e3144` |
+| `public/assets/visuals/example-soccer-pump-v1.webp` | 무게 연구소 4번 생활 속 예(손 펌프로 공기를 넣는 축구공). 2026-12-01 120점 고도화에서 추가(Codex 기본 imagegen, 1회) | 480×480 | `8d32fe5a9f7ab101` |
 | `public/assets/visuals/example-air-cushion-v1.webp` | 환경 관측소 3번 생활 속 예(입구를 막은 공기 주머니와 손) | 480×480 | `50510831e21ff19b` |
 | `public/assets/visuals/example-airplane-bag-v1.webp` | 환경 관측소 4번 생활 속 예(비행기 안 밀봉한 과자 봉지) | 480×480 | `a251e8870508a25d` |

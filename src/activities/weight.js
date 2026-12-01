@@ -1,7 +1,7 @@
 import {touchDrag,repeatPress} from '../touch.js';
 import {massFor,compareMeasurements} from '../model.js';
 import {button,message,prop,choices} from '../ui.js';
-import {predictionNote} from './transfer.js';
+import {predictionNote,mountTransfer} from './transfer.js';
 import {icon} from '../icons.js';
 import {sound} from '../audio.js';
 // 재기 전에 고르는 예상(1·2번 의뢰). 틀려도 불이익은 없고, 결과에서 본 것과 견준다.
@@ -35,6 +35,7 @@ export function mountWeight(host,task,ctx){
    <div class="weight-comparison" hidden></div>
    <section class="weight-predict" hidden><h2>${task.direction>0?'공기를 더 넣으면 저울의 숫자는?':'공기를 빼면 저울의 숫자는?'}</h2><div class="weight-predict-choices"></div></section>
    <p class="weight-prediction-note" hidden></p>
+   <div class="transfer-slot weight-transfer" hidden></div>
    <div class="evidence-slot"></div>
   </aside>
   <div class="activity-feedback"></div>
@@ -103,7 +104,13 @@ export function mountWeight(host,task,ctx){
   const note=host.querySelector('.weight-prediction-note'),noteText=predictionNote(PREDICTIONS,prediction,result.delta>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;
   sound('success');
   host.querySelectorAll('.weight-actions button,.measurement-card').forEach(b=>b.disabled=true);host.querySelector('.scale-jar').setAttribute('aria-disabled','true');
-  ctx.complete(text,{before:a,after:b,delta:result.delta,...(prediction?{prediction,predictionMatched:prediction===(result.delta>0?'bigger':'smaller')}:{})});
+  const details={before:a,after:b,delta:result.delta,...(prediction?{prediction,predictionMatched:prediction===(result.delta>0?'bigger':'smaller')}:{})};
+  if(!task.transfer){ctx.complete(text,details);return;}
+  // 4번(2026-12-01, L5): 잰 결과를 생활 속 새 상황(축구공에 공기 넣기)에 써 본다. 틀리면 다시 볼 곳 → 비교 단서 → 절반 풀이.
+  const slot=host.querySelector('.weight-transfer'),panel=host.querySelector('.records-panel');let misses=0;slot.hidden=false;panel.classList.add('has-transfer');
+  ctx.guide?.('생활 속 예',text);
+  mountTransfer(slot,task,ctx,{hints:task.transferHints,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(`${text} ${task.transferWhy}`,{...details,transfer:value,attempts:misses+1,firstTry:misses===0});}});
+  ctx.nextAction?.('.weight-transfer .choice-group');
  }
  host.querySelector('[data-action="level"]').onclick=()=>{if(completed)return;level=0;sound();update();};
  host.querySelector('[data-action="zero"]').onclick=()=>{if(completed||zero)return;if(onScale){message(feedback,'용기를 내린 빈 저울에서 0점을 맞춰요.');return;}zero=true;tare++;sound();update();};
