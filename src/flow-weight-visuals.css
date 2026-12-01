@@ -275,11 +275,12 @@
 #app .flow-layout .pipe-end > :is(.prop, .illustrated-fan) { width: min(100%, 30cqh, 190px); }
 .flow-layout .pipe-cell { position: relative; overflow: visible; }
 .flow-layout .pipe-leak { position: absolute; z-index: 3; width: 62%; height: auto; pointer-events: none; filter: drop-shadow(0 2px 3px #0b3a4666); animation: pipe-leak-puff 1.3s ease-out infinite; }
-/* 새는 방향: 0 위 · 1 오른쪽 · 2 아래 · 3 왼쪽(입구에서 이어지지 않음) */
-.flow-layout .pipe-leak[data-side="1"] { left: 70%; top: 50%; --leak-turn: 0deg; }
-.flow-layout .pipe-leak[data-side="3"] { left: -32%; top: 50%; --leak-turn: 180deg; }
-.flow-layout .pipe-leak[data-side="0"] { left: 19%; top: -4%; --leak-turn: -90deg; }
-.flow-layout .pipe-leak[data-side="2"] { left: 19%; top: 104%; --leak-turn: 90deg; }
+/* 새는 방향: 0 위 · 1 오른쪽 · 2 아래 · 3 입구에서 이어지지 않음. 칸 밖은 판에 잘리므로 열린 관 끝 바로 안쪽에 둔다. */
+.flow-layout .pipe-leak { width: 54%; }
+.flow-layout .pipe-leak[data-side="1"] { left: 48%; top: 50%; --leak-turn: 0deg; }
+.flow-layout .pipe-leak[data-side="3"] { left: -6%; top: 34%; --leak-turn: -90deg; }
+.flow-layout .pipe-leak[data-side="0"] { left: 23%; top: 18%; --leak-turn: -90deg; }
+.flow-layout .pipe-leak[data-side="2"] { left: 23%; top: 82%; --leak-turn: 90deg; }
 @keyframes pipe-leak-puff { 0% { opacity: 0; transform: translateY(-50%) rotate(var(--leak-turn, 0deg)) translateX(-18%) scale(.55); } 35% { opacity: .95; } 100% { opacity: 0; transform: translateY(-50%) rotate(var(--leak-turn, 0deg)) translateX(22%) scale(1.08); } }
 .reduce-motion .flow-layout .pipe-leak { animation: none; opacity: .9; transform: translateY(-50%) rotate(var(--leak-turn, 0deg)); }
 @media (prefers-reduced-motion: reduce) { .flow-layout .pipe-leak { animation: none; opacity: .9; transform: translateY(-50%) rotate(var(--leak-turn, 0deg)); } }

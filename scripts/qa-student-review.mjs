@@ -26,7 +26,7 @@ async function skipMatrix(label){for(const [width,height] of [[1280,800],[1024,7
 async function arrive(stage){await page.locator('.map-next').waitFor();await page.waitForTimeout(400);await tap(page.locator('.map-next'));await page.waitForURL(u=>u.hash===`#stage/${stage.id}`,{timeout:20000});await tap(page.locator('.stage-start .button').first());await page.locator('.activity-screen').waitFor();}
 async function mapReward(stage){await page.locator('.map-canvas').waitFor();const attack=page.getByRole('button',{name:new RegExp(stage.name+'.*악당 공격')});await attack.waitFor({timeout:15000});for(let i=0;i<3;i++){await tap(attack);await page.waitForTimeout(470);}await page.locator('.rc-take.is-ready').waitFor({timeout:15000});await tap(page.locator('.rc-take'));if(stage.id==='engineering'){await button('멋져요!').waitFor();await page.waitForFunction(()=>document.activeElement?.textContent==='멋져요!');await tap(button('멋져요!'));}await page.locator('#app[inert]').waitFor({state:'detached'});await page.waitForTimeout(400);mark('map reward closed',{stage:stage.id});}
 async function mountain(){
- await page.locator('.run-stage[data-phase=predict]').waitFor();assert.equal(await page.locator('.climate-constants').textContent(),'공기 양·온도 일정');await tap(button('줄어들어요'));
+ await page.locator('.run-stage[data-phase=predict]').waitFor();assert.equal(await page.locator('.climate-constants').textContent(),'공기 양·온도는 그대로');await tap(button('줄어들어요'));
  assert.equal((await save()).drafts['climate-4'].records.length,1);
  await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>/점프 버튼/.test(document.querySelector('.run-speech')?.textContent||''),null,{timeout:10000});await page.keyboard.press('Space');await page.waitForTimeout(850);await page.keyboard.up('ArrowUp');
  assert.equal((await save()).drafts['climate-4'].checkpoint,1);await checkpoint('mountain-middle');await page.reload();await page.locator('.run-stage[data-checkpoint="1"]').waitFor();assert.equal((await save()).drafts['climate-4'].records.length,1);await shot('mountain-middle-restored');mark('mountain checkpoint 1 restored');
@@ -44,7 +44,7 @@ async function solve(stage,task,index){
  }else if(stage.id==='weight'){
   if(!task.prepared){await tap(page.locator('[data-action=level]'));await tap(page.locator('[data-action=zero]'));await drag(page.locator('.scale-jar'),page.locator('.scale-scene'));}
   if(index===0){await tap(page.locator('.record-button'));assert.equal(await page.locator('.discovery-result').count(),0);}
-  for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
+  await predictFirst(page);for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
  }else if(stage.id==='climate'){
   if(task.runStage){await checkpoint('before-mountain');await mountain();}
   else{const scene=page.locator('.climate-scene');const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await button(task.answer).waitFor();if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));assert.equal(await page.locator('.discovery-result').count(),0);}await tap(button(task.answer));}
@@ -82,3 +82,6 @@ try{
  assert.deepEqual(errors,[]);mark('PASS journey',{browser:browser.version(),viewport:'1024×768',errors});
 }catch(error){await checkpoint('failure').catch(()=>{});await shot('failure').catch(()=>{});mark('FAIL',{message:error.message,url:page.url(),body:(await page.locator('body').innerText().catch(()=>''))});throw error;}
 finally{await fs.writeFile(OUT+'/student-journey.json',JSON.stringify({errors,log},null,2));await browser.close();}
+
+// 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

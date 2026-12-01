@@ -123,3 +123,30 @@ Kenney, **Interface Sounds 1.0** — https://kenney.nl/assets/interface-sounds
 ## 인증서 테두리 · 2026-11-22
 
 - `public/assets/certificate-frame-20261122.webp`: Codex 기본 imagegen(GPT 이미지), 풍선·바람개비·공기 펌프·구름 도시 수채 테두리. 글자 없음, 1회 생성. 원본 `assets/generated/certificate-20261122.png`, 프롬프트 `assets/generated/PROMPT-15.txt`. 1800×1273, 146,200 bytes.
+
+## 활동 효과음 (2026-12-01)
+
+활동 화면의 조작 소리를 코드로 만든 음에서 파일로 바꿨다. 아래 11개는 과학34 공통 효과음 라이브러리(`_shared/sfx-library-20261117`)에서 골라 이름만 바꿔 복사했다(파일 해시가 라이브러리 파일과 같다). 모두 CC0 1.0이며 원본 페이지에서 라이선스를 다시 확인한 파일이다(라이브러리 `manifest.json`의 `license_rechecked`).
+
+| 파일 | 쓰는 곳 | 라이브러리 파일 | 원본 · 제작자 | 라이선스 | 출처 |
+|---|---|---|---|---|---|
+| `public/assets/audio/sfx/act-tap.mp3` | 누르기·고르기(기본 누름 소리) | `sfx/click-02.mp3` | Soft UI Button Click · Jummit | CC0 | https://freesound.org/people/Jummit/sounds/528561 |
+| `public/assets/audio/sfx/act-rotate.mp3` | 관 돌리기 | `sfx/metal-clank-03.mp3` | metalLatch · Kenney | CC0 | https://kenney.nl/assets/rpg-audio |
+| `public/assets/audio/sfx/act-connect.mp3` | 부품 끼우기·용기 올리기·기체 통 싣기 | `sfx/close-03.mp3` | UI Close menu · SamsterBirdies | CC0 | https://freesound.org/people/SamsterBirdies/sounds/587834 |
+| `public/assets/audio/sfx/act-pump.mp3` | 공기 넣기·빼기, 피스톤 누르기 | `sfx/spray-hiss-01.mp3` | Spray · srar9800 | CC0 | https://freesound.org/people/srar9800/sounds/238680 |
+| `public/assets/audio/sfx/act-success.mp3` | 활동의 맞는 결과 | `sfx/correct-04.mp3` | confirmation_002 · Kenney | CC0 | https://kenney.nl/assets/interface-sounds |
+| `public/assets/audio/sfx/act-retry.mp3` | 다시 살펴보기 안내가 뜰 때 | `sfx/retry-01.mp3` | question_002 · Kenney | CC0 | https://kenney.nl/assets/interface-sounds |
+| `public/assets/audio/sfx/act-award.mp3` | 탐구 완료 카드(맞는 결과 소리 0.95초 뒤) | `sfx/reward-02.mp3` | Fantasy_ui_Button_6.wav · ZenithInfinitiveStudios | CC0 | https://freesound.org/people/ZenithInfinitiveStudios/sounds/376748 |
+| `public/assets/audio/sfx/act-hint.mp3` | 솔이 힌트 열기 | `sfx/page-01.mp3` | paper flip 1.wav · gynation | CC0 | https://freesound.org/people/gynation/sounds/82377 |
+| `public/assets/audio/sfx/act-air.mp3` | 공작소에서 밸브를 열어 바람이 나갈 때 | `sfx/wind-whoosh-02.mp3` | swosh windy 36.flac · qubodup | CC0 | https://freesound.org/people/qubodup/sounds/60023 |
+| `public/assets/audio/sfx/act-fizz.mp3` | 탄산음료 공방에 기체를 보냈을 때 | `sfx/bubble-01.mp3` | bubbles-03.aif · kijjaz | CC0 | https://freesound.org/people/kijjaz/sounds/16738 |
+| `public/assets/audio/sfx/act-measure.mp3` | 저울 다시 재기 | `sfx/bell-ding-03.mp3` | sqeeeek_bell_ting1.wav · sqeeeek | CC0 | https://freesound.org/people/sqeeeek/sounds/237106 |
+
+라이브러리에 없는 두 소리는 ElevenLabs 효과음(`eleven_text_to_sound_v3`, 프롬프트 반영 0.3, 반복 없음)으로 만들었다. 2026-12-01 계정 조회 결과 요금제는 Creator(연간 결제, 사용 중)다. 소리마다 4개를 만들어 크기·피크 측정값으로 하나를 골랐다(귀로 들어 고르지는 못했다). 원본은 `asset-bank/original/generated-20261201/sfx/`(Git 제외).
+
+| 파일 | 쓰는 곳 | 프롬프트 | 생성 ID · 가공 | SHA-256 |
+|---|---|---|---|---|
+| `public/assets/audio/sfx/act-fan.mp3` | 팬·풍차·공기 코어가 돌기 시작할 때(바람 동력소, 공작소) | Small electric desk fan spinning up from still: soft motor whir rising quickly then steady airy hum, clean, no music, no voice, 1.2 seconds | `NGsBegw5WtH4yt7qS7eb`(4개 중 3번). 앞 무음 제거, +13 dB, 끝 0.14초 페이드, 모노 44.1 kHz 112 kbps. 1.23초, -20.8 LUFS, 피크 -9.7 dBFS | `de5d03384ce4a40fbc2102a786148e2bc761890a1c1649c624a4df2837cdc83f` |
+| `public/assets/audio/sfx/act-balloon.mp3` | 풍선 자동차가 바람을 내뿜으며 나아갈 때(공작소 3번) | Air rushing out of a rubber party balloon nozzle: quick airy pfffft whoosh with a light rubber flutter, playful, clean, no music, no voice, 1 second | `sf6PzAlLx9xTb7BP9Ovl`(4개 중 1번). 앞 무음 제거, -3 dB, 끝 0.1초 페이드, 모노 44.1 kHz 112 kbps. 0.84초, -25.8 LUFS, 피크 -2.6 dBFS | `83f4c354f59b0139adb6d2a7500d6e3475a331ca535066c04950cc31c242ce84` |
+
+- 재생: `src/audio.js`의 `sound()`가 종류마다 위 파일을 `cue()`로 낸다. 파일을 불러오지 못하면 예전의 코드 음으로 대신한다. 효과음 스위치·효과음 크기·전체 소리 끄기·개념 영상 재생 중·탭 숨김을 따른다.

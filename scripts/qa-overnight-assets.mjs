@@ -15,5 +15,8 @@ try { for(const [width,height] of [[1920,1080],[1280,800],[1024,768]]){
  const before=await jar.boundingBox();await page.locator('.record-button').click();await page.locator('[data-action=add]').click();const after=await jar.boundingBox();assert.equal(after.width,before.width);assert.equal(after.height,before.height);
  await page.screenshot({path:`${out}/weight-new-${width}.png`});
  await page.goto(QA+'/#stage/climate/0');await page.locator('.thermal-bottle').waitFor();assert.equal(await page.locator('.gas-particles').count(),0);
- await page.locator('.condition-slider').fill('2');await page.locator('.condition-slider').dispatchEvent('change');assert.equal(await page.locator('.choice[aria-pressed=true]').count(),0);await page.screenshot({path:`${out}/temperature-new-${width}.png`});checks.push({width,height,fixedContainer:true,noParticleModel:true,noAutomaticAnswer:true});await context.close();
+ await predictFirst(page);await page.locator('.condition-slider').fill('2');await page.locator('.condition-slider').dispatchEvent('change');assert.equal(await page.locator('.choice[aria-pressed=true]').count(),0);await page.screenshot({path:`${out}/temperature-new-${width}.png`});checks.push({width,height,fixedContainer:true,noParticleModel:true,noAutomaticAnswer:true});await context.close();
  }await fs.writeFile(`${out}/asset-check.json`,JSON.stringify({checks},null,2));console.log(JSON.stringify(checks));}finally{await browser.close();}
+
+// 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

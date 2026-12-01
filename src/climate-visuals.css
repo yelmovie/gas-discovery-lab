@@ -202,3 +202,26 @@
   .climate-layout .thermal-start span, .climate-layout .piston-start { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .climate-layout .thermal-start, .climate-layout .piston-start { transition: none; } }
+/* 슬라이더(48px)가 44px 줄에 들어가 판이 4px 넘치던 것을 맞춘다. */
+#app .climate-simulation .climate-controls { grid-template-rows: auto 48px; }
+/* 낮은 화면: 막대는 두 칸으로 나란히, 예상 견주기 줄과 예시 그림은 줄이거나 접는다. */
+@media (max-height: 640px), (max-width: 600px) and (orientation: portrait) {
+  #app .climate-layout .volume-records { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 8px; }
+  #app .climate-layout .volume-record { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 12px; gap: 3px 6px; }
+  #app .climate-layout .volume-record > div.record-stage { grid-column: 1; grid-row: 1; }
+  #app .climate-layout .volume-record .record-condition { grid-column: 2; grid-row: 1; text-align: right; }
+  #app .climate-layout .volume-record .comparison-track { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+  .transfer-question.has-example { grid-template-columns: 56px minmax(0, 1fr); gap: 8px; margin-bottom: 6px; }
+  .climate-layout .climate-prediction-note, .climate-layout .mountain-prediction-note, .run-stage .run-prediction-note { padding: 4px 10px; font-size: 18px; line-height: 1.25; }
+  .climate-layout .climate-predict h2 { font-size: 18px; margin-bottom: 6px; }
+}
+@media (max-height: 520px) {
+  .climate-layout .climate-prediction-note, .climate-layout .mountain-prediction-note { display: none; }
+  .transfer-question.has-example { grid-template-columns: minmax(0, 1fr); }
+  .transfer-question.has-example .transfer-example { display: none; }
+  #app .climate-layout .volume-records { padding: 4px 6px; }
+  #app .climate-layout .volume-record { grid-template-rows: auto 8px; }
+  #app .climate-layout .volume-record .comparison-track { height: 8px; }
+}
+/* 그림을 불러오지 못해도 대체 글자가 칸을 밀어내지 않게 한다. */
+.transfer-example { overflow: hidden; font-size: 0; background: #e6efe9; }

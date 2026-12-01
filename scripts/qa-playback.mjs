@@ -32,6 +32,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
   await p.locator('.discovery-result').waitFor();
  }else{
   await play();
+  if((s.id==='weight'&&t.predict)||(s.id==='climate'&&!t.runStage)){await settled();const panel=p.locator('.weight-predict, .climate-predict');assert.equal(await panel.isVisible(),true,'Replay stops at the prediction and never picks it');assert.equal(await panel.locator('.choice[aria-pressed=true]').count(),0);await panel.locator('.choice').first().tap();await play();}
   if(t.runStage){await settled();assert.equal(await p.locator('.discovery-result').count(),0);await p.getByRole('button',{name:'더 부풀어요',exact:true}).tap();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing the summit cannot record it');await p.locator('.mountain-record').tap();}
   if(s.id==='weight'){
    // 자동재생은 준비까지만 하고, 다시 재기는 학생이 직접 누른다(2026-11-16).
@@ -55,7 +56,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
  report.push({task:t.id,passed:true});console.log('Replay checked',t.id);
 }
 // A pause keeps the exact apparatus state; a rate change applies on resume.
-await open('climate',0);await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('0.5');await p.locator('.autoplay-button').tap();await p.waitForTimeout(200);await p.locator('.autoplay-button').tap();
+await open('climate',0);await predictFirst(p);await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('0.5');await p.locator('.autoplay-button').tap();await p.waitForTimeout(200);await p.locator('.autoplay-button').tap();
 assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'paused');const held=await p.locator('.condition-slider').inputValue();await p.waitForTimeout(1000);assert.equal(await p.locator('.condition-slider').inputValue(),held);
 await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').tap();await settled();assert.equal(await p.locator('.discovery-result').count(),0);
 // Trusted user input must discard a queued observation before selecting a gas.
@@ -67,3 +68,6 @@ const left=await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1'));a
 await p.evaluate(async()=>{(await import('/src/state.js')).setTeacherPreview(true);});await open('engineering',0);await p.getByRole('button',{name:'교사용 빠른 이동',exact:true}).tap();await p.locator('.teacher-nav-dialog').waitFor();await p.getByRole('button',{name:'다음 단계 (오른쪽 방향키)',exact:true}).tap();assert.equal(await p.locator('dialog[open]').count(),0);assert.ok(p.url().endsWith('#stage/engineering/1'));
 assert.deepEqual(errors,[]);await fs.writeFile(`${out}/report.json`,JSON.stringify({report,errors,pauseResume:true,speedChange:true,manualInterruption:true,abort:true,teacherNavigation:true},null,2));console.log('PASS: all 20 autoplay boundaries, pause/resume, speed, manual interruption, abort and teacher navigation');
 }finally{await b.close();}
+
+// 2026-12-01: 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다.
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.tap();await page.waitForTimeout(60);}}

@@ -40,7 +40,7 @@ try{
  {
   const {c,p}=await context();await open(p);await phase(p,'predict');
   assert.equal(await p.locator('.condition-slider').count(),0,'the 3D trail opens first');
-  assert.equal(await p.locator('.run-top .climate-constants').textContent(),'공기 양·온도 일정');
+  assert.equal(await p.locator('.run-top .climate-constants').textContent(),'공기 양·온도는 그대로');
   await p.waitForTimeout(600);await shot(p,'1-predict');await layout(p,'predict');
   await p.getByRole('button',{name:'그대로예요',exact:true}).click();await phase(p,'run');
   assert.deepEqual((await saved(p)).drafts[task.id],{condition:1,records:[expected[0]],prediction:'same'});
@@ -62,7 +62,7 @@ try{
   await p.waitForTimeout(500);await shot(p,'5-summit');await layout(p,'summit');
   await p.keyboard.press('Enter');await phase(p,'compare');
   assert.deepEqual((await saved(p)).drafts[task.id],{condition:0,records:expected,prediction:'same',checkpoint:3});
-  assert.equal(await p.locator('.run-prediction-note').textContent(),'내 예상: 그대로예요');
+  assert.equal(await p.locator('.run-prediction-note').textContent(),'내 예상은 「그대로예요」. 해 보니 봉지가 더 부풀었어요.');
   assert.equal(await p.locator('.run-compare .choice').count(),task.choices.length);
   await p.waitForTimeout(300);await shot(p,'6-compare');await layout(p,'compare');
   await p.locator('.run-compare .choice').filter({hasNotText:task.answer}).first().click();
@@ -98,7 +98,7 @@ try{
   await climb(async()=>!await p.locator('.run-record').isDisabled());
   assert.equal(await p.locator('.run-record').isDisabled(),false,'the on-screen buttons reach the summit');
   await p.locator('.run-record').tap();await phase(p,'compare');
-  assert.equal(await p.locator('.run-prediction-note').textContent(),'내 예상: 더 부풀어요');
+  assert.equal(await p.locator('.run-prediction-note').textContent(),'내 예상 「더 부풀어요」 그대로, 봉지가 더 부풀었어요.');
   await p.getByRole('button',{name:task.answer,exact:true}).tap();await p.locator('.discovery-result').waitFor();
   assert.deepEqual((await saved(p)).evidence.climate.find(e=>e.taskId===task.id).details.records,expected);
   console.log('touch run: pad, jump, respawn and record');await c.close();

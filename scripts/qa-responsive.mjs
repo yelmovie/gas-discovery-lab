@@ -143,7 +143,7 @@ for(const [width,height] of viewports){
       if(stage.id==='climate'){
         if(stage.tasks[i].runStage)await classicScreen(page);
         if(stage.tasks[i].runStage){await page.getByRole('button',{name:'더 부풀어요',exact:true}).click();await page.locator('.mountain-stations [data-station="summit"]').click();await page.locator('.mountain-record').click();}
-        else{await page.locator('.condition-slider').fill(String(stage.tasks[i].target));await page.locator('.condition-slider').dispatchEvent('change');}
+        else{await predictFirst(page);await page.locator('.condition-slider').fill(String(stage.tasks[i].target));await page.locator('.condition-slider').dispatchEvent('change');}
         await check(null,'comparison',i===0);
       }
       if(stage.id==='delivery'){
@@ -162,7 +162,7 @@ for(const [width,height] of viewports){
           // 용기를 올리면 처음 무게가 자동으로 기록된다(2026-11-16).
           const place=page.locator('[data-action=place]');if(await place.isVisible())await place.click();
           if(await page.locator('.scale-jar.off-scale').count()){const a=await page.locator('.scale-jar').boundingBox(),z=await page.locator('.scale-scene').boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(z.x+z.width/2,z.y+z.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(80);}
-          for(let n=0;n<task.minDelta;n++)await page.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();
+          await predictFirst(page);for(let n=0;n<task.minDelta;n++)await page.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();
           await page.locator('.record-button').click();
         }else if(stage.id==='climate'){
           await page.getByRole('button',{name:task.answer,exact:true}).click();
@@ -211,3 +211,6 @@ console.log(JSON.stringify({screens:report.length,errors,resources,failures},nul
 assert.equal(errors.length,0,'No JavaScript errors');
 assert.equal(resources.length,0,'No missing resources');
 assert.equal(failures.length,0,'No text overlaps, clipping, unreachable controls or horizontal overflow');
+
+// 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

@@ -232,12 +232,25 @@
   #app .delivery-layout .facility-request[role="button"] .supply-port { grid-column: 1 / -1; min-height: 44px; }
   #app .delivery-layout .gas-card { min-height: 84px; grid-template-columns: auto minmax(0, 1fr); }
   #app .delivery-layout .gas-orb.gas-tank { width: 40px; height: 52px; }
-  #app .delivery-layout .reason-title { font-size: 18px; margin-bottom: var(--space-1); }
-  #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 44px; font-size: 18px; }
+  /* 폰 가로: 질문 제목은 아래 안내 줄과 같은 말이라 접고, 보기 두 개를 나란히 둔다. */
+  #app .delivery-layout .reason-title { display: none; }
+  #app .delivery-layout .reason-slot { padding: var(--space-1); }
+  #app .delivery-layout .reason-slot .choice-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+  #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 44px; font-size: 18px; padding: 2px var(--space-2); line-height: 1.2; }
+  #app .delivery-layout .gas-cards { gap: var(--space-1); }
+  #app .delivery-layout .gas-card { min-height: 62px; padding: 2px var(--space-1); }
+  #app .delivery-layout .gas-orb.gas-tank { width: 34px; height: 44px; }
+  #app .delivery-layout .gas-information ul { font-size: 18px; line-height: 1.25; }
+  #app .delivery-layout .gas-information { padding: var(--space-1) var(--space-2); }
 }
 @media (max-width: 600px) and (orientation: portrait) {
   #app .activity-screen .activity-host > .delivery-layout { grid-template-columns: minmax(0, 1fr); }
-  #app .delivery-layout .facility-art { max-height: 22dvh; }
-  #app .delivery-layout .gas-card { min-height: 96px; }
-  #app .delivery-layout .gas-orb.gas-tank { width: 48px; height: 62px; }
+  #app .delivery-layout .facility-art { max-height: 15dvh; aspect-ratio: 16 / 7; }
+  #app .delivery-layout .facility-request .facility-copy { font-size: 18px; }
+  #app .delivery-layout .gas-card { min-height: 84px; }
+  #app .delivery-layout .gas-orb.gas-tank { width: 40px; height: 52px; }
+  #app .delivery-layout .reason-title { display: none; }
+  #app .delivery-layout .reason-slot { padding: var(--space-1); }
+  #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 44px; font-size: 18px; }
+  #app .activity-complete .delivery-layout .facility-art { max-height: 12dvh; }
 }
