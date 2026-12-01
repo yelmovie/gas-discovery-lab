@@ -1,57 +1,57 @@
-# Graph Report - 15 gas  (2026-11-18)
+# Graph Report - 15 gas  (2026-12-01)
 
 ## Corpus Check
-- 146 files · ~120,275 words
+- 206 files · ~179,568 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 47 file(s) not represented in the graph (top: .woff2 26, .css 17, (none) 3)
+- Unclassified: 64 file(s) not represented in the graph (top: .woff2 26, .css 19, .ass 12)
 
 ## Summary
-- 3239 nodes · 5966 edges · 222 communities (125 shown, 97 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 486 edges (avg confidence: 0.85)
+- 3843 nodes · 7071 edges · 251 communities (160 shown, 91 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 552 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8ebce816`
+- Built from commit: `af1f90e6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- mountMap
-- ref_node_assert
+- GLTFLoader.js
+- map-reward-cards.js
 - main.js
-- render.mjs
+- scripts/build.mjs
 - output-dist-before-publish-1794173282/src/model.js
-- am
+- render.mjs
 - render-concepts-v2.mjs
 - three.module.min.js
-- sound
+- engineering.js
 - scripts
 - gas-city-operation_deep-design_v2.md
-- map-camera.test.mjs
+- li
 - STORY-VOICE-BGM-20261113.md
 - ci
-- model.test.mjs
+- src/state.js
 - 12. NPC 변화
 - play-mission.js
 - createRewardCards
-- map-reward-cards.js
+- GLTFParser
 - audio.js
-- ji
-- 화면 01 — 도시 비상 신호
-- li
-- 기본 이미지 프롬프트
 - createPlayback
+- 화면 01 — 도시 비상 신호
+- GLTFMaterialsDispersionExtension
+- 기본 이미지 프롬프트
+- .assignTexture
 - mountain-run.js
 - 19. 난이도 변수
-- concepts.js
-- data.js
+- 배포 검토 보고서 — 기체 도시 대작전
+- Bn
 - Kn
 - 화면 02 — 공기 흐름 작동 시험
 - 화면 06 — 압력 제어 및 환경 적용
 - rr
 - 화면 03 — 기체 무게 계측실
 - Mi
-- prepare-assets.mjs
+- sound
 - README.md
 - 기체 도시 대작전 장별 시나리오 논의안
 - Bonus Quest A — 다른 조건에서도 같을까?
@@ -72,7 +72,7 @@
 - ts
 - 3D-ASSET-PROMPTS.md
 - map-encounters.js
-- 학습 UX 개선 및 검수 기록
+- bh
 - 기체 도시 대작전 · 2026-11-08 증분 고도화 검토
 - 기체 도시 대작전 납품 최종점검
 - 기체 도시 대작전 · 고도화 결과 (2026-11-09 밤 ~ 11-10)
@@ -82,8 +82,8 @@
 - 30. Science World AI SLOP CHECK
 - 문구
 - 자료와 제작 기록
-- Bn
-- 기체 도시 대작전 PRD 초안
+- sound
+- 15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17
 - 판정: 조건부
 - 최종점검 성적표 — 기체 도시 대작전 (15 gas)
 - vp
@@ -103,7 +103,7 @@
 - 기체 도시 대작전 최종 성적표
 - 23. 3D 사용 확정
 - 5. 단원 메인 퀘스트
-- audio.js
+- map.js
 - es
 - kr
 - rm
@@ -120,8 +120,8 @@
 - GAME-REFACTOR-20261111.md
 - SCORE-20261107.md
 - fu
-- .copy
-- qa-responsive.mjs
+- fh
+- map-airship.js
 - STARTUP-PILOT-20261114.md
 - yi
 - yl
@@ -133,148 +133,176 @@
 - ym
 - sr
 - ao
-- .set
-- Wn
+- 놀이 화면 비율·중복 조작 버튼 정리 (2026-11-18 밤 ~ 11-19)
 - fr
 - Yn
 - na
 - pd
 - sp
 - Gl
-- bi
+- bl
 - bp
 - hh
-- .constructor
+- map-camera.test.mjs
 - cu
 - sc
 - jc
 - jr
 - zd
-- .computeBoundingSphere
+- BufferGeometryUtils.js
 - qn
 - .constructor
-- Wn
+- qa-review-variants.mjs
 - oc
 - theme-effects.test.mjs
-- .clone
-- .constructor
+- .parse
+- model.test.mjs
+- A~G 판정(이번 증거)
 - wd
-- qa-playback.mjs
+- .copy
 - screen-loaders.js
 - s
 - qp
-- cm
-- bm
-- 에셋 검토 목록
-- oa
-- qa-run-stage.mjs
-- zp
-- delivery.js
+- .loadTextureImage
+- bindDirectionPad
+- ji
+- mountMap
+- GLTFLightsExtension
+- audio-lanes.test.mjs
 - _a
-- scripts/build.mjs
-- fh
+- mountain-run.js
+- gm
 - prepare-run-stage.mjs
-- 15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17
-- lu
+- addPrimitiveAttributes
 - au
-- im
-- si
-- sl
+- jh
+- 권리 장부 — 기체 도시 대작전 (2026-11-21)
+- prepare-assets.mjs
 - ad
-- bs
-- map-camera.test.mjs
+- .constructor
+- ra
 - iu
+- 기체 도시 대작전 · 12/10 고도화 계획 (2026-11-09 밤)
+- sl
+- ref_node_assert
 - .constructor
-- nu
-- 조작 흐름 개선 · 2026-10-28
-- e
-- nd
-- fl
-- ya
-- md
+- compose-film.py
+- map.js
+- si
+- va
+- 학습 UX 개선 및 검수 기록
 - um
-- .constructor
+- bm
 - xp
 - yp
-- 기체 도시 대작전 · 12/10 고도화 계획 (2026-11-09 밤)
-- ku
-- .constructor
-- qa-learning.mjs
-- n
+- 기체 도시 대작전 성적표 (11-21, 2단계 수정 + 3-1단계 기준 통일 + 3-2a)
+- SCORE-20261118.md
+- 지도 화면 고도화 · 2026-11-30 (조합 8+4+5)
+- .set
+- nu
 - ni
 - gh
-- ap
-- bl
+- weight.js
+- renderCertificate
 - yu
-- .bind
+- game-voices.js
 - _m
-- du
 - zh
 - ga
-- ed
-- zo
-- hu
-- sd
-- su
-- ru
+- dp
+- GLTFCubicSplineInterpolant
+- model.js
+- GLTFMaterialsEmissiveStrengthExtension
+- 기체 도시 대작전 · 납품 안내
 - .constructor
-- yd
-- ec
-- oh
-- eu
-- fc
-- wh
-- np
-- tc
+- md
+- 15 기체 도시 대작전 · 100점까지 남은 것 (2026-11-20)
+- 15 기체 도시 대작전 — 문장 줄바꿈 균형 (2026-11-19)
+- GLTFMeshGpuInstancing
+- qa-student-review.mjs
+- building-restoration.js
+- pu
+- qa-run-stage.mjs
+- ba
+- 필요한 그림 목록 — 기체 도시 대작전 (2026-11-21)
+- vc
+- 기체 도시 대작전 PRD 초안
+- lu
+- qa-playback.mjs
+- offline-update.test.mjs
+- 2. 점검 표
+- finish.sh
+- COPY-DRAFT-20261121.md
+- SCORE-20261120.md
+- vm
+- 인트로·파이널 한 편 영상 (2026-11-21 마무리)
+- bs
+- .copy
+- ref_node_child_process
+- qa-screens.mjs
+- ef
+- .getHex
+- su
+- ap
+- 조작 흐름 개선 · 2026-10-28
+- 15번 기체 도시 대작전 — 최종 공개판 검수 후 로컬 수정
+- CERTIFICATE-WAX-20261123.md
+- mountRepair
+- hu
+- du
 
 ## God Nodes (most connected - your core abstractions)
 1. `ci` - 76 edges
 2. `Mi` - 63 edges
-3. `jn()` - 56 edges
-4. `cs` - 52 edges
-5. `sr` - 49 edges
-6. `lr` - 48 edges
-7. `sound()` - 46 edges
-8. `icon()` - 45 edges
-9. `mountMap()` - 42 edges
-10. `es` - 41 edges
+3. `mountMap()` - 58 edges
+4. `jn()` - 56 edges
+5. `cs` - 54 edges
+6. `sound()` - 52 edges
+7. `sr` - 50 edges
+8. `lr` - 48 edges
+9. `es` - 42 edges
+10. `mountMountainRun()` - 42 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `바뀐 파일` --references--> `mountClassic()`  [INFERRED]
   docs/RUN-STAGE-3D-PLAN-20261117.md → src/activities/climate.js
+- `활동 효과음 (2026-12-01)` --references--> `sound()`  [INFERRED]
+  public/assets/CREDITS.md → src/audio.js
 - `다른 후보를 고르지 않은 이유` --references--> `missionEntry()`  [INFERRED]
   docs/RUN-STAGE-3D-PLAN-20261117.md → src/main.js
 - `3단계 → 12 : 개념영상 HyperFrames 고도화 + 이 프로젝트만의 연출` --references--> `massFor()`  [INFERRED]
   docs/reviews/UPGRADE-PLAN-20261109.md → src/model.js
-- `바꿀 자리` --references--> `mountClimate()`  [INFERRED]
-  docs/RUN-STAGE-3D-PLAN-20261117.md → src/activities/climate.js
-- `바꿀 자리` --references--> `showActivity()`  [INFERRED]
-  docs/RUN-STAGE-3D-PLAN-20261117.md → src/main.js
+- `유지한 기준과 미검증` --references--> `volumeFor()`  [INFERRED]
+  docs/reviews/LOCAL-FIX-20261123-KO.md → src/model.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (222 total, 97 thin omitted)
+## Communities (251 total, 91 thin omitted)
 
-### Community 0 - "mountMap"
-Cohesion: 0.08
-Nodes (52): preloadCues(), buildingReveal(), clamp01(), detail(), facades, halo(), lamp(), line() (+44 more)
+### Community 0 - "GLTFLoader.js"
+Cohesion: 0.04
+Nodes (19): ALPHA_MODES, ATTRIBUTES, BINARY_EXTENSION_CHUNK_TYPES, createAttributesKey(), createDefaultMaterial(), createPrimitiveKey(), EXTENSIONS, getImageURIMimeType() (+11 more)
 
-### Community 1 - "ref_node_assert"
-Cohesion: 0.10
-Nodes (15): {chromium}, errors, report, {chromium}, errors, {chromium}, bad, {chromium} (+7 more)
+### Community 1 - "map-reward-cards.js"
+Cohesion: 0.22
+Nodes (15): awardRewardCards(), bindRewardSound(), flying, newRewardCards(), ownedRewardCards(), play(), REWARD_CARDS, rewardCardDue() (+7 more)
 
 ### Community 2 - "main.js"
-Cohesion: 0.09
-Nodes (65): stageById(), attachVoice(), icon(), abort, activityModules, app, appURL, back() (+57 more)
+Cohesion: 0.07
+Nodes (77): 11-18 문서 대비 바뀐 판정, stageById(), attachVoice(), narration, voiceForText(), abort, activityModules, app (+69 more)
 
-### Community 3 - "render.mjs"
-Cohesion: 0.15
-Nodes (6): pub, films, manifest, only, out, sharp
+### Community 3 - "scripts/build.mjs"
+Cohesion: 0.09
+Nodes (17): files, hash, pkg, retired, revision, root, shell, syntax() (+9 more)
 
 ### Community 4 - "output-dist-before-publish-1794173282/src/model.js"
 Cohesion: 0.20
 Nodes (31): arrow(), balloon(), C, car(), carbon(), circle(), clips, dots() (+23 more)
+
+### Community 5 - "render.mjs"
+Cohesion: 0.12
+Nodes (17): pub, films, box(), esc(), KIT_CSS, px(), renderFilm(), manifest (+9 more)
 
 ### Community 6 - "render-concepts-v2.mjs"
 Cohesion: 0.19
@@ -282,11 +310,11 @@ Nodes (26): arrow(), assets, car(), carbon(), clips, dot(), ease(), encode() (+1
 
 ### Community 7 - "three.module.min.js"
 Cohesion: 0.02
-Nodes (81): aa, ac, ar, as, bind(), br, Cc, cr (+73 more)
+Nodes (85): aa, ac, ar, as, bind(), br, Cc, cr (+77 more)
 
-### Community 8 - "sound"
-Cohesion: 0.10
-Nodes (36): 기술, 검증, 배포, mountEngineering(), assign(), errorTarget(), guideNext(), nextParts(), render(), save() (+28 more)
+### Community 8 - "engineering.js"
+Cohesion: 0.15
+Nodes (26): AIR_STATE, FEEDBACK, mountEngineering(), askApply(), assign(), guideNext(), hasAllParts(), render() (+18 more)
 
 ### Community 9 - "scripts"
 Cohesion: 0.08
@@ -296,33 +324,33 @@ Nodes (25): description, engines, node, name, optionalDependencies, sharp@^0.35.
 Cohesion: 0.09
 Nodes (21): 0. 문서 목적, 10. Research Kit, 13. Final Report 설계, 16. 최종 인증서, 1. 설계 핵심 한 줄, 20. 태블릿 필수성 체크, 24. 구현 시 과학 피드백 문구 원칙, 26. 페이지당 에셋 제한 (+13 more)
 
-### Community 11 - "map-camera.test.mjs"
-Cohesion: 0.31
-Nodes (7): bindMapCameraPointer(), clear(), release(), createMapCamera(), follow(), update(), mapLabelGuard()
-
-### Community 14 - "model.test.mjs"
-Cohesion: 0.15
-Nodes (19): APP, controls, narration, createNarration(), play(), stop(), mountNarrationControl(), award() (+11 more)
+### Community 14 - "src/state.js"
+Cohesion: 0.25
+Nodes (13): completionDateText(), validCompletionTimestamp(), normalizeMapHits(), award(), freshSave(), loadSave(), resetProgress(), setTeacherPreview() (+5 more)
 
 ### Community 15 - "12. NPC 변화"
 Cohesion: 0.10
 Nodes (20): 12. NPC 변화, Final Report, Mission 1 후, Mission 2 후, Mission 3 후, Mission 4 후, Mission 5 후, 게임 시작 (+12 more)
 
 ### Community 16 - "play-mission.js"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (26): {chromium}, errors, report, solutions, defaults(), freshMission(), load(), directions (+18 more)
 
 ### Community 17 - "createRewardCards"
 Cohesion: 0.22
 Nodes (18): createRewardCards(), cardHtml(), celebrate(), next(), openAlbum(), particleField(), burst(), rain() (+10 more)
 
-### Community 18 - "map-reward-cards.js"
-Cohesion: 0.21
-Nodes (16): awardRewardCards(), bindRewardSound(), flying, newRewardCards(), ownedRewardCards(), play(), REWARD_CARDS, rewardCardDue() (+8 more)
+### Community 18 - "GLTFParser"
+Cohesion: 0.18
+Nodes (3): addUnknownExtensionsToUserData(), assignExtrasToUserData(), GLTFParser
 
 ### Community 19 - "audio.js"
 Cohesion: 0.19
-Nodes (20): 기체 도시 대작전 개념영상 SPEC (HyperFrames), 만들기, 장면 문법 ("실험 노트"), quietAudio(), conceptFor(), openConcept(), arm(), cleanup() (+12 more)
+Nodes (21): 기체 도시 대작전 개념영상 SPEC (HyperFrames), 만들기, 장면 문법 ("실험 노트"), quietAudio(), conceptFor(), openConcept(), arm(), chrome() (+13 more)
+
+### Community 20 - "createPlayback"
+Cohesion: 0.24
+Nodes (11): createPlayback(), account(), advance(), clear(), stop(), wait(), mountExperimentPlayer(), icon() (+3 more)
 
 ### Community 21 - "화면 01 — 도시 비상 신호"
 Cohesion: 0.13
@@ -332,29 +360,21 @@ Nodes (15): AI SLOP CHECK, CSS/UI, Mission, 과학 개념, 다음 연결, 성공
 Cohesion: 0.15
 Nodes (13): G01 중앙 공기 코어 외장, G02 코어 회전 날개, G03 장치 조립 받침대, G04 공기 저장 풍선 모듈, G05 둥근 노즐, G06 손잡이 밸브, G07 일자 관, G08 90도 굽은 관 (+5 more)
 
-### Community 24 - "createPlayback"
-Cohesion: 0.38
-Nodes (8): createPlayback(), account(), advance(), clear(), stop(), wait(), mountExperimentPlayer(), setup()
+### Community 24 - ".assignTexture"
+Cohesion: 0.05
+Nodes (11): GLTFLoader, GLTFMaterialsAnisotropyExtension, GLTFMaterialsBumpExtension, GLTFMaterialsClearcoatExtension, GLTFMaterialsIorExtension, GLTFMaterialsIridescenceExtension, GLTFMaterialsSheenExtension, GLTFMaterialsSpecularExtension (+3 more)
 
 ### Community 25 - "mountain-run.js"
-Cohesion: 0.11
-Nodes (56): canRun3D(), iyeyo(), mountClassic(), move(), recordCondition(), renderRecords(), update(), mountClimate() (+48 more)
+Cohesion: 0.23
+Nodes (19): bagRatio(), createRunner(), groundAt(), obstacleAhead(), patrolX(), stationAt(), touchPatrol(), mountMountainRun() (+11 more)
 
 ### Community 26 - "19. 난이도 변수"
 Cohesion: 0.67
 Nodes (3): 19. 난이도 변수, 기본, 심화
 
-### Community 27 - "concepts.js"
-Cohesion: 0.33
-Nodes (11): box(), esc(), KIT_CSS, px(), renderFilm(), CONCEPT_CLIPS, CONCEPT_LABELS, CONCEPT_SECONDS (+3 more)
-
-### Community 28 - "data.js"
-Cohesion: 0.18
-Nodes (9): {chromium}, checks, {chromium}, CONTENT_REVIEW, GASES, STAGES, STANDARDS, STORY (+1 more)
-
-### Community 29 - "Kn"
-Cohesion: 0.05
-Nodes (4): Kn, ma, ra, f()
+### Community 27 - "배포 검토 보고서 — 기체 도시 대작전"
+Cohesion: 0.12
+Nodes (16): 11-19 추가 수정 2와 재배포(폰 가로·홈), 11-19 추가 수정과 재배포, 11-20 남은 문제 정리와 재배포, 그 밖의 영역(이전 근거 인용), 남은 확인 (조건), 배포 검토 보고서 — 기체 도시 대작전, 배포 기록, 배포 기록(11-19 2차) (+8 more)
 
 ### Community 30 - "화면 02 — 공기 흐름 작동 시험"
 Cohesion: 0.18
@@ -365,19 +385,19 @@ Cohesion: 0.18
 Nodes (11): Evidence, Mission, World Change, 과학적 문구, 금지, 성공 조건, 태블릿 조작, 학생 행동 (+3 more)
 
 ### Community 32 - "rr"
-Cohesion: 0.05
-Nodes (6): fm(), gr, mm(), pm, rr, tl
+Cohesion: 0.06
+Nodes (5): fm(), gr, mm(), pm, rr
 
 ### Community 33 - "화면 03 — 기체 무게 계측실"
 Cohesion: 0.20
 Nodes (10): Mission, 다음 연결, 성공 조건, 실패 상황, 재시도, 태블릿 조작, 학생 행동, 화면 03 — 기체 무게 계측실 (+2 more)
 
-### Community 35 - "prepare-assets.mjs"
-Cohesion: 0.20
-Nodes (7): manifest, out, props, require, root, sharp, total
+### Community 35 - "sound"
+Cohesion: 0.24
+Nodes (19): canRun3D(), mountClassic(), move(), recordCondition(), renderRecords(), update(), mountClimate(), toClassic() (+11 more)
 
 ### Community 36 - "README.md"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (4): 개념 모션 영상 컷 시트, 주요 개념 그림 고도화 · 2026-10-28, 기체 도시 대작전, 폴더
 
 ### Community 37 - "기체 도시 대작전 장별 시나리오 논의안"
@@ -421,8 +441,8 @@ Cohesion: 0.25
 Nodes (7): 구현 후 필요한 검증, 기체 도시 대작전 TRD 초안, 상태와 저장 제안, 입력과 에셋, 책임 분리, 화면 구성 제안, 활동 모델의 원칙
 
 ### Community 47 - "자료와 제작 기록"
-Cohesion: 0.18
-Nodes (11): 2026-10-28 개념 시각 자료 고도화, 2026-11-12 공기 장치 공방 소품, 2026-11-17 3D 산길 스테이지, 2026-11-18 성취 카드, 2026-11-18 캐릭터 목소리 통일·팝업 음성, 개념 영상과 동물 친구, 기존 이미지와 글꼴, 나눔스퀘어 네오 UI 글꼴 (2026-11-10) (+3 more)
+Cohesion: 0.12
+Nodes (17): 2026-10-28 개념 시각 자료 고도화, 2026-11-12 공기 장치 공방 소품, 2026-11-17 3D 산길 스테이지, 2026-11-18 성취 카드, 2026-11-18 캐릭터 목소리 통일·팝업 음성, 2026-11-21 인트로·파이널 영상 (한 편 영상으로 마무리), 2026-11-21 포포 힌트 2줄 새 녹음, 개념 영상과 동물 친구 (+9 more)
 
 ### Community 48 - "화면 07 — 기체 정보 연구소"
 Cohesion: 0.25
@@ -432,21 +452,25 @@ Nodes (8): Mission, 다음 연결, 성공 조건, 태블릿 조작, 학생 행�
 Cohesion: 0.29
 Nodes (6): 15 기체 도시 대작전 · 지도 악당 연계 계획, 방향과 시선, 세 번의 타격과 접촉 피격, 스테이지마다 바뀌는 소품·자세·대사, 외형과 등장, 제작하고 적용할 순서
 
+### Community 52 - "_s"
+Cohesion: 0.10
+Nodes (5): cd(), ed, ld, _s, sd
+
 ### Community 54 - "ts"
 Cohesion: 0.06
-Nodes (8): ch, _d, gd, lc, ol, ts, vd, xd
+Nodes (8): ch, _d, gd, lc, ol, ts, ud, vd
 
 ### Community 55 - "3D-ASSET-PROMPTS.md"
-Cohesion: 0.29
-Nodes (6): 3D를 적용할 화면, 기본 이미지 목록, 기체 도시 대작전 3D 기본 이미지와 프롬프트, 별도 필요한 2.5D 픽셀 지도, 생성 후 확인할 것, 제작 기준
+Cohesion: 0.14
+Nodes (12): 3D를 적용할 화면, 기본 이미지 목록, 기체 도시 대작전 3D 기본 이미지와 프롬프트, 별도 필요한 2.5D 픽셀 지도, 생성 후 확인할 것, 제작 기준, 로고와 캐릭터, 배경 10장 (+4 more)
 
 ### Community 56 - "map-encounters.js"
-Cohesion: 0.24
-Nodes (12): dockMapAttack(), normalizeMapHits(), appeared, CUES, layoutSpeech(), mountMapEncounters(), hit(), output() (+4 more)
+Cohesion: 0.27
+Nodes (11): dockMapAttack(), appeared, CUES, layoutSpeech(), mountMapEncounters(), hit(), output(), speak() (+3 more)
 
-### Community 57 - "학습 UX 개선 및 검수 기록"
-Cohesion: 0.29
-Nodes (6): 적용한 내용, 주요 변경 파일, 학습 UX 개선 및 검수 기록, 화면 기록, 확인 결과, 확인 범위와 남은 점
+### Community 57 - "bh"
+Cohesion: 0.13
+Nodes (4): ah, bh, qm, rh
 
 ### Community 58 - "기체 도시 대작전 · 2026-11-08 증분 고도화 검토"
 Cohesion: 0.29
@@ -481,12 +505,16 @@ Cohesion: 0.29
 Nodes (7): Evidence, Mission, 기능, 기체 도시 복구 인증서, 문구, 입력, 탐구 스타일
 
 ### Community 66 - "자료와 제작 기록"
-Cohesion: 0.25
-Nodes (7): 개념 영상과 동물 친구, 기존 이미지와 글꼴, 메인 키아트와 여우 에어 (2026-10-30), 성취 카드 (2026-11-18), 자료와 제작 기록, 지도 악당 전투 효과음 (2026-11-17), 효과음
+Cohesion: 0.22
+Nodes (8): 개념 영상과 동물 친구, 기존 이미지와 글꼴, 메인 키아트와 여우 에어 (2026-10-30), 성취 카드 (2026-11-18), 인증서 테두리 · 2026-11-22, 자료와 제작 기록, 지도 악당 전투 효과음 (2026-11-17), 효과음
 
-### Community 68 - "기체 도시 대작전 PRD 초안"
-Cohesion: 0.33
-Nodes (6): 공통 UI의 동작 제안, 기체 도시 대작전 PRD 초안, 목적과 대상, 수용 기준 초안, 제안하는 MVP 범위, 확정 요구사항
+### Community 67 - "sound"
+Cohesion: 0.21
+Nodes (22): PREDICT, FACILITY_ART, mountDelivery(), chooseGas(), deliver(), guideSelection(), inspectGas(), render() (+14 more)
+
+### Community 68 - "15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17"
+Cohesion: 0.08
+Nodes (24): 15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17, 390×844 `broken-image` 원인, Meshy 3D 장식 (2026-11-21), 과학 개념과 조작, 구현 결과 (2026-11-17), 바뀐 파일, 바뀐 파일, 사용 흐름 다듬기 (2026-11-17 오후, 추가 수정) (+16 more)
 
 ### Community 69 - "판정: 조건부"
 Cohesion: 0.33
@@ -495,6 +523,14 @@ Nodes (5): 기체 도시 대작전 · 2026-11-10 추가 품질 검수, 남은 �
 ### Community 70 - "최종점검 성적표 — 기체 도시 대작전 (15 gas)"
 Cohesion: 0.33
 Nodes (5): 개선 우선순위 (최저 3개), 디자인스킬 13항목 — BEFORE 119/130 → AFTER 125/130, 최종스킬 10항목 — BEFORE 70/100 → AFTER 88/100, 최종점검 성적표 — 기체 도시 대작전 (15 gas), 측정하지 못한 것
+
+### Community 71 - "vp"
+Cohesion: 0.06
+Nodes (4): cp, ec, np, vp
+
+### Community 73 - "nm"
+Cohesion: 0.06
+Nodes (3): im, nm, setValue()
 
 ### Community 74 - "15. Final Movie 20초 구성"
 Cohesion: 0.33
@@ -533,7 +569,7 @@ Cohesion: 0.40
 Nodes (4): Audio provenance and release review, New sound effects, NPC narration, Preserved existing assets
 
 ### Community 83 - "qa-voices.mjs"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (6): {chromium}, createGain(), errors, report, stageVoice, verified
 
 ### Community 84 - "기체 도시 대작전 · 2026-11-10 이어서 검수"
@@ -552,21 +588,21 @@ Nodes (5): 23. 3D 사용 확정, Screen 01, Screen 06 일부, Screen 09, Screen 
 Cohesion: 0.40
 Nodes (5): 5. 단원 메인 퀘스트, NPC 의뢰, 사건 — 기체 도시의 공기 코어 정지, 에어 — 여우 발명가, 최종 목표
 
-### Community 88 - "audio.js"
-Cohesion: 0.13
-Nodes (22): active, buffers, config, cue(), cueAllowed(), cueBuffer(), cueFallback, cueFiles (+14 more)
+### Community 88 - "map.js"
+Cohesion: 0.09
+Nodes (32): 발자국·스테이지 열림·산길 기록 소리 (2026-11-19), 발자국·스테이지 열림·산길 기록 소리 (2026-11-19), active, buffers, config, cueAllowed(), cueBuffer(), cueFallback (+24 more)
 
 ### Community 92 - ".parseObject"
-Cohesion: 0.06
-Nodes (8): dp, ep, fp, gp, mp, op, _p, tp
+Cohesion: 0.07
+Nodes (7): ep, fp, gp, ic, nc, _p, tp
 
 ### Community 93 - "public/assets/concepts/manifest.json"
 Cohesion: 0.50
 Nodes (3): files, generated, method
 
 ### Community 94 - "public/assets/concepts-v2/manifest.json"
-Cohesion: 0.50
-Nodes (3): files, generated, method
+Cohesion: 0.40
+Nodes (4): captions, files, generated, method
 
 ### Community 95 - "public/assets/visuals/manifest.json"
 Cohesion: 0.50
@@ -584,93 +620,117 @@ Nodes (4): 25. 샘플 이미지 → 실제 구현 변환 원칙, CSS/DOM으로 �
 Cohesion: 0.67
 Nodes (3): mountWelcomeVoice(), fail(), stop()
 
-### Community 104 - "fu"
-Cohesion: 0.12
-Nodes (6): fu, gu, qu(), rd, td, xu
+### Community 101 - "mh"
+Cohesion: 0.08
+Nodes (3): mh, ph(), th
 
-### Community 107 - "qa-responsive.mjs"
-Cohesion: 0.20
-Nodes (9): audit(), check(), {chromium}, errors, failures, output, report, resources (+1 more)
+### Community 104 - "fu"
+Cohesion: 0.07
+Nodes (11): eu, fu, gu, ju(), ku(), qu(), td, tu (+3 more)
+
+### Community 106 - "fh"
+Cohesion: 0.08
+Nodes (7): cm, fh, om, wm, a(), o(), zm
+
+### Community 107 - "map-airship.js"
+Cohesion: 0.15
+Nodes (22): bez(), canFilter(), clamp01(), createSpinners(), plug(), createTubes(), paint(), drawFlight() (+14 more)
 
 ### Community 109 - "yi"
-Cohesion: 0.08
-Nodes (7): _i(), qs, ti, vh, vi, yi, zl
+Cohesion: 0.07
+Nodes (8): _i(), oh, qs, ti, vh, vi, ya(), yi
 
 ### Community 110 - "yl"
-Cohesion: 0.10
-Nodes (13): al(), el(), hl(), jl, _l(), ll(), ql, i() (+5 more)
+Cohesion: 0.07
+Nodes (18): al(), el(), fl(), hl(), jl, _l(), ll(), pl() (+10 more)
 
 ### Community 111 - "St"
-Cohesion: 0.14
-Nodes (15): ca(), St(), ja(), kh, kl(), ht(), lt(), nt() (+7 more)
+Cohesion: 0.15
+Nodes (14): ca(), St(), ja(), kh, kl(), ht(), lt(), nt() (+6 more)
+
+### Community 112 - "ri"
+Cohesion: 0.05
+Nodes (5): nd, ri, zp, follow(), update()
 
 ### Community 113 - "e"
-Cohesion: 0.14
-Nodes (11): e, n(), t(), ip, a(), jd, c(), l() (+3 more)
+Cohesion: 0.10
+Nodes (12): e, n(), t(), ip, a(), jd, c(), l() (+4 more)
 
 ### Community 114 - "cs"
-Cohesion: 0.07
+Cohesion: 0.08
 Nodes (8): cs, ds, fs, gs, hs, ms, ps, us
-
-### Community 117 - "sr"
-Cohesion: 0.05
-Nodes (4): r(), nh, sr, vc
 
 ### Community 118 - "ao"
 Cohesion: 0.15
 Nodes (22): ao(), bo(), Do(), fo(), go(), ho(), io, jo() (+14 more)
 
-### Community 119 - ".set"
-Cohesion: 0.09
-Nodes (3): bc(), _c, cl()
+### Community 120 - "놀이 화면 비율·중복 조작 버튼 정리 (2026-11-18 밤 ~ 11-19)"
+Cohesion: 0.11
+Nodes (18): 11-19 추가 2: 폰 가로 스크롤과 홈 「다시 듣기」, 11-19 추가: qa:layout 21건 확인과 남은 문제 정리, 11-20 추가: 인증서 카드(폰 가로), qa:layout 21건은 원래 있던 것이었다, 검증, 결과, 결과(`s-r8.log`, `s-r10.log`, `probe-r8.log`), 고친 것(`src/stage-layout.css` 「11-19 폰 가로·홈 다듬기」 묶음과 그 아래, `src/main.js` 띄어쓰기 두 곳) (+10 more)
 
 ### Community 122 - "Yn"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (3): rs(), vs, Yn()
 
 ### Community 123 - "na"
-Cohesion: 0.10
-Nodes (6): ba, dd, ka(), na, Xs, za()
+Cohesion: 0.20
+Nodes (4): Mt(), ka(), na, za()
 
 ### Community 125 - "sp"
-Cohesion: 0.10
-Nodes (7): s(), r(), ei(), pp, sp, i(), up
+Cohesion: 0.14
+Nodes (5): s(), r(), ei(), sp, i()
 
 ### Community 126 - "Gl"
 Cohesion: 0.26
 Nodes (19): Gl(), b(), D(), E(), f(), g(), I(), k() (+11 more)
 
-### Community 127 - "bi"
-Cohesion: 0.10
-Nodes (11): ai, bi, M(), C(), I(), R(), rf, rl() (+3 more)
+### Community 127 - "bl"
+Cohesion: 0.09
+Nodes (12): ai, bi, bl, b(), M(), S(), T(), S() (+4 more)
 
-### Community 130 - ".constructor"
-Cohesion: 0.11
-Nodes (3): ah, bh, rh
+### Community 130 - "map-camera.test.mjs"
+Cohesion: 0.33
+Nodes (5): bounds, close(), player, same(), size
 
 ### Community 132 - "sc"
 Cohesion: 0.13
 Nodes (3): Gn(), hm, sc
 
 ### Community 133 - "jc"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (3): hc, jc, qc
 
-### Community 136 - ".computeBoundingSphere"
-Cohesion: 0.14
-Nodes (3): dh(), _h, xh
+### Community 136 - "BufferGeometryUtils.js"
+Cohesion: 0.10
+Nodes (9): computeMikkTSpaceTangents(), computeMorphedAttributes(), deepCloneAttribute(), deinterleaveAttribute(), deinterleaveGeometry(), mergeAttributes(), mergeGeometries(), toCreasedNormals() (+1 more)
 
 ### Community 138 - ".constructor"
 Cohesion: 0.16
-Nodes (11): At(), Gt(), Ht(), It(), Kt(), Lt(), qt(), Vt() (+3 more)
+Nodes (10): At(), Gt(), Ht(), It(), Kt(), Lt(), qt(), Vt() (+2 more)
+
+### Community 139 - "qa-review-variants.mjs"
+Cohesion: 0.17
+Nodes (12): certExport(), {chromium}, errors, fallback(), geometry(), mark(), press(), report (+4 more)
 
 ### Community 141 - "theme-effects.test.mjs"
 Cohesion: 0.16
 Nodes (5): createThemeEffects(), play(), stop(), sync(), unlock()
 
-### Community 146 - "qa-playback.mjs"
-Cohesion: 0.20
-Nodes (6): {chromium}, draft(), errors, evidence(), report, root
+### Community 142 - ".parse"
+Cohesion: 0.12
+Nodes (5): GLTFBinaryExtension, GLTFDracoMeshCompressionExtension, GLTFMaterialsUnlitExtension, GLTFMeshQuantizationExtension, GLTFTextureTransformExtension
+
+### Community 143 - "model.test.mjs"
+Cohesion: 0.18
+Nodes (20): APP, CONTENT_REVIEW, GASES, STANDARDS, STORY, assistMapStep(), canStand(), distance() (+12 more)
+
+### Community 144 - "A~G 판정(이번 증거)"
+Cohesion: 0.12
+Nodes (15): A~G 판정(이번 증거), A 교육적 품질, B 기능, C 태블릿·UI, D 성능, E 코드 품질, F 데이터·안전, G 배포 (+7 more)
+
+### Community 145 - "wd"
+Cohesion: 0.13
+Nodes (3): kd(), o(), wd()
 
 ### Community 147 - "screen-loaders.js"
 Cohesion: 0.36
@@ -680,99 +740,203 @@ Nodes (8): 다른 후보를 고르지 않은 이유, 바꿀 자리, activities, 
 Cohesion: 0.36
 Nodes (6): s(), B(), k(), O(), V(), z()
 
-### Community 152 - "에셋 검토 목록"
-Cohesion: 0.29
-Nodes (6): 로고와 캐릭터, 배경 10장, 빠른 미리보기, 새로 필요한 핵심 자료, 에셋 검토 목록, 화면 시안 20장
+### Community 150 - ".loadTextureImage"
+Cohesion: 0.21
+Nodes (3): GLTFTextureAVIFExtension, GLTFTextureBasisUExtension, GLTFTextureWebPExtension
 
-### Community 154 - "qa-run-stage.mjs"
-Cohesion: 0.17
-Nodes (5): {chromium}, climate, errors, expected, seed
+### Community 151 - "bindDirectionPad"
+Cohesion: 0.14
+Nodes (16): 계획 확정 (2026-11-17 구현 세션, 코드 대조 결과), 구현하면서 더 정한 것, 그림 기록, 정한 것, 코드에서 확인한 것, 코스 설계표, bindDirectionPad(), change() (+8 more)
 
-### Community 156 - "delivery.js"
+### Community 153 - "mountMap"
 Cohesion: 0.24
-Nodes (15): FACILITY_ART, mountDelivery(), chooseGas(), deliver(), guideSelection(), render(), save(), showInformation() (+7 more)
+Nodes (20): afterVoice(), createFlight(), stepFlight(), drawEncounterActor(), isVillain(), mountMap(), cancelRoute(), canVisit() (+12 more)
 
 ### Community 157 - "_a"
-Cohesion: 0.21
-Nodes (7): _a(), d(), f(), g(), o(), u(), p()
+Cohesion: 0.19
+Nodes (9): _a(), d(), f(), g(), o(), p(), u(), g() (+1 more)
 
-### Community 158 - "scripts/build.mjs"
-Cohesion: 0.07
-Nodes (20): files, hash, pkg, retired, revision, root, shell, syntax() (+12 more)
-
-### Community 159 - "fh"
-Cohesion: 0.14
-Nodes (3): fh, om, vm
+### Community 158 - "mountain-run.js"
+Cohesion: 0.22
+Nodes (20): advanceRunner(), COURSE, heightFraction(), MOUNTAIN_HINTS, MOUNTAIN_RETRY, PREDICTION_SEEN, PREDICTIONS, PRESSURE_LABELS (+12 more)
 
 ### Community 160 - "prepare-run-stage.mjs"
 Cohesion: 0.29
 Nodes (11): cutout(), done(), exists(), missing, original(), out, report, root (+3 more)
 
-### Community 161 - "15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17"
-Cohesion: 0.07
-Nodes (34): 15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17, 390×844 `broken-image` 원인, 계획 확정 (2026-11-17 구현 세션, 코드 대조 결과), 과학 개념과 조작, 구현 결과 (2026-11-17), 구현하면서 더 정한 것, 그림 기록, 바뀐 파일 (+26 more)
+### Community 162 - "addPrimitiveAttributes"
+Cohesion: 0.33
+Nodes (5): addMorphTargets(), addPrimitiveAttributes(), computeBounds(), getNormalizedComponentScale(), createDracoPrimitive()
 
 ### Community 163 - "au"
-Cohesion: 0.17
-Nodes (3): au, ef, Ou()
+Cohesion: 0.15
+Nodes (3): au, Ou(), ru
 
-### Community 169 - "map-camera.test.mjs"
-Cohesion: 0.33
-Nodes (5): bounds, close(), player, same(), size
+### Community 165 - "권리 장부 — 기체 도시 대작전 (2026-11-21)"
+Cohesion: 0.14
+Nodes (13): 2026-11-22 점검 (판매 준비), 2026-11-30 지도 고도화 추가, 2026-12-01 세부 활동 고도화 추가, 권리 장부 — 기체 도시 대작전 (2026-11-21), 그림, 글꼴·코드, 목소리, 사용자가 줘야 하는 자료 (+5 more)
 
-### Community 173 - "조작 흐름 개선 · 2026-10-28"
-Cohesion: 0.40
-Nodes (4): 검증 방법, 변경 파일, 입력과 전환, 조작 흐름 개선 · 2026-10-28
+### Community 166 - "prepare-assets.mjs"
+Cohesion: 0.20
+Nodes (7): manifest, out, props, require, root, sharp, total
 
-### Community 181 - ".constructor"
-Cohesion: 0.43
-Nodes (3): wm, a(), o()
+### Community 167 - "ad"
+Cohesion: 0.14
+Nodes (3): ad, id, rd
 
-### Community 184 - "기체 도시 대작전 · 12/10 고도화 계획 (2026-11-09 밤)"
+### Community 168 - ".constructor"
+Cohesion: 0.15
+Nodes (3): dh(), _h, xh
+
+### Community 171 - "기체 도시 대작전 · 12/10 고도화 계획 (2026-11-09 밤)"
 Cohesion: 0.33
 Nodes (5): 1단계 → 10/10 : FAIL·WARNING·NOT TESTED 해소, 2단계 → 11 : 몰입·피드백·접근성, 3단계 → 12 : 개념영상 HyperFrames 고도화 + 이 프로젝트만의 연출, 기체 도시 대작전 · 12/10 고도화 계획 (2026-11-09 밤), 오늘 밤 실행 순서
 
-### Community 186 - ".constructor"
-Cohesion: 0.11
-Nodes (6): fa, a(), o(), ha, ks, va()
+### Community 173 - "ref_node_assert"
+Cohesion: 0.12
+Nodes (13): {chromium}, {chromium}, errors, report, {chromium}, errors, checks, {chromium} (+5 more)
 
-### Community 187 - "qa-learning.mjs"
-Cohesion: 0.20
-Nodes (5): {chromium}, errors, liveCells, report, PIPE_PATTERNS
+### Community 175 - "compose-film.py"
+Cohesion: 0.14
+Nodes (11): AtLeast, build_ass(), bubbles(), card_frames(), compose(), dur(), ease(), pop() (+3 more)
 
-### Community 188 - "n"
+### Community 176 - "map.js"
+Cohesion: 0.17
+Nodes (13): stageOpened(), loadAirshipArt(), bindMapCameraPointer(), clear(), release(), createMapCamera(), mapLabelGuard(), encounterLook (+5 more)
+
+### Community 178 - "va"
+Cohesion: 0.06
+Nodes (10): dd, fa, ha, ks, ma, ta, va(), f() (+2 more)
+
+### Community 179 - "학습 UX 개선 및 검수 기록"
 Cohesion: 0.29
-Nodes (3): la(), r(), n
+Nodes (6): 적용한 내용, 주요 변경 파일, 학습 UX 개선 및 검수 기록, 화면 기록, 확인 결과, 확인 범위와 남은 점
+
+### Community 184 - "기체 도시 대작전 성적표 (11-21, 2단계 수정 + 3-1단계 기준 통일 + 3-2a)"
+Cohesion: 0.22
+Nodes (8): 10항목, 2단계에서 고친 줄 (운영에서 잰 값), 3-1단계 ② 성취 카드 글자, 3-2a에서 고친 줄 (앱 `fdf081f`, 배포 `353cb5d8`, 운영에서 잼), 3-2b·3-3b에서 고친 줄 (앱 `109d368`, 배포 `f60fba2d`, 운영에서 잼), 감점 네 줄 (1 + 1 + 2 + 7 = 11 = 100 − 89), 기체 도시 대작전 성적표 (11-21, 2단계 수정 + 3-1단계 기준 통일 + 3-2a), 돌린 검사
+
+### Community 186 - "지도 화면 고도화 · 2026-11-30 (조합 8+4+5)"
+Cohesion: 0.29
+Nodes (6): 2차 품질 보강 (공통 지침 12절), 검증, 남은 것, 바꾼 것, 새 파일, 지도 화면 고도화 · 2026-11-30 (조합 8+4+5)
+
+### Community 187 - ".set"
+Cohesion: 0.22
+Nodes (3): _c, cl(), wl()
 
 ### Community 189 - "ni"
 Cohesion: 0.40
 Nodes (4): fi, ii(), ni(), oi()
 
-### Community 193 - "bl"
-Cohesion: 0.38
-Nodes (4): bl, b(), S(), T()
+### Community 191 - "weight.js"
+Cohesion: 0.23
+Nodes (13): 기술, 검증, 배포, mountWeight(), autoBaseline(), compareSelected(), guideCurrentAction(), renderRecords(), save(), update() (+5 more)
 
-### Community 221 - "eu"
-Cohesion: 0.15
-Nodes (5): eu, ju(), tu, wu(), zu()
+### Community 193 - "renderCertificate"
+Cohesion: 0.25
+Nodes (12): certificateAbilities, certificateAbility(), drawCertificate(), lines(), loadImage(), roundRect(), saveCertificatePng(), renderCertificate() (+4 more)
+
+### Community 195 - "game-voices.js"
+Cohesion: 0.22
+Nodes (8): controls, createNarration(), play(), stop(), mountNarrationControl(), voiceLines, FakeAudio, fixture()
+
+### Community 202 - "model.js"
+Cohesion: 0.08
+Nodes (17): {chromium}, errors, liveCells, report, audit(), check(), {chromium}, errors (+9 more)
+
+### Community 204 - "기체 도시 대작전 · 납품 안내"
+Cohesion: 0.17
+Nodes (12): 1. 한눈에, 2. 폴더 구조, 3. 실행·빌드·검사 명령, 4. 배포, 5. 다른 호스팅으로 옮길 때 챙길 것, 6. 버전과 변경 이력, 7. 권리·출처, 8. 알려진 한계와 남은 일 (+4 more)
+
+### Community 205 - ".constructor"
+Cohesion: 0.24
+Nodes (6): C(), I(), R(), la(), r(), n
+
+### Community 207 - "15 기체 도시 대작전 · 100점까지 남은 것 (2026-11-20)"
+Cohesion: 0.25
+Nodes (7): 15 기체 도시 대작전 · 100점까지 남은 것 (2026-11-20), 2단계에서 고친 것(2026-11-21), 다음 단계에서 할 것 (결정 끝남, 2026-11-21 사용자 「추천대로」), 사용자 결정이 필요한 것, 수정으로 풀 것 (남은 것), 실물·자료 대기, 이번에 재서 PASS가 된 항목
+
+### Community 208 - "15 기체 도시 대작전 — 문장 줄바꿈 균형 (2026-11-19)"
+Cohesion: 0.22
+Nodes (8): 15 기체 도시 대작전 — 문장 줄바꿈 균형 (2026-11-19), 검증, 고친 곳, 남은 것(오탐·통과로 판단), 전/후 문제 수, 최종 상태 (2026-11-21, 지침 11절), 측정 방법, 커밋·배포
+
+### Community 210 - "qa-student-review.mjs"
+Cohesion: 0.08
+Nodes (41): 2026-11-23 로컬 수정의 저장 호환, 산악 관측소 초안, 최초 코어 완료일, 1. 한 줄 소개, 2. 대상, 3. 준비, 4. 차시 흐름, 5. 정답과 판정 기준 (+33 more)
+
+### Community 211 - "building-restoration.js"
+Cohesion: 0.29
+Nodes (9): buildingReveal(), clamp01(), drain(), facades, halo(), meeting, paintRestoredBuildings(), restorationZones() (+1 more)
+
+### Community 214 - "qa-run-stage.mjs"
+Cohesion: 0.17
+Nodes (5): {chromium}, climate, errors, expected, seed
+
+### Community 215 - "ba"
+Cohesion: 0.18
+Nodes (3): ba, mp, pp
+
+### Community 216 - "필요한 그림 목록 — 기체 도시 대작전 (2026-11-21)"
+Cohesion: 0.33
+Nodes (5): (가) 권리 장부에서 출처 미확인인 그림 — **0장** (처음 37장 + 영상 1편 → 3-2a G 생성 기록 대조 뒤 24장 + 영상 1편 → 사용자 확인 2026-11-21 09:25 뒤 0), (나) 화풍·해상도가 튀거나 임시로 넣은 그림, (다) 게임성·화면 보강에 필요한 그림, 필요한 그림 목록 — 기체 도시 대작전 (2026-11-21), 합계
+
+### Community 218 - "기체 도시 대작전 PRD 초안"
+Cohesion: 0.33
+Nodes (6): 공통 UI의 동작 제안, 기체 도시 대작전 PRD 초안, 목적과 대상, 수용 기준 초안, 제안하는 MVP 범위, 확정 요구사항
+
+### Community 220 - "qa-playback.mjs"
+Cohesion: 0.10
+Nodes (11): {chromium}, errors, hook(), page(), report, {chromium}, draft(), errors (+3 more)
+
+### Community 221 - "offline-update.test.mjs"
+Cohesion: 0.22
+Nodes (3): fixture(), root, worker()
+
+### Community 222 - "2. 점검 표"
+Cohesion: 0.25
+Nodes (7): 1. 점검 방법, 2. 점검 표, 세부 활동 고도화 · 2026-12-01, 심각도 상, 심각도 중, 심각도 하, 통과(그대로 둠)
+
+### Community 227 - "인트로·파이널 한 편 영상 (2026-11-21 마무리)"
+Cohesion: 0.29
+Nodes (6): 다시 합성, 목소리·음량, 앱에서 뜨는 방식, 이야기, 인트로·파이널 한 편 영상 (2026-11-21 마무리), 자막 = 목소리 (줄 단위 대조, 글자 그대로 같음)
+
+### Community 230 - "ref_node_child_process"
+Cohesion: 0.25
+Nodes (3): ending, films, {chromium}
+
+### Community 231 - "qa-screens.mjs"
+Cohesion: 0.25
+Nodes (6): bad, {chromium}, errors, out, report, viewports
+
+### Community 238 - "조작 흐름 개선 · 2026-10-28"
+Cohesion: 0.40
+Nodes (4): 검증 방법, 변경 파일, 입력과 전환, 조작 흐름 개선 · 2026-10-28
+
+### Community 239 - "15번 기체 도시 대작전 — 최종 공개판 검수 후 로컬 수정"
+Cohesion: 0.40
+Nodes (5): 15번 기체 도시 대작전 — 최종 공개판 검수 후 로컬 수정, 기준과 작업 공간, 로컬 검증, 수정과 확인, 유지한 기준과 미검증
+
+### Community 248 - "mountRepair"
+Cohesion: 0.67
+Nodes (3): mountRepair(), finish(), render()
 
 ## Knowledge Gaps
-- **97 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **91 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vp` connect `vp` to `sound`, `np`, `.copy`, `three.module.min.js`?**
-  _High betweenness centrality (0.368) - this node is a cross-community bridge._
-- **Should `mountMap` be split into smaller, more focused modules?**
-  _Cohesion score 0.0814207650273224 - nodes in this community are weakly interconnected._
-- **Why does `update()` connect `sound` to `main.js`?**
-  _High betweenness centrality (0.311) - this node is a cross-community bridge._
-- **Should `ref_node_assert` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17` connect `15 기체 도시 대작전 · 3D 달리기 스테이지 계획 · 2026-11-17` to `sound`, `screen-loaders.js`, `README.md`?**
-  _High betweenness centrality (0.196) - this node is a cross-community bridge._
+- **Why does `vp` connect `vp` to `three.module.min.js`?**
+  _High betweenness centrality (0.305) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `mountMap()` (e.g. with `encounterTone()` and `draw()`) actually correct?**
+  _`mountMap()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `GLTFLoader.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.03636363636363636 - nodes in this community are weakly interconnected._
+- **Why does `save()` connect `weight.js` to `vp`?**
+  _High betweenness centrality (0.296) - this node is a cross-community bridge._
 - **Should `main.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.0925553319919517 - nodes in this community are weakly interconnected._
-- **Should `am` be split into smaller, more focused modules?**
-  _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07023214810461358 - nodes in this community are weakly interconnected._
+- **Why does `mountWeight()` connect `weight.js` to `main.js`, `sound`, `sound`, `engineering.js`, `play-mission.js`, `createPlayback`?**
+  _High betweenness centrality (0.281) - this node is a cross-community bridge._
+- **Should `scripts/build.mjs` be split into smaller, more focused modules?**
+  _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
