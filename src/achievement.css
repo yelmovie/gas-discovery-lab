@@ -1,0 +1,39 @@
+/* 성취 기록(2026-12-01): 카드 보관함 안 「나의 성취 기록」과 교사용 한 장 요약 */
+.rc-album-panel:has(.achievement-record) { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.achievement-record { margin-top: 16px; padding: 14px 16px; border-radius: 16px; background: #ffffffc7; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rc-accent, #d5aa58) 55%, #fff); }
+.achievement-record h3 { margin: 0 0 8px; font-size: 22px; font-weight: 900; }
+.achievement-record ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.achievement-record li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px; border-radius: 12px; background: #fff; font-size: 18px; line-height: 1.35; word-break: keep-all; }
+.achievement-record .ach-level { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 900; white-space: nowrap; color: #56605f; }
+.achievement-record .ach-level svg { width: 24px; height: 24px; }
+.achievement-record li[data-level="solo"] .ach-level { color: #8a5a00; }
+.achievement-record li[data-level="solo"] .ach-level svg { fill: #e0a83a; }
+.achievement-record li[data-level="helped"] .ach-level { color: #1d6668; }
+.achievement-record li[data-level="done"] .ach-level { color: #3d6b40; }
+.achievement-record .ach-stars { display: flex; gap: 2px; color: #a9b4b3; }
+.achievement-record .ach-stars svg { width: 20px; height: 20px; }
+.achievement-record .ach-stars .is-done { color: #6f8584; }
+.achievement-record .ach-stars .is-star { color: #b07a10; }
+.achievement-record .ach-stars .is-star svg { fill: #e8b440; }
+.achievement-record .ach-note { margin: 8px 2px 0; font-size: 18px; color: #4a5b5a; }
+@media (max-height: 520px) { .achievement-record li { grid-template-columns: 1fr auto; } .achievement-record .ach-stars { display: none; } }
+
+.achievement-sheet h2 { margin: 0 0 4px; font-size: 22px; }
+.achievement-sheet .sheet-meta { margin: 0 0 10px; font-size: 16px; color: #455; }
+.achievement-sheet .sheet-standard { margin: 0 0 12px; }
+.achievement-sheet h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.4; word-break: keep-all; }
+.achievement-sheet h3 b { white-space: nowrap; margin-left: 6px; }
+.achievement-sheet table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.achievement-sheet th, .achievement-sheet td { padding: 3px 8px; border: 1px solid #c9d2d1; text-align: center; }
+.achievement-sheet th:first-child, .achievement-sheet td:first-child { text-align: left; }
+.record-print { display: none; }
+@media print {
+  html.print-record body > :not(.record-print) { display: none !important; }
+  html.print-record .record-print { display: block !important; color: #000; }
+  html.print-record .achievement-sheet h2 { font-size: 16pt; }
+  html.print-record .achievement-sheet .sheet-meta { font-size: 9pt; }
+  html.print-record .achievement-sheet h3 { font-size: 10.5pt; }
+  html.print-record .achievement-sheet table { font-size: 9.5pt; }
+  html.print-record .achievement-sheet th, html.print-record .achievement-sheet td { padding: 1px 6px; }
+  html.print-record .achievement-sheet .sheet-standard { margin-bottom: 6px; break-inside: avoid; }
+}

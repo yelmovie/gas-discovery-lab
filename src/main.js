@@ -4,8 +4,9 @@ import { voiceLines } from './voice-lines.js';
 import {APP,STAGES,STORY,stageById} from './data.js';
 import {playStoryFilm} from './story-film.js';
 import {store,persist,award,allComplete,completeFinale,resetProgress} from './state.js';
+import {noteHint} from './achievement.js';
 import {completeStage,isStageOpen,teacherRoute} from './model.js';
-import {html,button,openDialog,portrait,prop,buddy,choices,escapeHTML,announce,holdButton,SOLI_IMAGE} from './ui.js';
+import {html,button,openDialog,portrait,prop,buddy,escapeHTML,announce,holdButton,SOLI_IMAGE} from './ui.js';
 import {icon} from './icons.js';
 import {sound,cue,syncAudio,unlockAudio,quietAudio,setScreenMusic} from './audio.js';
 import {loadActivity,loadPlayMission,loadMapAssets,loadConceptVisuals,waitForScreen} from './screen-loaders.js';
@@ -290,7 +291,7 @@ function showStage(host,stage){
 function showActivity(host,stage,index,{mount,mountPlayer}){
  const task=stage.tasks[index];host.classList.add('activity-screen');host.dataset.stage=stage.id;
  host.innerHTML=`<img class="scene-background" src="/assets/${stage.id}.webp" alt=""><div class="activity-shade"></div>
-  <header class="mission-heading"><div class="eyebrow">${stage.name}</div><h1 tabindex="-1">${task.title}</h1></header>
+  <header class="mission-heading"><div class="eyebrow">${stage.name}<span class="task-count"> · 의뢰 ${index+1}/${stage.tasks.length}</span></div><h1 tabindex="-1">${task.title}</h1></header>
   <div class="activity-host"></div>
   <footer class="mission-rail">
    <div class="mission-guide"><img class="mission-npc" src="/assets/${stage.npc}-portrait.webp" alt="" draggable="false"><span class="mission-direction" id="next-action-guide"></span></div>
@@ -340,6 +341,9 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
  feedbackObserver.observe(host.querySelector('.activity-host'),{childList:true,subtree:true,characterData:true});
  context.signal.addEventListener('abort',()=>feedbackObserver.disconnect(),{once:true});
  const hint=buddy('soli',()=>hints,(el,text)=>voiceForText(el,text,abort.signal));hint.querySelector('.buddy-label').textContent='힌트';host.querySelector('.utility-tools').append(hint);
+ // 성취 기록: 이 의뢰에서 연 힌트 단계(1~3)를 남긴다(교사 시연 중에는 임시 기록에만).
+ const noteLevel=()=>{const speech=hint.querySelector('.buddy-speech');if(speech.hidden||completing)return;const list=Array.isArray(hints)?hints:[hints];noteHint(store.save,task.id,list.indexOf(speech.querySelector('p').textContent)+1||1);persist();};
+ for(const sel of ['.buddy-button','.hint-more'])hint.querySelector(sel).addEventListener('click',()=>queueMicrotask(noteLevel));
 }
 function showResearch(){
  const recorded=STAGES.filter(stage=>store.save.evidence[stage.id].length);

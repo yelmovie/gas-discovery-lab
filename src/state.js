@@ -2,7 +2,8 @@ import { APP, STAGES } from './data.js';
 import {completeStage} from './model.js';
 import { normalizeMapHits } from './map-encounter-progress.js';
 import {validCompletionTimestamp} from './completion-date.js';
-export const freshSave=()=>({version:1,mapRepairs:[],mapHits:{},introSeen:false,evidence:Object.fromEntries(STAGES.map(s=>[s.id,[]])),drafts:{},finaleCompleted:false,finaleCompletedAt:null,ability:'실험 기록을 비교해 설명할 수 있어요.',nickname:'',settings:{music:true,sfx:true,musicVolume:35,sfxVolume:100,voice:true,reduceMotion:false,adminUnlockAll:false}});
+import {normalizeAchievement,recordRun} from './achievement.js';
+export const freshSave=()=>({version:1,mapRepairs:[],mapHits:{},introSeen:false,evidence:Object.fromEntries(STAGES.map(s=>[s.id,[]])),drafts:{},finaleCompleted:false,finaleCompletedAt:null,ability:'실험 기록을 비교해 설명할 수 있어요.',nickname:'',achievement:{},settings:{music:true,sfx:true,musicVolume:35,sfxVolume:100,voice:true,reduceMotion:false,adminUnlockAll:false}});
 export function validateSave(value){
  if(!value||typeof value!=='object'||value.version!==1)throw Error('저장 형식이 달라요.');
  const clean=freshSave();clean.introSeen=value.introSeen===true;
@@ -26,6 +27,7 @@ export function validateSave(value){
   else if(stage)clean.last={screen:value.last.screen,stageId:stage.id,index:Math.max(0,Math.min(stage.tasks.length-1,Math.trunc(Number(value.last.index))||0))};
  }
  clean.mapHits=normalizeMapHits(value.mapHits,STAGES.filter(s=>completeStage(clean,s.id)).map(s=>s.id));
+ clean.achievement=normalizeAchievement(value.achievement);
  return clean;
 }
 export function loadSave(storage){
@@ -56,7 +58,7 @@ export function award(stage,task,summary,details={}){
  const bestAttempts=attempts?Math.min(attempts,Number.isFinite(previous.bestAttempts)?previous.bestAttempts:Infinity):previous.bestAttempts;
  const record={taskId:task.id,summary:summary.slice(0,600),details:{...details,firstTry:previous.firstTry===true||details.firstTry===true,...(bestAttempts?{bestAttempts}:{})},date:new Date().toISOString()};
  record.firstObservation=old?.firstObservation||{summary:old?.summary??record.summary,details:JSON.parse(JSON.stringify(old?.details??record.details)),date:old?.date??record.date};
- if(at<0)list.push(record);else list[at]=record;persist();return true;
+ if(at<0)list.push(record);else list[at]=record;recordRun(store.save,stage.id,task.id,details);persist();return true;
 }
 export function resetProgress(storage){
  if(store.demo){store.problem='시연을 종료한 뒤 학생 기록을 초기화해 주세요.';return false;}

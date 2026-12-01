@@ -3,6 +3,8 @@
 // that was already driven off shows its card in the header without replaying the reveal.
 import {createRewardCards} from './reward-cards.js';
 import {STAGES} from './data.js';
+import {store} from './state.js';
+import {studentRecordHTML} from './achievement.js';
 
 // Card titles in facility order (map.js encounterStage ids are the stage ids). The star count rises with the order.
 const TITLES=['바람길 연결 개척자','공기 무게 측정 탐정','기체 부피 탐구왕','알맞은 기체 해결사','전설의 공기 엔지니어'];
@@ -33,6 +35,7 @@ function rewards(){
   emblem:'<svg viewBox="29 29 134 134" aria-hidden="true"><path d="M48 80h59c26 0 26-31 8-31-9 0-15 5-15 12M44 103h94c27 0 28 32 7 32-10 0-15-4-16-10M59 126h35" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/></svg>',
   sound:name=>play(`card-${name}`),
   inertRoot:()=>document.querySelector('#app'),
+  albumExtra:()=>studentRecordHTML(store.save),
  });
 }
 
