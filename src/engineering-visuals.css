@@ -162,3 +162,5 @@
   #app .engineering-layout .apply-question .apply-picture { display: none; }
 }
 @media (max-height: 520px) { #app .engineering-layout .slot-caption small { display: none; } }
+/* 부품 칸이 정사각형이 아닌 화면(폰 가로)에서도 관 그림이 늘어나지 않게 한다. */
+.engineering-layout .part-diagram .pipe-material { object-fit: contain; }
