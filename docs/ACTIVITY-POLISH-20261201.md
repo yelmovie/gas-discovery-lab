@@ -172,3 +172,10 @@ Suno는 쓰지 않았다(필요한 소리가 CC0 라이브러리와 ElevenLabs�
 - I2(글 없이 첫 미션)·F4(무작위로 못 넘어가게): 실패·벌점 없는 설계와 부딪혀 그대로 두었다(120점 문서 2절과 같음).
 - Qwen3-TTS 라이선스 원문 사본, 요금제 화면 증빙: 사용자 자료 대기.
 - 120점 작업의 그림(`example-soccer-pump-v1.png`) 내장 임시 원본이 `gpt-image.sh -l`에 남아 있다. 다른 세션 항목이라 지우지 않았다.
+
+### 배포 (2026-12-02)
+
+- `activity-finish-20261202`를 `main`에 빨리감기로 합쳐 푸시(`abf1cea..28a896b`, 강제 푸시 없음).
+- `run-lock.sh deploy-1 … deploy.sh 15 "15 gas" worker-cfg gas-discovery-lab` → Cloudflare 버전 `ff619e0e-3f20-436f-b293-c9d37e996780`, 커밋 `28a896b8d709c42b80a03014808fa0c8879eb3f9`.
+- 운영 주소 응답 200, `cmp.sh`(`voice-lines.js`) MATCH · index MATCH. 추가로 `transfer.js`·`delivery.js`·`engineering.js`·`data.js`·`play-mission.js/.css`·`climate-visuals.css`·새 음성 2개·새 그림 2장·`offline-manifest.json`(449 파일) MATCH. 배포 직후 몇 개가 잠깐 예전 파일로 나왔다가 20초 뒤 모두 맞았다(에지 전파).
+- 운영 주소에서: 새 음성 4줄이 그 화면에서 응답 200, 공작소 2·3·4번, 배송소 1번, 관측소 1번, 바람 3번·무게 4번 직접 눌러 통과(콘솔 오류·4xx 0).
