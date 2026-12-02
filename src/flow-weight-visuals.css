@@ -312,3 +312,6 @@
 .weight-layout .weight-transfer .transfer-example{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 3px 10px #1d3b4a2e;background:#e6efe9}
 .weight-layout .weight-transfer h3{margin:0;font-size:clamp(18px,1.55vw,26px);line-height:1.3;word-break:keep-all}
 @media(max-height:520px){.weight-layout .weight-transfer .transfer-question.has-example{grid-template-columns:56px minmax(0,1fr);gap:8px}.weight-layout .weight-transfer h3{font-size:18px;line-height:1.25}}
+/* 2026-12-02: 바람길 칸이 정사각형이 아니어도(가로가 조금 김) 관 그림은 정사각형으로 가운데에 둔다. */
+.flow-layout .pipe-cell { place-items: center; }
+.flow-layout .pipe-cell .pipe-figure { width: auto; max-width: 100%; height: 100%; aspect-ratio: 1; }
