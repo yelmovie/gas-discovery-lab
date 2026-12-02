@@ -113,14 +113,14 @@ export function mountEngineering(host,task,ctx){
  }
  // +1(2026-11-30): 장치가 움직인 뒤, 기체의 성질 한 가지로 새 장치의 움직임을 예측하고 이유를 고른다. 둘 다 직접 골라야 완료된다.
  function askApply(){
-  const a=task.apply,slot=host.querySelector('.evidence-slot');let prediction=null,wrong=0;
+  const a=task.apply,slot=host.querySelector('.evidence-slot');let prediction=null,wrong=0;const tried=new Set();
   const steps=[a.retry,a.clue,a.half].filter(Boolean);
   applying=true;host.firstElementChild.classList.add('is-applying');
   const ask=(step,direction,title,options,answer,next)=>{
    slot.innerHTML=`<div class="transfer-question apply-question"><figure class="apply-picture${prediction?' is-pressed':''}" role="img" aria-label="공기를 가둔 주머니 위 받침에 무거운 상자를 올린 장치"><img class="apply-load" src="/assets/visuals/cargo-crate-v2.webp" alt="" draggable="false"><img class="apply-bag" src="/assets/visuals/pneumatic-bellows-v3.webp" alt="" draggable="false"></figure><h3>${escapeHTML(title)}</h3></div>`;
    slot.append(choices(shuffle(options),value=>{
     if(ctx.signal.aborted)return;
-    if(value!==answer){misses++;wrong++;save();const hint=(wrong===1&&a.wrongHints?.[value])||steps[Math.min(wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}
+    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}
     wrong=0;
     sound();next(value);
    },{terms:ctx.terms}));

@@ -254,3 +254,8 @@
   #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 44px; font-size: 18px; }
   #app .activity-complete .delivery-layout .facility-art { max-height: 12dvh; }
 }
+/* 2026-12-02: 폰 세로에서 배송 1번 예상 칸(기체 세 개)을 한 줄로 두어 한 화면에 들어오게 한다. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #app .delivery-layout .delivery-predict .choice-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+  #app .activity-screen .delivery-layout .delivery-predict .choice { padding: 2px 6px; justify-content: center; }
+}
