@@ -32,7 +32,7 @@ export function mountEngineering(host,task,ctx){
     <div class="design-destination${task.requireElbow?' is-raised':''}">
      <div class="output-path" aria-hidden="true">${icon('arrow')}</div>
      <div class="design-target target-${task.target}">${illustrations[task.target]}</div>
-     ${task.requireElbow?'<img class="target-stand" src="/assets/visuals/cargo-crate-v1.webp" alt="풍차를 받친 높은 상자" draggable="false">':''}
+     ${task.requireElbow?'<img class="target-stand" src="/assets/visuals/cargo-crate-v2.webp" alt="풍차를 받친 높은 상자" draggable="false">':''}
      <span class="target-caption">${targetName}</span>
     </div>
     <div class="air-stream" aria-hidden="true">${'<img src="/assets/visuals/air-gust-v1.webp" alt="" draggable="false">'.repeat(3)}</div>
@@ -117,7 +117,7 @@ export function mountEngineering(host,task,ctx){
   const steps=[a.retry,a.clue,a.half].filter(Boolean);
   applying=true;host.firstElementChild.classList.add('is-applying');
   const ask=(step,direction,title,options,answer,next)=>{
-   slot.innerHTML=`<div class="transfer-question apply-question"><figure class="apply-picture${prediction?' is-pressed':''}" role="img" aria-label="공기를 가둔 주머니 위 받침에 무거운 상자를 올린 장치"><img class="apply-load" src="/assets/visuals/cargo-crate-v1.webp" alt="" draggable="false"><img class="apply-bag" src="/assets/visuals/pneumatic-bellows-v1.webp" alt="" draggable="false"></figure><h3>${escapeHTML(title)}</h3></div>`;
+   slot.innerHTML=`<div class="transfer-question apply-question"><figure class="apply-picture${prediction?' is-pressed':''}" role="img" aria-label="공기를 가둔 주머니 위 받침에 무거운 상자를 올린 장치"><img class="apply-load" src="/assets/visuals/cargo-crate-v2.webp" alt="" draggable="false"><img class="apply-bag" src="/assets/visuals/pneumatic-bellows-v3.webp" alt="" draggable="false"></figure><h3>${escapeHTML(title)}</h3></div>`;
    slot.append(choices(shuffle(options),value=>{
     if(ctx.signal.aborted)return;
     if(value!==answer){misses++;wrong++;save();const hint=(wrong===1&&a.wrongHints?.[value])||steps[Math.min(wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}

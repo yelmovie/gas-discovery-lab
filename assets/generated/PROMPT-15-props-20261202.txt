@@ -1,0 +1,12 @@
+기체 도시 대작전 · 공방 소품 다시 그리기 프롬프트 (2026-12-02)
+도구: Codex 기본 imagegen(GPT 이미지), `gpt-imagegen` 스킬. 참고 그림은 예전 그림(Higgsfield 경유 GPT Image, 출처 근거 약함) 자체. 그림마다 1회 생성. 주머니는 첫 판(v2)이 너무 납작해 쓰지 않고 v3를 다시 만들었다.
+공통 문장: Stylized 3D cartoon render for a children's science game, soft studio lighting, clean shapes, gentle glossy highlights, teal and warm brass accent colours, same art style, camera angle and proportions as the reference image. Isolated single object on a fully transparent background (PNG with alpha), no shadow on the ground, no text, no letters, no numbers, no logos.
+
+[pneumatic-bellows-v2] 원본 asset-bank/original/generated-20261202/pneumatic-bellows-v2.png (SHA-256 83359e04d52d30f499c086aa50107183758933097d50aedec7c38a94f0173c55) — 쓰지 않음
+A sealed air bellows cushion made of three stacked glossy teal rubber rings between a flat brass-rimmed top plate and a flat brass-rimmed base plate, small air inlet nozzle on the left side of the base, front three-quarter view, wider than tall, the same shape and silhouette as the reference so it can replace it.
+
+[pneumatic-bellows-v3] 원본 asset-bank/original/generated-20261202/pneumatic-bellows-v3.png (SHA-256 c28db27ef45d32c94f3cc761ed89923c74e465be70a06d128a5192efaedadf3c)
+A sealed air bellows cushion: three tall, fat, puffy glossy teal rubber rings stacked on top of each other between a round flat brass-rimmed top plate and a round flat brass-rimmed base plate, a small brass air inlet nozzle sticking out on the left near the bottom. The whole object is almost as tall as it is wide (width to height about 7 to 6), filling the frame like the reference, front three-quarter view.
+
+[cargo-crate-v2] 원본 asset-bank/original/generated-20261202/cargo-crate-v2.png (SHA-256 b378a3a55c49a96133a6b7d5b193679397ae86c7af11c5d3529ba26964e089d4)
+A small closed wooden cargo crate with warm orange planks, darker wooden corner frames and small brass corner caps, front three-quarter view, slightly wider than tall, the same shape and silhouette as the reference so it can replace it.

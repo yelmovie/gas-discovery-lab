@@ -164,3 +164,19 @@ Codex 기본 imagegen(GPT 이미지)으로 그림마다 1회 생성했다. 참�
 | `public/assets/visuals/example-soccer-pump-v1.webp` | 무게 연구소 4번 생활 속 예(손 펌프로 공기를 넣는 축구공). 2026-12-01 120점 고도화에서 추가(Codex 기본 imagegen, 1회) | 480×480 | `8d32fe5a9f7ab101` |
 | `public/assets/visuals/example-air-cushion-v1.webp` | 환경 관측소 3번 생활 속 예(입구를 막은 공기 주머니와 손) | 480×480 | `50510831e21ff19b` |
 | `public/assets/visuals/example-airplane-bag-v1.webp` | 환경 관측소 4번 생활 속 예(비행기 안 밀봉한 과자 봉지) | 480×480 | `a251e8870508a25d` |
+
+## 공방 소품 다시 그리기 · 2026-12-02
+
+출처 근거가 약하던 공방 소품 2장(`pneumatic-bellows-v1.webp`, `cargo-crate-v1.webp`, Higgsfield 경유)을 Codex 기본 imagegen(GPT 이미지)으로 다시 그려 바꿨다. 예전 그림을 참고 그림으로 붙여 모양·비율을 맞췄고 글자는 없다. 프롬프트·원본 해시는 `assets/generated/PROMPT-15-props-20261202.txt`, 원본은 `asset-bank/original/generated-20261202/`(Git 제외). 예전 두 파일은 지우지 않았고 코드에서 더는 쓰지 않는다.
+
+| 파일 | 쓰는 곳 | 가공·크기 | SHA-256 앞 16자 |
+|---|---|---|---|
+| `public/assets/visuals/pneumatic-bellows-v3.webp` | 공기 장치 공방 받침 장치, 공작소 4번 적용 문제 그림 | 배경 제거 부스러기 정리, 예전 그림과 같은 비율(768×654) 칸에 아래 가운데 맞춤 | `2367efa79c2cc369` |
+| `public/assets/visuals/cargo-crate-v2.webp` | 공방 받침 위 상자, 공작소 2번 풍차 받침, 공작소 4번 적용 문제 그림 | 같은 정리, 768×630 칸 | `704443f554ba2282` |
+
+## 음성 4줄 추가 · 2026-12-02
+
+ElevenLabs(Creator 요금제) `eleven_v4`, 공용 `el_api.py`로 만들었다. 캐릭터마다 기존과 같은 목소리(루미 Sora, 포포 Hun)다. 받아쓰기(Whisper) 일치 0.976~1.0. 줄마다 요청 ID·SHA-256은 `docs/VOICE-FILL-20261118.json`.
+
+- `audio/voices/el-brief-climate-v2.mp3`(루미): 환경 관측소 소개 「부피는 차지하는 공간의 크기예요. 압력은 누르는 힘이에요. 온도나 압력을 한 가지씩 바꾸어 비교해요.」 예전 `el-brief-climate.mp3`는 지우지 않고 쓰지 않는다.
+- `audio/voices/el-retry-gas-nitrogen.mp3`, `el-retry-gas-oxygen.mp3`, `el-retry-gas-carbon.mp3`(포포): 기체 배송소에서 기체를 잘못 골랐을 때의 첫 안내(고른 기체마다 다름).

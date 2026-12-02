@@ -213,6 +213,26 @@
       "alpha": false,
       "sha256": "a251e8870508a25dc7ade113960882a5ec345216611e7461407e62747442ac4f",
       "generated": "2026-12-01"
+    },
+    {
+      "file": "pneumatic-bellows-v3.webp",
+      "url": "/assets/visuals/pneumatic-bellows-v3.webp",
+      "bytes": 63652,
+      "width": 768,
+      "height": 654,
+      "alpha": true,
+      "sha256": "2367efa79c2cc3695bf4ab2ed32cc786d9d5d939203bd0825629caa0f0b31e76",
+      "generated": "2026-12-02"
+    },
+    {
+      "file": "cargo-crate-v2.webp",
+      "url": "/assets/visuals/cargo-crate-v2.webp",
+      "bytes": 108062,
+      "width": 768,
+      "height": 630,
+      "alpha": true,
+      "sha256": "704443f554ba2282ec7e7e17f57a6c84ce9214c50456a06b8fa23a4a97eaca06",
+      "generated": "2026-12-02"
     }
   ]
 }

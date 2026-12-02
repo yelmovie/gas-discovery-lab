@@ -143,3 +143,10 @@
 | `public/assets/audio/sfx/act-fan.mp3`, `act-balloon.mp3` | ElevenLabs 효과음 `eleven_text_to_sound_v3`. 2026-12-01 계정 조회: Creator 요금제(연간, 사용 중) | 2026-12-01. 생성 ID `NGsBegw5WtH4yt7qS7eb`, `sf6PzAlLx9xTb7BP9Ovl`. 프롬프트·가공·해시는 `public/assets/CREDITS.md` 「활동 효과음」, 원본 `asset-bank/original/generated-20261201/sfx/`(Git 제외) | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
 
 - 추가 뒤 줄 수는 위 세 줄만큼 늘었다. 기존 「근거 약함」·「사용자 자료 대기」 항목은 그대로다.
+
+### 2026-12-02 세부 활동 마무리 추가
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/visuals/pneumatic-bellows-v3.webp`, `cargo-crate-v2.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성(주머니는 v3). 예전 Higgsfield 경유 그림 2장을 바꿈 | 2026-12-02. 프롬프트·원본 해시 `assets/generated/PROMPT-15-props-20261202.txt`, 원본 `asset-bank/original/generated-20261202/`(Git 제외), 쓰는 곳 `public/assets/CREDITS.md` 「공방 소품 다시 그리기」. 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨. 위 표의 `pneumatic-bellows-v1`·`cargo-crate-v1` 「근거 약함」 줄은 이제 코드에서 쓰지 않는다(파일은 남김) |
+| `public/assets/audio/voices/el-brief-climate-v2.mp3`, `el-retry-gas-{nitrogen,oxygen,carbon}.mp3` | ElevenLabs API `eleven_v4`(Creator), 같은 voiceId | 2026-12-02. 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json` | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
