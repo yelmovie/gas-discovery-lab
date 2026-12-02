@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "src/activities/delivery.js": {
-    "mtime": 1796135521.6,
-    "seen": 1796135572.685929,
-    "ast_hash": "814f32ef34112ed6533a5554e152a67f",
+    "mtime": 1796178586.13,
+    "seen": 1796184516.595616,
+    "ast_hash": "d42c12b4f426a6527af177c02bf18f43",
     "semantic_hash": ""
   },
   "src/activities/engineering.js": {
-    "mtime": 1796126224.15,
-    "seen": 1796135572.685929,
-    "ast_hash": "34e1ae13860a84b5181315c8a998f0a3",
+    "mtime": 1796181970.12,
+    "seen": 1796184516.595617,
+    "ast_hash": "e52d015baf37cd23eccc1a1fffad9a8b",
     "semantic_hash": ""
   },
   "src/activities/flow.js": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/data.js": {
-    "mtime": 1796135521.6,
-    "seen": 1796135572.685937,
-    "ast_hash": "ad8a923ae082c4dcfd4483a01f0b26b4",
+    "mtime": 1796178629.34,
+    "seen": 1796184516.5956411,
+    "ast_hash": "4930737861394e90b2cf0381fdcc05dc",
     "semantic_hash": ""
   },
   "src/icons.js": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "tests/model.test.mjs": {
-    "mtime": 1796126224.17,
-    "seen": 1796135572.685964,
-    "ast_hash": "d11901d45f144bfd07fb201df110415c",
+    "mtime": 1796178629.35,
+    "seen": 1796184516.595675,
+    "ast_hash": "20bf896136a99692eeaf89299f03bf08",
     "semantic_hash": ""
   },
   "README.md": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "public/assets/CREDITS.md": {
-    "mtime": 1796135521.59,
-    "seen": 1796135572.6860108,
-    "ast_hash": "9daed13e0ba1a79fbcc6881d0947b02d",
+    "mtime": 1796180607.09,
+    "seen": 1796184516.5957289,
+    "ast_hash": "ddc0e009037415fc30f9c10762079b47",
     "semantic_hash": ""
   },
   "public/assets/audio/Kenney-CC0.txt": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "public/assets/visuals/manifest.json": {
-    "mtime": 1796126224.13,
-    "seen": 1796135572.685909,
-    "ast_hash": "50fdd17af4699c05b9250b2d2af06b6b",
+    "mtime": 1796180607.14,
+    "seen": 1796184516.5955951,
+    "ast_hash": "142f92cea26940fb23d2c77958b61433",
     "semantic_hash": ""
   },
   "scripts/render-concepts-v2.mjs": {
@@ -1788,9 +1788,9 @@
     "semantic_hash": ""
   },
   "scripts/qa-voices.mjs": {
-    "mtime": 1796126224.14,
-    "seen": 1796135572.685925,
-    "ast_hash": "0907c4415c10f9808dc2617ad834598f",
+    "mtime": 1796178596.45,
+    "seen": 1796184516.5956118,
+    "ast_hash": "9a01ff2f43555c71dd97d1f9212214c6",
     "semantic_hash": ""
   },
   "src/game-voices.js": {
@@ -1806,9 +1806,9 @@
     "semantic_hash": ""
   },
   "src/voice-lines.js": {
-    "mtime": 1795246661.09,
-    "seen": 1795247736.925189,
-    "ast_hash": "f8d20dadeb9abff5601925cd08897ad7",
+    "mtime": 1796178556.03,
+    "seen": 1796184516.595668,
+    "ast_hash": "cbba2251bbfe6781abd5d7ed7e9c74a7",
     "semantic_hash": ""
   },
   "tests/narration.test.mjs": {
@@ -2058,9 +2058,9 @@
     "semantic_hash": ""
   },
   "src/play-mission.js": {
-    "mtime": 1795615477.91,
-    "seen": 1795966135.998375,
-    "ast_hash": "750240252e10b671c75e7097c4ebd40c",
+    "mtime": 1796180577.28,
+    "seen": 1796184516.595659,
+    "ast_hash": "f2ae388f1d426abf808ff279bf2d73b9",
     "semantic_hash": ""
   },
   "tests/play-mission.test.mjs": {
@@ -2694,9 +2694,9 @@
     "semantic_hash": ""
   },
   "docs/VOICE-FILL-20261118.json": {
-    "mtime": 1795224440.47,
-    "seen": 1795247736.9251142,
-    "ast_hash": "84c9daae8eeb0d1978a11118b534e3ac",
+    "mtime": 1796178566.13,
+    "seen": 1796184516.595558,
+    "ast_hash": "90892a6da307502f87faeeec6a0ec2ba",
     "semantic_hash": ""
   },
   "thumbnails/thumbnail-16x8.png": {
@@ -3600,9 +3600,9 @@
     "semantic_hash": ""
   },
   "docs/RIGHTS-LEDGER-20261121.md": {
-    "mtime": 1796135521.58,
-    "seen": 1796135572.685976,
-    "ast_hash": "04eebd7c1a889ba3ae9530b25c782a0a",
+    "mtime": 1796180607.1,
+    "seen": 1796184516.595691,
+    "ast_hash": "f7e995bc69ff706cb144f18a711c5285",
     "semantic_hash": ""
   },
   "docs/TEACHER-REVIEW-20261121.md": {
@@ -4032,9 +4032,9 @@
     "semantic_hash": ""
   },
   "src/activities/transfer.js": {
-    "mtime": 1796126224.15,
-    "seen": 1796135572.685931,
-    "ast_hash": "b1e9f3660650df884125c45b690faf5e",
+    "mtime": 1796181970.12,
+    "seen": 1796184516.595618,
+    "ast_hash": "c586d48425c7231786d3de46b2ccc6ca",
     "semantic_hash": ""
   },
   "assets/generated/PROMPT-15-activity-20261201.txt": {
@@ -4044,9 +4044,9 @@
     "semantic_hash": ""
   },
   "docs/ACTIVITY-POLISH-20261201.md": {
-    "mtime": 1796127222.34,
-    "seen": 1796135572.685971,
-    "ast_hash": "f15a76c2d79c970fcd7a733f9e1f93a1",
+    "mtime": 1796182614.25,
+    "seen": 1796184516.595685,
+    "ast_hash": "6129f65587dc738ee54d984171b913de",
     "semantic_hash": ""
   },
   "public/assets/visuals/air-gust-v1.webp": {
@@ -4176,9 +4176,9 @@
     "semantic_hash": ""
   },
   "docs/SCORE-120-20261201.md": {
-    "mtime": 1796135521.58,
-    "seen": 1796135572.685977,
-    "ast_hash": "c5f1c7744b97b147503fa0d11e6dbc68",
+    "mtime": 1796135756.71,
+    "seen": 1796184516.595692,
+    "ast_hash": "4787a4af8eb781d3fea9dac5a81818e4",
     "semantic_hash": ""
   },
   "docs/reviews/RELEASE-REVIEW-20261201.md": {
@@ -4197,6 +4197,48 @@
     "mtime": 1796135521.59,
     "seen": 1796135572.6861188,
     "ast_hash": "bbb7bfc2a86902e6eb267e2f0609d682",
+    "semantic_hash": ""
+  },
+  "assets/generated/PROMPT-15-props-20261202.txt": {
+    "mtime": 1796180607.09,
+    "seen": 1796184516.595683,
+    "ast_hash": "f2a242f3d303ce588077ea776ca063e8",
+    "semantic_hash": ""
+  },
+  "public/assets/visuals/cargo-crate-v2.webp": {
+    "mtime": 1796180451.01,
+    "seen": 1796184516.5958421,
+    "ast_hash": "0da7f6d40f7ed63fd97e0aa215e69a08",
+    "semantic_hash": ""
+  },
+  "public/assets/visuals/pneumatic-bellows-v3.webp": {
+    "mtime": 1796180577.2,
+    "seen": 1796184516.595856,
+    "ast_hash": "893b07d2f78fa3555c5502b5f418c265",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/el-brief-climate-v2.mp3": {
+    "mtime": 1796178534.37,
+    "seen": 1796184516.595891,
+    "ast_hash": "3f64779209ae8b276edf2aa99a435560",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/el-retry-gas-carbon.mp3": {
+    "mtime": 1796178535.0,
+    "seen": 1796184516.595927,
+    "ast_hash": "a49eaeab86c567468485bafb58889ce1",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/el-retry-gas-nitrogen.mp3": {
+    "mtime": 1796178534.6,
+    "seen": 1796184516.595928,
+    "ast_hash": "020860f2bddfae0b1867d51ce1dd24ff",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/el-retry-gas-oxygen.mp3": {
+    "mtime": 1796178534.8,
+    "seen": 1796184516.595928,
+    "ast_hash": "e7d2be39aac50a286a27a2dbd823f12a",
     "semantic_hash": ""
   }
 }
