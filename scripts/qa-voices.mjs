@@ -56,7 +56,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.getByRole('button',{name:task.answer,exact:true}).click();
  }else if(stage.id==='delivery'){
   if(i===0){
- await p.locator('.gas-card').filter({hasText:'산소'}).click();await p.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-gas');
+ await p.locator('.gas-card').filter({hasText:'산소'}).click();await p.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-gas-oxygen');
  await p.locator('.gas-card').filter({hasText:'질소'}).click();await p.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');
  }
  const names={nitrogen:'질소',oxygen:'산소',carbon:'이산화 탄소'};await p.locator('.gas-card').filter({hasText:names[task.gas]}).click();await p.getByRole('button',{name:task.reason,exact:true}).click();

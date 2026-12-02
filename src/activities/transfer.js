@@ -7,7 +7,7 @@ export function predictionNote(options,prediction,observed,seen){
  const picked=options.find(o=>o.value===prediction);if(!picked||!seen[observed])return '';
  return prediction===observed?`내 예상 「${picked.label}」 그대로, ${seen[observed]}.`:`내 예상은 「${picked.label}」. 해 보니 ${seen[observed]}.`;
 }
-/** 틀리면 정답을 말하지 않고 hints를 차례로 보여 준다: 다시 볼 곳 → 비교 단서 → 절반 풀이. */
+/** 틀리면 정답을 말하지 않고 hints를 차례로 보여 준다: 다시 볼 곳 → 비교 단서 → 절반 풀이. 첫 오답은 고른 보기에 맞춘 안내(task.wrongHints)가 있으면 그것을 쓴다. */
 export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect}){
  const steps=hints.filter(Boolean);let wrong=0,done=false;
  slot.innerHTML=`<div class="transfer-question${task.example?' has-example':''}">${task.example?`<img class="transfer-example" src="${task.example}" alt="${escapeHTML(task.exampleAlt||'')}" draggable="false">`:''}<h3>${escapeHTML(task.transfer)}</h3></div>`;
@@ -15,7 +15,7 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect}){
   if(done||ctx.signal.aborted)return;
   if(value===task.answer){done=true;onCorrect(value);return;}
   wrong++;onMiss();
-  const hint=steps[Math.min(wrong,steps.length)-1];
+  const hint=(wrong===1&&task.wrongHints?.[value])||steps[Math.min(wrong,steps.length)-1];
   ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');
  },{terms:ctx.terms}));
 }

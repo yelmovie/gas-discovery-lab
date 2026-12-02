@@ -49,3 +49,9 @@ test('engineering-4 apply and predictions: hints go from where to look to a half
  const a=STAGES[4].tasks[3].apply;for(const hint of [a.retry,a.clue,a.half]){assert.ok(hint);assert.ok(!hint.includes(a.answer));}
  assert.deepEqual(STAGES[1].tasks.filter(t=>t.predict).map(t=>t.id),['weight-1','weight-2']);
 });
+// 2026-12-02 마무리: 첫 오답은 고른 보기마다 다른 안내(정답을 말하지 않음)
+test('every wrong option of a 3-option question has its own first hint that never states the answer',()=>{
+ const asks=[];for(const t of STAGES.flatMap(s=>s.tasks)){if(t.choices?.length>2)asks.push([t.id,t.choices,t.answer,t.wrongHints]);if(t.apply)asks.push([t.id+'-reason',t.apply.reasons,t.apply.reason,t.apply.wrongHints]);}
+ assert.ok(asks.length>=3);
+ for(const [id,options,answer,hints] of asks){const wrong=options.filter(o=>o!==answer);assert.deepEqual(Object.keys(hints||{}).sort(),wrong.sort(),id);assert.equal(new Set(Object.values(hints)).size,wrong.length,id);for(const h of Object.values(hints))assert.ok(!h.includes(answer),id);}
+});

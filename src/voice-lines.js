@@ -120,6 +120,24 @@ export const voiceLines = [
     "src": "/assets/audio/voices/el-retry-delivery-gas-v2.mp3"
   },
   {
+    "id": "retry-gas-nitrogen",
+    "speaker": "포포",
+    "text": "질소 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?",
+    "src": "/assets/audio/voices/el-retry-gas-nitrogen.mp3"
+  },
+  {
+    "id": "retry-gas-oxygen",
+    "speaker": "포포",
+    "text": "산소 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?",
+    "src": "/assets/audio/voices/el-retry-gas-oxygen.mp3"
+  },
+  {
+    "id": "retry-gas-carbon",
+    "speaker": "포포",
+    "text": "이산화 탄소 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?",
+    "src": "/assets/audio/voices/el-retry-gas-carbon.mp3"
+  },
+  {
     "id": "retry-delivery-reason",
     "speaker": "포포",
     "text": "고른 기체 카드에 적힌 성질 두 가지 중, 이 시설에 필요한 것은 어느 쪽일까요?",
@@ -260,8 +278,8 @@ export const voiceLines = [
   {
     "id": "brief-climate",
     "speaker": "루미",
-    "text": "부피는 차지하는 공간의 크기예요. 온도나 압력을 한 가지씩 바꾸어 비교해요.",
-    "src": "/assets/audio/voices/el-brief-climate.mp3"
+    "text": "부피는 차지하는 공간의 크기예요. 압력은 누르는 힘이에요. 온도나 압력을 한 가지씩 바꾸어 비교해요.",
+    "src": "/assets/audio/voices/el-brief-climate-v2.mp3"
   },
   {
     "id": "brief-delivery",
