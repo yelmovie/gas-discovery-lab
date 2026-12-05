@@ -66,21 +66,21 @@
     "semantic_hash": ""
   },
   "src/activities/delivery.js": {
-    "mtime": 1796178586.13,
-    "seen": 1796184516.595616,
+    "mtime": 1796184518.44,
+    "seen": 1796475884.996387,
     "ast_hash": "d42c12b4f426a6527af177c02bf18f43",
     "semantic_hash": ""
   },
   "src/activities/engineering.js": {
-    "mtime": 1796181970.12,
-    "seen": 1796184516.595617,
-    "ast_hash": "e52d015baf37cd23eccc1a1fffad9a8b",
+    "mtime": 1796474694.48,
+    "seen": 1796475884.9963882,
+    "ast_hash": "f244dd28bb51aee5b46cdf88bed15add",
     "semantic_hash": ""
   },
   "src/activities/flow.js": {
-    "mtime": 1796135521.6,
-    "seen": 1796135572.68593,
-    "ast_hash": "40bd9b37b3973fdf6f0a7fc6fab5da3e",
+    "mtime": 1796474169.28,
+    "seen": 1796475884.9963892,
+    "ast_hash": "3cf86cfa2f1f687845fab752dd324706",
     "semantic_hash": ""
   },
   "src/activities/weight.js": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "src/data.js": {
-    "mtime": 1796178629.34,
-    "seen": 1796184516.5956411,
-    "ast_hash": "4930737861394e90b2cf0381fdcc05dc",
+    "mtime": 1796474169.29,
+    "seen": 1796475884.9964008,
+    "ast_hash": "9d9af6b926effda6086761db05f7cbcc",
     "semantic_hash": ""
   },
   "src/icons.js": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "src/main.js": {
-    "mtime": 1796135521.61,
-    "seen": 1796135572.68594,
-    "ast_hash": "11edb35ec87224a42b210d6bf5e9d312",
+    "mtime": 1796475536.86,
+    "seen": 1796475884.996407,
+    "ast_hash": "442a44ffc9687c7bd7c2dcbfb73fc281",
     "semantic_hash": ""
   },
   "src/map.js": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/state.js": {
-    "mtime": 1796135521.62,
-    "seen": 1796135572.685955,
-    "ast_hash": "7ed6d33ba045449cec03c07afef31633",
+    "mtime": 1796474474.41,
+    "seen": 1796475884.9964302,
+    "ast_hash": "a8039320e2992e82b2ea4ff33fe82c7a",
     "semantic_hash": ""
   },
   "src/touch.js": {
@@ -174,8 +174,8 @@
     "semantic_hash": ""
   },
   "tests/model.test.mjs": {
-    "mtime": 1796178629.35,
-    "seen": 1796184516.595675,
+    "mtime": 1796184518.46,
+    "seen": 1796475884.996447,
     "ast_hash": "20bf896136a99692eeaf89299f03bf08",
     "semantic_hash": ""
   },
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "public/assets/CREDITS.md": {
-    "mtime": 1796180607.09,
-    "seen": 1796184516.5957289,
-    "ast_hash": "ddc0e009037415fc30f9c10762079b47",
+    "mtime": 1796474829.77,
+    "seen": 1796475884.996553,
+    "ast_hash": "96ae8b3c6dcfc489a955fad456bd07d7",
     "semantic_hash": ""
   },
   "public/assets/audio/Kenney-CC0.txt": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "scripts/qa-learning.mjs": {
-    "mtime": 1796135521.59,
-    "seen": 1796135572.6859179,
-    "ast_hash": "f06172991af61ed44e128124d60d0881",
+    "mtime": 1796474906.03,
+    "seen": 1796475884.996369,
+    "ast_hash": "fed67baa96167abb854535c58638466b",
     "semantic_hash": ""
   },
   "scripts/verify-media.mjs": {
@@ -948,8 +948,8 @@
     "semantic_hash": ""
   },
   "public/assets/visuals/manifest.json": {
-    "mtime": 1796180607.14,
-    "seen": 1796184516.5955951,
+    "mtime": 1796184518.44,
+    "seen": 1796475884.996356,
     "ast_hash": "142f92cea26940fb23d2c77958b61433",
     "semantic_hash": ""
   },
@@ -1788,9 +1788,9 @@
     "semantic_hash": ""
   },
   "scripts/qa-voices.mjs": {
-    "mtime": 1796178596.45,
-    "seen": 1796184516.5956118,
-    "ast_hash": "9a01ff2f43555c71dd97d1f9212214c6",
+    "mtime": 1796474906.03,
+    "seen": 1796475884.996381,
+    "ast_hash": "6e976edd4677d2befea51c03b36b1a0d",
     "semantic_hash": ""
   },
   "src/game-voices.js": {
@@ -1806,8 +1806,8 @@
     "semantic_hash": ""
   },
   "src/voice-lines.js": {
-    "mtime": 1796178556.03,
-    "seen": 1796184516.595668,
+    "mtime": 1796184518.46,
+    "seen": 1796475884.9964359,
     "ast_hash": "cbba2251bbfe6781abd5d7ed7e9c74a7",
     "semantic_hash": ""
   },
@@ -2058,8 +2058,8 @@
     "semantic_hash": ""
   },
   "src/play-mission.js": {
-    "mtime": 1796180577.28,
-    "seen": 1796184516.595659,
+    "mtime": 1796184518.46,
+    "seen": 1796475884.996424,
     "ast_hash": "f2ae388f1d426abf808ff279bf2d73b9",
     "semantic_hash": ""
   },
@@ -2484,9 +2484,9 @@
     "semantic_hash": ""
   },
   "src/run-stage/mountain-run.js": {
-    "mtime": 1796126224.17,
-    "seen": 1796135572.6859531,
-    "ast_hash": "b86e5d0b83dd06625f6011dc04b189ad",
+    "mtime": 1796475536.87,
+    "seen": 1796475884.996427,
+    "ast_hash": "8cf15d7045d822e3cbc10581f6cacba0",
     "semantic_hash": ""
   },
   "tests/run-stage.test.mjs": {
@@ -2694,8 +2694,8 @@
     "semantic_hash": ""
   },
   "docs/VOICE-FILL-20261118.json": {
-    "mtime": 1796178566.13,
-    "seen": 1796184516.595558,
+    "mtime": 1796184518.39,
+    "seen": 1796475884.9963021,
     "ast_hash": "90892a6da307502f87faeeec6a0ec2ba",
     "semantic_hash": ""
   },
@@ -3600,9 +3600,9 @@
     "semantic_hash": ""
   },
   "docs/RIGHTS-LEDGER-20261121.md": {
-    "mtime": 1796180607.1,
-    "seen": 1796184516.595691,
-    "ast_hash": "f7e995bc69ff706cb144f18a711c5285",
+    "mtime": 1796474829.78,
+    "seen": 1796475884.996468,
+    "ast_hash": "bffdf05298e53b72b2a1ad075e67c7ac",
     "semantic_hash": ""
   },
   "docs/TEACHER-REVIEW-20261121.md": {
@@ -3828,9 +3828,9 @@
     "semantic_hash": ""
   },
   "scripts/qa-student-review.mjs": {
-    "mtime": 1796126224.14,
-    "seen": 1796135572.685924,
-    "ast_hash": "b3812efa822305c3ed9b68676559e083",
+    "mtime": 1796474906.03,
+    "seen": 1796475884.9963799,
+    "ast_hash": "a210ba5efb60eb6f05727153df6176de",
     "semantic_hash": ""
   },
   "src/completion-date.js": {
@@ -4032,8 +4032,8 @@
     "semantic_hash": ""
   },
   "src/activities/transfer.js": {
-    "mtime": 1796181970.12,
-    "seen": 1796184516.595618,
+    "mtime": 1796184518.44,
+    "seen": 1796475884.9963899,
     "ast_hash": "c586d48425c7231786d3de46b2ccc6ca",
     "semantic_hash": ""
   },
@@ -4044,9 +4044,9 @@
     "semantic_hash": ""
   },
   "docs/ACTIVITY-POLISH-20261201.md": {
-    "mtime": 1796182614.25,
-    "seen": 1796184516.595685,
-    "ast_hash": "6129f65587dc738ee54d984171b913de",
+    "mtime": 1796184805.51,
+    "seen": 1796475884.99646,
+    "ast_hash": "9c90f08be73ce62f1f838a9adc29f222",
     "semantic_hash": ""
   },
   "public/assets/visuals/air-gust-v1.webp": {
@@ -4164,9 +4164,9 @@
     "semantic_hash": ""
   },
   "src/achievement.js": {
-    "mtime": 1796135521.59,
-    "seen": 1796135572.6859279,
-    "ast_hash": "edd3a908df1b856489eb48814671652f",
+    "mtime": 1796474474.42,
+    "seen": 1796475884.996385,
+    "ast_hash": "eb02ae5f1d5c8c3a7c97a64572e8770b",
     "semantic_hash": ""
   },
   "tests/achievement.test.mjs": {
@@ -4200,45 +4200,99 @@
     "semantic_hash": ""
   },
   "assets/generated/PROMPT-15-props-20261202.txt": {
-    "mtime": 1796180607.09,
-    "seen": 1796184516.595683,
+    "mtime": 1796184518.38,
+    "seen": 1796475884.996458,
     "ast_hash": "f2a242f3d303ce588077ea776ca063e8",
     "semantic_hash": ""
   },
   "public/assets/visuals/cargo-crate-v2.webp": {
-    "mtime": 1796180451.01,
-    "seen": 1796184516.5958421,
+    "mtime": 1796184518.43,
+    "seen": 1796475884.9966998,
     "ast_hash": "0da7f6d40f7ed63fd97e0aa215e69a08",
     "semantic_hash": ""
   },
   "public/assets/visuals/pneumatic-bellows-v3.webp": {
-    "mtime": 1796180577.2,
-    "seen": 1796184516.595856,
+    "mtime": 1796184518.44,
+    "seen": 1796475884.996716,
     "ast_hash": "893b07d2f78fa3555c5502b5f418c265",
     "semantic_hash": ""
   },
   "public/assets/audio/voices/el-brief-climate-v2.mp3": {
-    "mtime": 1796178534.37,
-    "seen": 1796184516.595891,
+    "mtime": 1796184518.42,
+    "seen": 1796475884.996759,
     "ast_hash": "3f64779209ae8b276edf2aa99a435560",
     "semantic_hash": ""
   },
   "public/assets/audio/voices/el-retry-gas-carbon.mp3": {
-    "mtime": 1796178535.0,
-    "seen": 1796184516.595927,
+    "mtime": 1796184518.43,
+    "seen": 1796475884.996833,
     "ast_hash": "a49eaeab86c567468485bafb58889ce1",
     "semantic_hash": ""
   },
   "public/assets/audio/voices/el-retry-gas-nitrogen.mp3": {
-    "mtime": 1796178534.6,
-    "seen": 1796184516.595928,
+    "mtime": 1796184518.43,
+    "seen": 1796475884.996833,
     "ast_hash": "020860f2bddfae0b1867d51ce1dd24ff",
     "semantic_hash": ""
   },
   "public/assets/audio/voices/el-retry-gas-oxygen.mp3": {
-    "mtime": 1796178534.8,
-    "seen": 1796184516.595928,
+    "mtime": 1796184518.43,
+    "seen": 1796475884.996834,
     "ast_hash": "e7d2be39aac50a286a27a2dbd823f12a",
+    "semantic_hash": ""
+  },
+  ".serena/project.yml": {
+    "mtime": 1796459860.6,
+    "seen": 1796475884.9962828,
+    "ast_hash": "08ecdcd985549e3d8a2c2edc869c4f07",
+    "semantic_hash": ""
+  },
+  "src/finale-duel-rules.js": {
+    "mtime": 1796474453.4,
+    "seen": 1796475884.996404,
+    "ast_hash": "6a6c22af0494b5a9dbb91b402d82d495",
+    "semantic_hash": ""
+  },
+  "src/finale-duel.js": {
+    "mtime": 1796475084.01,
+    "seen": 1796475884.996405,
+    "ast_hash": "dad1a30eb5e628ade34f3e29e1214a62",
+    "semantic_hash": ""
+  },
+  "src/story-screens.js": {
+    "mtime": 1796475536.88,
+    "seen": 1796475884.9964318,
+    "ast_hash": "7e5083859367594d502e800c71ae96c9",
+    "semantic_hash": ""
+  },
+  "src/teacher-dock.js": {
+    "mtime": 1796475536.88,
+    "seen": 1796475884.9964328,
+    "ast_hash": "e5f69c3dd2e339356338e1a9d8dc58df",
+    "semantic_hash": ""
+  },
+  "tests/finale-duel.test.mjs": {
+    "mtime": 1796474486.74,
+    "seen": 1796475884.996442,
+    "ast_hash": "5b9b11c7b885c827ed06b7d9a2e1fede",
+    "semantic_hash": ""
+  },
+  "assets/generated/PROMPT-15-car-20261205.txt": {
+    "mtime": 1796474829.77,
+    "seen": 1796475884.9964569,
+    "ast_hash": "3da492bda51b1bcd47d93080ffed0696",
+    "semantic_hash": ""
+  },
+  "docs/WEAK-FIX-20261205.md": {
+    "mtime": 1796475879.72,
+    "seen": 1796475884.996474,
+    "ast_hash": "29f89700005b2a09c7480f8736e60e9d",
+    "semantic_hash": ""
+  },
+  "public/assets/visuals/air-car-body-v1.webp": {
+    "mtime": 1796474653.66,
+    "seen": 1796475884.996695,
+    "ast_hash": "d0c93e4023f4814cd74591cc7fd8aa2a",
     "semantic_hash": ""
   }
 }
