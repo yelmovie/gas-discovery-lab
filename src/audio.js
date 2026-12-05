@@ -5,10 +5,10 @@ const sfxLevel=()=>{const v=Number(config.sfxVolume);return Number.isFinite(v)?M
 const effects = createThemeEffects('gas', () => ({ enabled: config.sfx, muted: quiet, volume: .75*sfxLevel() }));
 // Suno tracks (originals in references/suno). The main theme loops; the finale plays once and then rests.
 const musicFiles={main:'/assets/audio/bgm/main-theme.mp3',finale:'/assets/audio/bgm/final-theme.mp3'};
-// 소리 크기 맞춤(2026-12-05, earshot 측정): 대사 -15.4 LUFS를 기준으로 BGM은 기본 35 %에서 -23.5, 대사 중 -25.5(대사보다 10 LU 아래),
-// 개념 영상·읽기 때 -29.5. 효과음은 -21(조작)·-19(성공·보상)·-20(악당전) 근처, 피크는 -1 dBTP 아래(docs/reviews/SCORE-20261205.md 소리 검사).
-export const VOICE_VOLUME=.8;
-const MUSIC={base:1.15,voice:.79,quiet:.5};
+// BGM·대사 크기는 11월 16개 프로젝트 공통값(BGM 기본 35 %×0.8, 대사·개념 영상 때 ×0.25, 대사 음량 1)을 따른다(2026-12-05 사용자 결정).
+// 효과음은 -21(조작)·-19(성공·보상)·-20(악당전) LUFS 근처, 피크는 -1 dBTP 아래(docs/reviews/SCORE-20261205.md 소리 검사).
+export const VOICE_VOLUME=1;
+const MUSIC={base:.8,voice:.25,quiet:.25};
 const players={};let screenTrack='main',overlay=false,finaleDone=false,jingleEnd=0,fadeFrom=0,fadeTimer=0;
 function init(){if(ctx)return;try{ctx=new AudioContext();}catch{/* Audio is optional; interactions remain available. */}}
 function stopNotes(list){for(const n of list){try{n.stop();n.disconnect();}catch{}}list.length=0;}

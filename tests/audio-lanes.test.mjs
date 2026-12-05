@@ -50,13 +50,13 @@ test('footsteps keep their own lane, the stage opening layers a sparkle, and the
  assert.equal(finale.paused,false);assert.equal(main.paused,true);
  finale.paused=true;finale.onended();
  assert.equal(main.paused,false,'main theme follows the finished finale');
- assert.ok(Math.abs(main.volume-.35*1.15*.45)<1e-9,`x0.45 (${main.volume})`);
- audio.setScreenMusic('main');assert.ok(Math.abs(main.volume-.35*1.15)<1e-9,'normal level after leaving');
+ assert.ok(Math.abs(main.volume-.28*.45)<1e-9,`x0.45 (${main.volume})`);
+ audio.setScreenMusic('main');assert.ok(Math.abs(main.volume-.28)<1e-9,'normal level after leaving');
  audio.setScreenMusic('finale');assert.equal(finale.paused,false,'a new visit starts the finale again');assert.equal(finale.currentTime,0);
  for(const key of ['AudioContext','fetch','Audio','document'])delete globalThis[key];
 });
 
-test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a new voice line, music sits 10 LU under a voice', async () => {
+test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a new voice line, music keeps the shared November ducking', async () => {
  const doc=new EventTarget();doc.hidden=false;globalThis.document=doc;
  const started=[],stopped=[];let now=10;
  const param=v=>({value:v,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(t){this.value=t;}});
@@ -80,8 +80,8 @@ test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a ne
  const main=players.find(p=>p.dataset.track==='main');
  const db=v=>20*Math.log10(v);
  const plain=main.volume;audio.duckNarration(true);const under=main.volume;audio.duckNarration(false);audio.quietAudio(true);const reading=main.volume;audio.quietAudio(false);
- assert.ok(Math.abs(db(plain/under)-2.05)<.1,'about 2 dB down under a voice (-23.5 to -25.5 LUFS)');
- assert.ok(Math.abs(db(plain/reading)-6.02)<.1,'about 6 dB down while reading a concept clip');
- assert.equal(audio.VOICE_VOLUME,.8);
+ assert.ok(Math.abs(db(plain/under)-12.04)<.1,'x0.25 under a voice (shared value)');
+ assert.ok(Math.abs(db(plain/reading)-12.04)<.1,'x0.25 while reading a concept clip (shared value)');
+ assert.equal(audio.VOICE_VOLUME,1);assert.ok(Math.abs(plain-.28)<1e-9,'35 % x0.8');
  for(const key of ['AudioContext','fetch','Audio','document'])delete globalThis[key];
 });
