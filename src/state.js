@@ -3,7 +3,8 @@ import {completeStage} from './model.js';
 import { normalizeMapHits } from './map-encounter-progress.js';
 import {validCompletionTimestamp} from './completion-date.js';
 import {normalizeAchievement,recordRun} from './achievement.js';
-export const freshSave=()=>({version:1,mapRepairs:[],mapHits:{},introSeen:false,evidence:Object.fromEntries(STAGES.map(s=>[s.id,[]])),drafts:{},finaleCompleted:false,finaleCompletedAt:null,ability:'실험 기록을 비교해 설명할 수 있어요.',nickname:'',achievement:{},settings:{music:true,sfx:true,musicVolume:35,sfxVolume:100,voice:true,reduceMotion:false,adminUnlockAll:false}});
+import {normalizeDuel} from './finale-duel-rules.js';
+export const freshSave=()=>({version:1,mapRepairs:[],mapHits:{},introSeen:false,evidence:Object.fromEntries(STAGES.map(s=>[s.id,[]])),drafts:{},finaleCompleted:false,finaleCompletedAt:null,ability:'실험 기록을 비교해 설명할 수 있어요.',nickname:'',achievement:{},finaleDuel:null,settings:{music:true,sfx:true,musicVolume:35,sfxVolume:100,voice:true,reduceMotion:false,adminUnlockAll:false}});
 export function validateSave(value){
  if(!value||typeof value!=='object'||value.version!==1)throw Error('저장 형식이 달라요.');
  const clean=freshSave();clean.introSeen=value.introSeen===true;
@@ -28,6 +29,7 @@ export function validateSave(value){
  }
  clean.mapHits=normalizeMapHits(value.mapHits,STAGES.filter(s=>completeStage(clean,s.id)).map(s=>s.id));
  clean.achievement=normalizeAchievement(value.achievement);
+ clean.finaleDuel=normalizeDuel(value.finaleDuel);
  return clean;
 }
 export function loadSave(storage){

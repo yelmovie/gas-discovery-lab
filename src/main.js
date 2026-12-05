@@ -13,6 +13,8 @@ import {loadActivity,loadPlayMission,loadMapAssets,loadConceptVisuals,waitForScr
 import {refreshOffline} from './offline.js';
 import {renderCertificate as certificateScreen} from './certificate.js';
 import {rewardSlotsHtml,syncRewardSlots} from './map-reward-cards.js';
+import {mountFinaleDuel} from './finale-duel.js';
+import {betterDuel} from './finale-duel-rules.js';
 const loadSettings = () => import('./settings.js');
 const app=document.querySelector('#app');let abort=new AbortController(),current={screen:'home'},returnFrom=null,storyReturn=null;
 const pendingRestoration=new Set();
@@ -383,7 +385,9 @@ function showFinale(host){
   body.querySelector('.final-evidence').append(html(`<details class="evidence-detail"><summary class="evidence-review checked">${icon('check')}<span>${stage.evidence}</span></summary>
    <p>${escapeHTML(evidence.at(-1)?.summary||'시연용 예시: 조건을 바꾸어 관찰하고 증거를 확인했어요.')}</p></details>`));
  }
- body.querySelector('.final-action').append(button(`내 장치 연결하기 ${icon('arrow')}`,repair,'button gold begin-repair'));
+ // 2026-12-05 F4: 장치를 연결하기 전에 악당의 주장 셋을 증거 기록으로 반박하는 마무리 대결(틀려도 진행, 처음 고른 증거가 맞으면 별).
+ const duel=()=>{narration.stop();mountFinaleDuel(body,{signal,onDone:result=>{if(!demo){store.save.finaleDuel=betterDuel(store.save.finaleDuel,result);persist();}repair();}});};
+ body.querySelector('.final-action').append(button(`내 장치 연결하기 ${icon('arrow')}`,duel,'button gold begin-repair'));
 
  function repair(){
   narration.stop();

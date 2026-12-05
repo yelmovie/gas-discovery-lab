@@ -1,6 +1,7 @@
 // 성취 기록(2026-12-01, SCORE-120 2-1절): 의뢰마다 시도 횟수와 쓴 도움 단계만 저장하고, 성취기준별 단계는 저장하지 않고 계산한다.
 import {STAGES,STANDARDS} from './data.js';
 import {icon} from './icons.js';
+import {DUEL_CLAIMS} from './finale-duel-rules.js';
 // ui.js는 소리·DOM 모듈을 끌어오므로 저장 모듈(state.js)에서 쓰는 이 파일은 따로 이스케이프한다.
 const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -45,10 +46,12 @@ const MARK={solo:'star',helped:'hand',done:'check',trying:'flask'},GLYPH={solo:'
 // 학생이 보는 「나의 성취 기록」(카드 보관함 안). 색과 함께 그림 아이콘과 글로 구분한다.
 export function studentRecordHTML(save){
  const rows=achievementRows(save);
- return `<section class="achievement-record" aria-label="나의 성취 기록"><h3>나의 성취 기록</h3><ul>${rows.map(r=>`<li data-level="${r.level}"><span class="ach-text">${escapeHTML(r.kid)}</span><strong class="ach-level">${icon(MARK[r.level])}${r.label}</strong><span class="ach-stars" role="img" aria-label="의뢰 ${r.tasks.length}개 중 힌트 없이 해낸 의뢰 ${r.tasks.filter(t=>t.star).length}개">${r.tasks.map(t=>`<span class="${t.star?'is-star':t.done?'is-done':''}">${icon('star')}</span>`).join('')}</span></li>`).join('')}</ul><p class="ach-note">다시 해서 힌트 없이 해낸 의뢰는 별이 채워져요. 카드와 증거는 한 번만 받아요.</p></section>`;
+ return `<section class="achievement-record" aria-label="나의 성취 기록"><h3>나의 성취 기록</h3><ul>${rows.map(r=>`<li data-level="${r.level}"><span class="ach-text">${escapeHTML(r.kid)}</span><strong class="ach-level">${icon(MARK[r.level])}${r.label}</strong><span class="ach-stars" role="img" aria-label="의뢰 ${r.tasks.length}개 중 힌트 없이 해낸 의뢰 ${r.tasks.filter(t=>t.star).length}개">${r.tasks.map(t=>`<span class="${t.star?'is-star':t.done?'is-done':''}">${icon('star')}</span>`).join('')}</span></li>`).join('')}</ul><p class="ach-note">다시 해서 힌트 없이 해낸 의뢰는 별이 채워져요. 카드와 증거는 한 번만 받아요.</p>${duelLine(save)}</section>`;
 }
+// 마무리 대결 결과(finale-duel-rules.js). 아직 안 했으면 아무것도 보이지 않는다.
+function duelLine(save){const d=save.finaleDuel;if(!d)return '';return `<p class="ach-duel" role="img" aria-label="마무리 대결: 악당의 주장 ${DUEL_CLAIMS.length}개 중 ${d.stars}개를 처음 고른 증거로 반박">${icon('star')} 마무리 대결: 악당의 주장 ${DUEL_CLAIMS.length}개 중 ${d.stars}개를 처음 고른 증거로 반박했어요.</p>`;}
 // 교사가 보는 한 장 요약(인쇄용). 이름·개인정보는 넣지 않는다.
 export function teacherSheetHTML(save){
  const rows=achievementRows(save),cell=v=>v===null?'—':v;
- return `<section class="achievement-sheet" aria-label="성취 기록 요약"><h2>기체 도시 대작전 · 성취 기록 요약</h2><p class="sheet-meta">이 브라우저에 저장된 기록이에요(서버로 보내지 않아요). 도움 단계 0~3: 힌트·틀린 뒤 안내 중 가장 많이 받은 단계. 「—」은 기록을 시작하기 전에 끝낸 의뢰예요.</p>${rows.map(r=>`<div class="sheet-standard"><h3><span>[${r.code}]</span> ${escapeHTML(r.text)} <b>${GLYPH[r.level]} ${r.label}</b></h3><table><thead><tr><th>시설 · 의뢰</th><th>완료</th><th>시도</th><th>도움 단계</th><th>한 횟수</th></tr></thead><tbody>${r.tasks.map(t=>`<tr><td>${escapeHTML(t.stage)} · ${escapeHTML(t.title)}</td><td>${t.done?'완료':'아직'}</td><td>${cell(t.tries)}</td><td>${cell(t.help)}</td><td>${t.runs||'—'}</td></tr>`).join('')}</tbody></table></div>`).join('')}</section>`;
+ return `<section class="achievement-sheet" aria-label="성취 기록 요약"><h2>기체 도시 대작전 · 성취 기록 요약</h2><p class="sheet-meta">이 브라우저에 저장된 기록이에요(서버로 보내지 않아요). 도움 단계 0~3: 힌트·틀린 뒤 안내 중 가장 많이 받은 단계. 「—」은 기록을 시작하기 전에 끝낸 의뢰예요.</p>${rows.map(r=>`<div class="sheet-standard"><h3><span>[${r.code}]</span> ${escapeHTML(r.text)} <b>${GLYPH[r.level]} ${r.label}</b></h3><table><thead><tr><th>시설 · 의뢰</th><th>완료</th><th>시도</th><th>도움 단계</th><th>한 횟수</th></tr></thead><tbody>${r.tasks.map(t=>`<tr><td>${escapeHTML(t.stage)} · ${escapeHTML(t.title)}</td><td>${t.done?'완료':'아직'}</td><td>${cell(t.tries)}</td><td>${cell(t.help)}</td><td>${t.runs||'—'}</td></tr>`).join('')}</tbody></table></div>`).join('')}<p class="sheet-meta">마무리 대결(코어 앞, 악당의 주장 ${DUEL_CLAIMS.length}개): ${save.finaleDuel?`처음 고른 증거로 반박 ${save.finaleDuel.stars}개 · 다시 고른 횟수 ${save.finaleDuel.misses}`:'아직 하지 않았어요'}</p></section>`;
 }

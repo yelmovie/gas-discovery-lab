@@ -20,7 +20,7 @@ export function mountEngineering(host,task,ctx){
  let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,fails={},misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
  const targetName={car:'자동차',core:'공기 코어',windmill:'풍차',fan:'팬'}[task.target];
  const illustrations={
-  car:'<img class="generated-target car-art" src="/assets/visuals/balloon-car.webp" alt="자동차 차체" draggable="false">',
+  car:'<span class="car-stack"><img class="generated-target car-art car-body" src="/assets/visuals/air-car-body-v1.webp" alt="자동차 차체" draggable="false"><img class="car-balloon" src="/assets/prop-balloon.webp" alt="" draggable="false"></span>',
   core:'<img class="generated-target core-art" src="/assets/visuals/air-core.webp" alt="중앙 공기 코어" draggable="false">',
   windmill:prop('windmill','build-target','공기로 움직일 풍차'),
   fan:fanArtwork('build-target')
@@ -90,6 +90,8 @@ export function mountEngineering(host,task,ctx){
   valveButton.innerHTML=`<span class="control-state">${design.valve?'밸브 닫기':'밸브 열기'}</span>`;valveButton.setAttribute('aria-pressed',String(design.valve));valveButton.disabled=successful||!hasAllParts();
   directionButton.innerHTML=`<span class="control-state">공기 방향</span>${icon(design.direction==='forward'?'arrow':'back')}`;directionButton.setAttribute('aria-label',`공기 방향 ${design.direction==='forward'?'앞쪽':'뒤쪽'}, 눌러 바꾸기`);directionButton.disabled=successful;
   const scene=host.querySelector('.assembly-scene');scene.dataset.direction=design.direction;scene.dataset.valve=design.valve?'open':'closed';if(!design.valve&&!successful)delete scene.dataset.air;
+  // 풍선 공급부로 시험하면 차 지붕 관 끝에 풍선이 달려 보인다(2026-12-05).
+  if(task.target==='car')host.querySelector('.design-target').classList.toggle('has-balloon',design.source==='balloon'&&(successful||Boolean(scene.dataset.air)));
   host.querySelector('.target-caption').textContent=task.target==='car'&&successful?'자동차 →':targetName;
   clearButton.hidden=successful||!(design.source||design.pipe||design.nozzle||design.direction!=='forward');save();
  }

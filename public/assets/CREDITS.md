@@ -180,3 +180,11 @@ ElevenLabs(Creator 요금제) `eleven_v4`, 공용 `el_api.py`로 만들었다. �
 
 - `audio/voices/el-brief-climate-v2.mp3`(루미): 환경 관측소 소개 「부피는 차지하는 공간의 크기예요. 압력은 누르는 힘이에요. 온도나 압력을 한 가지씩 바꾸어 비교해요.」 예전 `el-brief-climate.mp3`는 지우지 않고 쓰지 않는다.
 - `audio/voices/el-retry-gas-nitrogen.mp3`, `el-retry-gas-oxygen.mp3`, `el-retry-gas-carbon.mp3`(포포): 기체 배송소에서 기체를 잘못 골랐을 때의 첫 안내(고른 기체마다 다름).
+
+## 공작소 자동차 차체 새로 그리기 · 2026-12-05
+
+공작소 3번 자동차가 화면 높이의 1/3에 못 미치던 것(예전 그림은 풍선이 그려진 가로로 긴 그림이라 아래만 잘라 보임)을 고치려고, 풍선 없는 통통한 차체를 Codex 기본 imagegen(GPT 이미지)으로 그렸다. 예전 자동차 그림을 참고 그림으로 붙여 화풍을 맞췄고 글자는 없다. 프롬프트·원본 해시는 `assets/generated/PROMPT-15-car-20261205.txt`, 원본은 `asset-bank/original/generated-20261205/`(Git 제외). 풍선은 기존 `prop-balloon.webp`를 지붕 관 끝에 붙여 보인다. 예전 `balloon-car.webp`는 지우지 않았고 공작소에서는 더 쓰지 않는다.
+
+| 파일 | 쓰는 곳 | 가공·크기 | SHA-256 앞 16자 |
+|---|---|---|---|
+| `public/assets/visuals/air-car-body-v1.webp` | 공작소 3번 자동차 | trim, 너비 720(720×647), webp | `2d360ba5dac26116` |

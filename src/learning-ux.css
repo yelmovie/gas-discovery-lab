@@ -297,3 +297,41 @@ html body .concept-dialog.film-captions .concept-caption{position:absolute!impor
  html body .concept-dialog .science-focus-player .science-focus-rail{top:60px;left:10px;right:10px}
  .concept-dialog .concept-player{padding:10px}
 }
+
+/* 2026-12-05 F4: 코어 앞 마무리 대결 — 악당의 주장 하나, 증거 기록 다섯 장. */
+.finale-duel{display:flex;flex-direction:column;gap:10px}
+.finale-duel .duel-step{margin:0;font:700 18px/1.2 var(--font-display);color:var(--brass-700,#8a5a17)}
+.finale-duel .duel-claim{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#fff1ee;border:2px solid #e9a99b}
+.finale-duel .duel-claim img{width:72px;height:72px;object-fit:contain}
+.finale-duel .duel-claim p{margin:0;font-size:22px;line-height:1.35;font-weight:700;color:#6b2219;word-break:keep-all}
+.finale-duel h2{margin:0;font-size:22px;line-height:1.3;word-break:keep-all}
+.finale-duel .duel-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.finale-duel .duel-record{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px;text-align:left;font-size:19px;line-height:1.2}
+.finale-duel .duel-record .icon{flex:none;width:24px;height:24px}
+.finale-duel .duel-record small{display:block;font-size:15px;opacity:.8}
+.finale-duel .duel-record.is-ruled-out{opacity:.38;text-decoration:line-through}
+.finale-duel .duel-record.selected{background:#e3f5e8;border-color:#3c8c5a}
+.finale-duel .duel-feedback{margin:0;min-height:1.4em;font-size:20px;line-height:1.4;word-break:keep-all}
+.finale-duel .duel-next,.finale-duel .begin-repair{align-self:flex-start}
+.finale-duel .duel-stars{display:flex;gap:6px;margin:0}
+.finale-duel .duel-stars .icon{width:40px;height:40px;color:#c9c2b4}
+.finale-duel .duel-stars .is-star .icon{color:#e0a325}
+@media(max-height:520px){
+ .finale-duel{gap:5px}
+ .finale-duel .duel-claim{grid-template-columns:44px minmax(0,1fr);padding:5px 10px}
+ .finale-duel .duel-claim img{width:44px;height:44px}
+ .finale-duel .duel-claim p,.finale-duel h2{font-size:18px}
+ .finale-duel .duel-record{min-height:44px;font-size:17px;padding:3px 8px}
+ .finale-duel .duel-record small{display:none}
+ .finale-duel .duel-feedback{font-size:17px}
+}
+@media(max-width:600px){.finale-duel .duel-options{grid-template-columns:1fr}}
+/* 낮은 화면(폰 가로)에서는 대결 동안 코어 그림을 접고 패널을 넓혀, 주장·보기·다음 버튼이 한 화면에 들어오게 한다. */
+@media(max-height:520px){
+ .finale-screen .finale-layout:has(.finale-duel){display:block;inset:70px 4% 12px}
+ .finale-layout:has(.finale-duel) .core-visual{display:none}
+ #app .finale-screen .finale-panel:has(.finale-duel){width:100%;max-width:none;margin:0;height:100%;max-height:100%;overflow:auto;padding:8px 14px}
+ .finale-panel:has(.finale-duel) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .finale-duel .duel-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .finale-duel .duel-claim+h2{display:none}
+}

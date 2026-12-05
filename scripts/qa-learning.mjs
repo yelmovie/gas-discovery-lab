@@ -2,6 +2,7 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES} from '../src/data.js';
+import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import assert from 'node:assert/strict';
@@ -60,7 +61,8 @@ for(const stage of STAGES)for(const task of stage.tasks){
 }
 // Finale and certificate are checked through the real completion flow.
 await p.goto(QA+'/#finale');assert.equal(await p.locator('.begin-repair').isVisible(),true,'All five evidence popups are optional');
-await p.getByRole('button',{name:'내 장치 연결하기'}).click();await press('.final-pump');await p.getByRole('button',{name:'복구 레버 당기기'}).click();
+await p.getByRole('button',{name:'내 장치 연결하기'}).click();// 2026-12-05 F4: 코어 앞 마무리 대결(악당의 주장 셋을 증거 기록으로 반박) 뒤에 장치를 연결한다.
+for(const c of DUEL_CLAIMS){await p.locator(`.duel-record[data-stage="${c.stage}"]`).click();await p.locator('.duel-next').click();}await p.getByRole('button',{name:'내 장치 연결하기'}).click();await press('.final-pump');await p.getByRole('button',{name:'복구 레버 당기기'}).click();
 // 2026-11-21: 파이널은 전체 화면 한 편 영상(자막 포함) → 끝나거나 건너뛰면 인증서.
 await p.locator('.story-film video').waitFor();await p.waitForFunction(()=>{const v=document.querySelector('.story-film video');return v&&v.readyState>=2&&v.videoWidth>0;});await p.locator('.story-film .film-skip').click();
 await p.locator('.cert-paper').waitFor();await p.screenshot({path:'.tmp/qa/certificate.png'});await bounds('certificate');

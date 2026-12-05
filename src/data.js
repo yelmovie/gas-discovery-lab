@@ -9,7 +9,7 @@ export const STANDARDS = [
 export const CONTENT_REVIEW = {needsReview:true,reviewer:null,reviewedAt:null,sources:['2022 개정 과학과 교육과정 성취기준 [4과15-01]~[4과15-04]','경기도교육청 「초등 깊이있는 수업 프레임워크 부록」 77쪽(2026-11-08 확인): 입자 모형 설명은 범위 밖'],scope:'초등 4학년 과학 「여러 가지 기체」'};
 export const STAGES = [
  {id:'flow',name:'바람 동력소',chapter:'끊어진 공기 길',short:'공기를 보내요',npc:'air',color:'teal',evidence:'공기 흐름 기록',badge:'바람길 개척자',description:'끊어진 관을 이어요. 공기를 보내 팬을 돌려요.',keyTerms:['공기','이동','밀'],bridge:'다음은 공기의 무게를 비교해요.',reward:'멈춘 풍차가 다시 돌아가요.',standard:'4과15-04',tasks:[
-  {id:'flow-1',title:'멈춘 환기팬을 돌려요',goal:'관을 돌려 공기 길을 이어요.',pattern:0,why:'공기가 관을 따라 이동해 팬을 밀었어요.'},
+  {id:'flow-1',guided:true,title:'멈춘 환기팬을 돌려요',goal:'관을 돌려 공기 길을 이어요.',pattern:0,why:'공기가 관을 따라 이동해 팬을 밀었어요.'},
   {id:'flow-2',title:'아래쪽 길도 이어 볼까요?',goal:'관을 이어 아래쪽 길을 시험해요.',pattern:1,predict:true,why:'굽은 관을 지나도 공기는 이동해요.'},
   {id:'flow-3',title:'바람이 새는 곳을 찾아 이어요',goal:'바람이 새는 관 끝을 찾아 팬까지 이어요.',pattern:2,why:'관이 끊긴 곳에서는 공기가 밖으로 새요. 끝까지 이어야 팬에 닿아요.'},
   {id:'flow-4',title:'온실의 바람길까지 복구해요',goal:'지금까지 찾은 방법으로 새 길을 이어요.',pattern:3,why:'공기는 이동하며 물체를 밀 수 있어요. 이어진 길로 온 공기가 팬을 돌렸어요.',transfer:'부채를 부쳐 바람개비 쪽으로 바람을 보내면, 바람개비는 어떻게 될까요?',answer:'바람에 밀려 돌아가요.',choices:['바람에 밀려 돌아가요.','그대로 멈춰 있어요.','부채 쪽으로 끌려와요.'],example:'/assets/prop-windmill.webp',exampleAlt:'받침에 세운 바람개비',wrongHints:{'그대로 멈춰 있어요.':'방금 공기가 닿은 팬은 어떻게 됐는지 떠올려 봐요.','부채 쪽으로 끌려와요.':'부채를 부치면 공기는 부채에서 멀어지는 쪽으로 움직여요. 그 공기가 바람개비에 닿으면 어떻게 될지 생각해 봐요.'},transferHints:['방금 팬이 언제부터 돌기 시작했는지 떠올려 봐요.','관이 끊겼을 때와 이어졌을 때, 팬에 닿은 공기가 무엇을 했는지 견주어 봐요.','부채를 부치면 공기가 앞으로 움직여요. 움직이는 공기가 바람개비 날개에 닿으면 날개를 어느 쪽으로 할지 골라요.'],transferWhy:'부채로 움직인 공기도 바람개비 날개를 밀어 돌려요.'}

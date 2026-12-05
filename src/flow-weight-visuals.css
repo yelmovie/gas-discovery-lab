@@ -315,3 +315,9 @@
 /* 2026-12-02: 바람길 칸이 정사각형이 아니어도(가로가 조금 김) 관 그림은 정사각형으로 가운데에 둔다. */
 .flow-layout .pipe-cell { place-items: center; }
 .flow-layout .pipe-cell .pipe-figure { width: auto; max-width: 100%; height: 100%; aspect-ratio: 1; }
+
+/* 2026-12-05 I2: 첫 의뢰 연습 판에서 지금 돌릴 관 하나가 빛난다(움직임 줄이기에서는 멈춘 빛). */
+.flow-layout .pipe-cell.is-next-action { position: relative; z-index: 1; outline: 4px solid #e2a93b; outline-offset: -2px; box-shadow: 0 0 0 6px #f6d58e99, 0 0 22px 6px #f3c25fcc; animation: pipe-cell-glow 1.2s ease-in-out infinite; }
+@keyframes pipe-cell-glow { 50% { box-shadow: 0 0 0 9px #f6d58e66, 0 0 30px 10px #f3c25fee; } }
+.reduce-motion .flow-layout .pipe-cell.is-next-action { animation: none; }
+@media (prefers-reduced-motion: reduce) { .flow-layout .pipe-cell.is-next-action { animation: none; } }

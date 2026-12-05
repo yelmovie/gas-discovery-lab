@@ -150,3 +150,9 @@
 |---|---|---|---|
 | `public/assets/visuals/pneumatic-bellows-v3.webp`, `cargo-crate-v2.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성(주머니는 v3). 예전 Higgsfield 경유 그림 2장을 바꿈 | 2026-12-02. 프롬프트·원본 해시 `assets/generated/PROMPT-15-props-20261202.txt`, 원본 `asset-bank/original/generated-20261202/`(Git 제외), 쓰는 곳 `public/assets/CREDITS.md` 「공방 소품 다시 그리기」. 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨. 위 표의 `pneumatic-bellows-v1`·`cargo-crate-v1` 「근거 약함」 줄은 이제 코드에서 쓰지 않는다(파일은 남김) |
 | `public/assets/audio/voices/el-brief-climate-v2.mp3`, `el-retry-gas-{nitrogen,oxygen,carbon}.mp3` | ElevenLabs API `eleven_v4`(Creator), 같은 voiceId | 2026-12-02. 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json` | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
+
+### 2026-12-05 남은 약점 고치기 추가
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/visuals/air-car-body-v1.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성. 예전 `balloon-car.webp`를 참고 그림으로 붙임 | 2026-12-05. 프롬프트·원본 해시 `assets/generated/PROMPT-15-car-20261205.txt`, 원본 `asset-bank/original/generated-20261205/`(Git 제외) | 생성 기록 확인됨 |

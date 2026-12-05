@@ -1,4 +1,4 @@
-import { createPipePuzzle, tracePipe, ports } from '../model.js';
+import { createPipePuzzle, tracePipe, ports, PIPE_PATTERNS } from '../model.js';
 import { button, prop } from '../ui.js';
 import {icon} from '../icons.js';
 import {sound,cue} from '../audio.js';
@@ -12,7 +12,7 @@ export function mountFlow(host,task,ctx){
  host.innerHTML=`<div class="flow-layout">
   <section class="pipe-panel" aria-label="관을 눌러 연결하는 바람길">
    <div class="pipe-station">
-    <div class="pipe-end source-end">${prop('pump','', '공기를 보내는 펌프')}<span class="pipe-port-label">입구 ${icon('arrow')}</span></div>
+    <div class="pipe-end source-end">${prop('pump','', '공기를 보내는 펌프')}<span class="pipe-port-label">공급부 ${icon('arrow')}</span></div>
     <div class="pipe-grid" role="group" aria-label="3행 3열 관 연결, 누르면 90도 회전"></div>
     <div class="pipe-end target-end">${fanArtwork('fan-target')}<span class="pipe-port-label">${icon('arrow')} 출구</span></div>
    </div>
@@ -26,8 +26,14 @@ export function mountFlow(host,task,ctx){
  const cellIndex=value=>Number.isInteger(value)&&value>=0&&value<9?value:null;
  let prediction=cellIndex(draft.prediction),stopAt=cellIndex(draft.stopAt);
  const predicting=()=>task.predict===true&&prediction===null,ORDER=['첫째','둘째','셋째'],where=i=>`${ORDER[Math.floor(i/3)]} 줄 ${ORDER[i%3]} 칸`;
+ // 첫 의뢰(task.guided)는 연습 판: 바람길에서 아직 맞지 않은 관 하나만 빛나 글을 읽지 않아도 따라 할 수 있다(2026-12-05, I2).
+ const pattern=PIPE_PATTERNS[task.pattern]||PIPE_PATTERNS[0];
+ const route=tracePipe(pattern.types.map((type,i)=>({type,rotation:pattern.solved[i]}))).path;
+ const sameEnds=(a,b)=>a.length===b.length&&a.every(p=>b.includes(p));
+ const guidedCell=()=>route.find(i=>!sameEnds(ports(cells[i].type,cells[i].rotation),ports(cells[i].type,pattern.solved[i])));
  const guide=()=>{
-  ctx.nextAction?.('.pipe-grid');
+  const cell=task.guided&&!predicting()?guidedCell():undefined;
+  ctx.nextAction?.(cell===undefined?'.pipe-grid':`.pipe-cell:nth-child(${cell+1})`);
   if(predicting()){ctx.guide?.('막힌 곳 예측','공기가 더 가지 못할 것 같은 관 한 칸을 눌러 예측해요.',['입구에서 들어온 공기가 어느 쪽으로 나갈지 관 끝을 따라가 봐요.','관 끝이 서로 마주 보지 않으면 공기가 더 가지 못해요.']);return;}
   if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,['흰 바람 그림이 보이는 곳에서 공기가 새고 있어요.','서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.','펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.']);return;}
   ctx.guide?.('바람길 연결','관을 눌러 돌려 펌프와 팬을 이어요.',[
@@ -38,7 +44,7 @@ export function mountFlow(host,task,ctx){
  };
  function save(){ctx.saveDraft({cells,testing,attempts,turns,...(prediction!==null?{prediction,stopAt}:{})});}
  function paintCell(b,cell){b.innerHTML=pipeArtwork(cell.type,cell.rotation,{flow:true});}
- cells.forEach((cell,i)=>{const b=button('',()=>{if(solved||ctx.signal.aborted)return;if(predicting()){prediction=i;stopAt=cellIndex(tracePipe(cells).stop);sound();save();guide();updateFlow();return;}cell.rotation=(cell.rotation+1)%4;turns++;if(testing)attempts++;paintCell(b,cell);sound('rotate');save();updateFlow();},'pipe-cell');paintCell(b,cell);grid.append(b);});
+ cells.forEach((cell,i)=>{const b=button('',()=>{if(solved||ctx.signal.aborted)return;if(predicting()){prediction=i;stopAt=cellIndex(tracePipe(cells).stop);sound();save();guide();updateFlow();return;}cell.rotation=(cell.rotation+1)%4;turns++;if(testing)attempts++;paintCell(b,cell);sound('rotate');save();if(task.guided)guide();updateFlow();},'pipe-cell');paintCell(b,cell);grid.append(b);});
  // 공기가 멈춘 곳(이어지지 않은 관 끝)에서 바람이 새는 모습을 그림으로 보여 준다(2026-12-01).
  const leak=document.createElement('img');leak.className='pipe-leak';leak.src='/assets/visuals/air-gust-v1.webp';leak.alt='';leak.draggable=false;
  function leakSpot(result){

@@ -1,0 +1,8 @@
+기체 도시 대작전 · 공작소 3번 자동차 차체 프롬프트 (2026-12-05)
+도구: Codex 기본 imagegen(GPT 이미지), `gpt-imagegen` 스킬, 1회 생성. 참고 그림 `public/assets/visuals/balloon-car.webp`(-i, 같은 화풍·재질).
+까닭: 예전 자동차 그림은 옆으로 긴 데다 풍선(정답)이 그려져 있어 아래 차체만 잘라 보여 주었고, 화면 높이의 1/3에 한참 못 미쳤다(I3). 풍선 없는 통통한 차체를 새로 그려 풍선은 시험할 때 지붕 관 끝에 기존 풍선 그림(prop-balloon.webp)을 붙여 보인다.
+
+[air-car-body-v1] 원본 asset-bank/original/generated-20261205/air-car-body-v1.png (SHA-256 32d887f0228db59c1807646f878c1296767640edc83bafe638fddeae6db03e19, 1374×1145, 투명 51.9%)
+Stylized 3D cartoon render for a children's science game, soft studio lighting, clean shapes, gentle glossy highlights, cream body with teal and warm brass accent colours, same art style and materials as the reference image. A chunky, tall toy car with NO balloon: a rounded cream car body with a teal stripe, four big teal rubber wheels with brass hubs, and on the roof an empty small brass mounting clamp with a short brass tube pointing backwards (where a balloon could be attached later). Seen from the front three-quarter view facing right, the car is compact and tall: width to height about 6 to 5, filling the frame. Isolated single object on a fully transparent background (PNG with alpha), no shadow on the ground, no text, no letters, no numbers, no logos.
+
+가공: sharp trim → 너비 720 → webp(quality 90, alphaQuality 95) = public/assets/visuals/air-car-body-v1.webp (720×647, SHA-256 2d360ba5dac26116…).

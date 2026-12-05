@@ -164,3 +164,24 @@
 @media (max-height: 520px) { #app .engineering-layout .slot-caption small { display: none; } }
 /* 부품 칸이 정사각형이 아닌 화면(폰 가로)에서도 관 그림이 늘어나지 않게 한다. */
 .engineering-layout .part-diagram .pipe-material { object-fit: contain; }
+
+/* 2026-12-05 I3: 목표 장치(팬·풍차·자동차·코어)가 화면 높이의 1/3 이상 보이게 조립대를 높이고 목표 칸을 넓힌다. */
+@media (orientation: landscape) and (min-height: 600px) {
+  #app .engineering-layout { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+  #app .engineering-layout .parts-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, clamp(60px, 14dvh, 118px)); }
+  #app .engineering-layout .part-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: 6px; }
+  #app .engineering-layout .assembly-scene { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.6fr); height: min(100%, clamp(144px, 57dvh, 480px)); }
+  .engineering-layout .design-destination.is-raised { grid-template-rows: minmax(0, 1.9fr) minmax(0, 1fr) auto; }
+}
+/* 2026-12-05 I3: 자동차는 풍선 없는 통통한 차체 그림(air-car-body-v1)으로 크게 보이고, 풍선 공급부로 시험하면 지붕 관 끝에 풍선이 달린다. */
+.engineering-layout .target-car { container-type: size; align-items: end; }
+/* 큰 차체에 맞춰 밀려나는 거리를 줄이고(옆 칸을 덮지 않게), 결과 카드는 차 위에 보인다. */
+.engineering-layout .assembly-scene[data-air=recoil] .target-car { animation-name: car-recoil-short; }
+.engineering-layout .target-car.car-moving { animation-name: car-forward-short; }
+@keyframes car-recoil-short { 0%, 100% { transform: translateX(0); } 55% { transform: translateX(-5%); } }
+@keyframes car-forward-short { 0%, 100% { transform: translateX(-3%); } 65% { transform: translateX(6%); } }
+.engineering-layout .test-panel { position: relative; z-index: 2; }
+.engineering-layout .target-car .car-stack { position: relative; display: block; width: min(106cqw, calc(100cqh * 720 / 647)); aspect-ratio: 720 / 647; margin-inline: -3cqw; }
+#app .engineering-layout .target-car .car-art.car-body { width: 100%; height: 100%; aspect-ratio: auto; clip-path: none; translate: none; object-fit: contain; }
+.engineering-layout .target-car .car-balloon { position: absolute; display: none; width: 34%; left: -2%; top: -26%; rotate: -45deg; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 4px 3px #153e4228); }
+.engineering-layout .target-car.has-balloon .car-balloon { display: block; }

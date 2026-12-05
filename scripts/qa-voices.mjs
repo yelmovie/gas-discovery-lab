@@ -1,5 +1,6 @@
 const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
+import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES} from '../src/data.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
@@ -89,7 +90,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
 }
 // Finale and certificate are checked through the real completion flow.
 await p.goto(QA+'/#map');await p.locator('.map-companion').click();await voice('map-next-core');await p.goto(QA+'/#finale');await voice('finale-ready');assert.equal(await p.locator('.begin-repair').isVisible(),true,'All five evidence popups are optional');
-await p.getByRole('button',{name:'내 장치 연결하기'}).click();await press('.final-pump');await voice('finale-charged');await p.getByRole('button',{name:'복구 레버 당기기'}).click();
+await p.getByRole('button',{name:'내 장치 연결하기'}).click();for(const c of DUEL_CLAIMS){await p.locator(`.duel-record[data-stage="${c.stage}"]`).click();await p.locator('.duel-next').click();}await p.getByRole('button',{name:'내 장치 연결하기'}).click();await press('.final-pump');await voice('finale-charged');await p.getByRole('button',{name:'복구 레버 당기기'}).click();
 for(let i=0;i<3;i++){await voice('ending-'+(i+1));const next=p.locator('.ending-actions button');await next.click();}
 await p.locator('.certificate').waitFor();await p.screenshot({path:'.tmp/qa/certificate.png'});await bounds('certificate');
 await p.goto(QA+'/#map');await p.locator('.map-companion').click();await voice('map-done');
