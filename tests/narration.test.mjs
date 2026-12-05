@@ -57,3 +57,14 @@ test('첫 입력 전 대사는 거부되지 않고 기다렸다가 입력 뒤 �
  active=false;await player.play('story-2');player.stop();active=true;page.dispatchEvent(new Event('keydown'));await new Promise(r=>setTimeout(r,5));
  assert.equal(audios.length,1,'screen change drops the waiting line');player.dispose();
 });
+
+test('a line held behind a reward sound starts after it, and stop() during the wait drops it', async () => {
+ const doc=new EventTarget();doc.hidden=false;const page=new EventTarget();const audios=[];
+ class A extends EventTarget{play(){this.playing=true;return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ let wait=40;const player=createNarration({doc,page,isMuted:()=>false,waitBefore:()=>wait,makeAudio:()=>{const a=new A();audios.push(a);return a;}});
+ const first=player.play(voiceLines[0].id);assert.equal(audios.length,0,'nothing starts while the reward rings');
+ assert.equal(await first,true);assert.equal(audios.length,1);
+ const second=player.play(voiceLines[1].id);player.stop();assert.equal(await second,false);assert.equal(audios.length,1,'a stopped wait never plays');
+ wait=0;assert.equal(await player.play(voiceLines[1].id),true);assert.equal(audios.length,2);
+ player.dispose();
+});

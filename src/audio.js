@@ -5,6 +5,10 @@ const sfxLevel=()=>{const v=Number(config.sfxVolume);return Number.isFinite(v)?M
 const effects = createThemeEffects('gas', () => ({ enabled: config.sfx, muted: quiet, volume: .75*sfxLevel() }));
 // Suno tracks (originals in references/suno). The main theme loops; the finale plays once and then rests.
 const musicFiles={main:'/assets/audio/bgm/main-theme.mp3',finale:'/assets/audio/bgm/final-theme.mp3'};
+// 소리 크기 맞춤(2026-12-05, earshot 측정): 대사 -15.4 LUFS를 기준으로 BGM은 기본 35 %에서 -23.5, 대사 중 -25.5(대사보다 10 LU 아래),
+// 개념 영상·읽기 때 -29.5. 효과음은 -21(조작)·-19(성공·보상)·-20(악당전) 근처, 피크는 -1 dBTP 아래(docs/reviews/SCORE-20261205.md 소리 검사).
+export const VOICE_VOLUME=.8;
+const MUSIC={base:1.15,voice:.79,quiet:.5};
 const players={};let screenTrack='main',overlay=false,finaleDone=false,jingleEnd=0,fadeFrom=0,fadeTimer=0;
 function init(){if(ctx)return;try{ctx=new AudioContext();}catch{/* Audio is optional; interactions remain available. */}}
 function stopNotes(list){for(const n of list){try{n.stop();n.disconnect();}catch{}}list.length=0;}
@@ -19,7 +23,7 @@ function syncMusic(){
  // Ducked under character voices and concept clips instead of stopping.
  // While the full-set card jingle still rings, the finale theme rises from 0 over 1.2 s instead of cutting it.
  const fade=fadeFrom?Math.min(1,(performance.now()-fadeFrom)/1200):1;
- a.volume=Math.min(1,config.musicVolume/100*.8)*level*fade*(quiet||narrating?.25:1);
+ a.volume=Math.min(1,config.musicVolume/100*MUSIC.base)*level*fade*(quiet?MUSIC.quiet:narrating?MUSIC.voice:1);
  if(a.paused)a.play().catch(()=>{});
 }
 function setTrack(nextScreen,nextOverlay){const before=overlay?'finale':screenTrack,after=nextOverlay?'finale':nextScreen;screenTrack=nextScreen;overlay=nextOverlay;if(after!==before&&after==='finale'){finaleDone=false;if(players.finale)players.finale.currentTime=0;}syncMusic();}
@@ -40,40 +44,49 @@ export function sound(kind='tap'){ if(!ctx)return; if(cueFiles[kind])cue(kind); 
 // They may layer (swing, then hit); a file that fails falls back to the themed tone.
 // No victory jingle: the finale theme starts 2.9 s after the last hit and every library jingle is longer than the gap.
 const cueFiles={attack:'attack-swing.mp3',hit:'hit-light.mp3',finish:'hit-heavy.mp3',exit:'villain-exit.mp3',appear:'villain-appear.mp3',contact:'hurt-bump.mp3'};
-// Files sit near -18 to -25 LUFS; these levels keep hits just above the theme music and the appear pop quiet.
-const cueLevel={attack:.45,hit:.6,finish:.75,exit:.4,appear:.3,contact:.5};
+// Levels from each file's measured loudness (earshot, 2026-12-05) so every kind lands near its target above.
+const cueLevel={attack:1.01,hit:0.61,finish:1.26,exit:0.77,appear:0.99,contact:1.06};
 const cueFallback={attack:'tap',hit:'tap',finish:'success',contact:'retry'};
 // Achievement card cues (map-reward-cards.js, same CC0 library): fly in and out, reveal (the two rarest cards use the longer jingle),
 // land in the slot, full set. The full-set jingle is the all-villains fanfare: the finale theme fades in under it (setFinaleOverlay).
 Object.assign(cueFiles,{'card-whoosh':'card-whoosh.mp3','card-reveal':'card-reveal.mp3','card-epic':'card-epic.mp3','card-slot':'card-slot.mp3','card-complete':'card-complete.mp3'});
-Object.assign(cueLevel,{'card-whoosh':.4,'card-reveal':.55,'card-epic':.55,'card-slot':.5,'card-complete':.55});
+Object.assign(cueLevel,{'card-whoosh':0.99,'card-reveal':1.0,'card-epic':0.88,'card-slot':0.55,'card-complete':0.98});
 // Stage opening (soft open, then a sparkle 0.12 s later) and the mountain-trail record pickup, same library.
 Object.assign(cueFiles,{'stage-open':'stage-open.mp3','stage-twinkle':'stage-twinkle.mp3',pickup:'pickup.mp3'});
-Object.assign(cueLevel,{'stage-open':.5,'stage-twinkle':.45,pickup:.45});
+Object.assign(cueLevel,{'stage-open':0.68,'stage-twinkle':0.62,pickup:0.71});
 Object.assign(cueFiles,{tap:'act-tap.mp3',rotate:'act-rotate.mp3',connect:'act-connect.mp3',pump:'act-pump.mp3',success:'act-success.mp3',retry:'act-retry.mp3',award:'act-award.mp3',hint:'act-hint.mp3',air:'act-air.mp3',fizz:'act-fizz.mp3',measure:'act-measure.mp3',fan:'act-fan.mp3',balloon:'act-balloon.mp3'});
-Object.assign(cueLevel,{tap:.55,rotate:.6,connect:.5,pump:.32,success:.5,retry:.5,award:.45,hint:.6,air:.45,fizz:.45,measure:.45,fan:.5,balloon:.55});
+Object.assign(cueLevel,{tap:0.62,rotate:1.02,connect:0.53,pump:0.72,success:0.84,retry:0.7,award:0.89,hint:1.27,air:0.73,fizz:0.67,measure:0.49,fan:1.02,balloon:1.2});
 Object.assign(cueFallback,{tap:'tap',rotate:'rotate',connect:'connect',pump:'pump',success:'success',retry:'retry',award:'award',hint:'hint',air:'pump',fizz:'success',measure:'tap',fan:'success',balloon:'pump'});
-const buffers=new Map();
+const buffers=new Map(),lastOf={},lengths={};
+// 성공·보상·카드 소리: 대사 중이면 절반으로, 울리는 동안 새로 시작할 대사는 끝난 뒤로 미룬다(rewardWaitMs).
+const REWARD=new Set(['success','award','card-reveal','card-epic','card-complete','stage-open','stage-twinkle']);let rewardEnd=0;
+export function rewardWaitMs(){return ctx?Math.max(0,(rewardEnd-ctx.currentTime)*1000):0;}
 const cueAllowed=()=>Boolean(ctx)&&config.sfx!==false&&!quiet&&!document.hidden;
 function cueBuffer(kind){if(!buffers.has(kind))buffers.set(kind,fetch(`/assets/audio/sfx/${cueFiles[kind]}`).then(r=>{if(!r.ok)throw Error(kind);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).catch(()=>{buffers.delete(kind);return null;}));return buffers.get(kind);}
 export function preloadCues(){if(ctx)for(const kind of Object.keys(cueFiles))cueBuffer(kind);}
 export async function cue(kind,{delay=0,rate=1}={}){
  if(!cueFiles[kind]){sound(kind);return;}
  if(!cueAllowed())return;
- const at=ctx.currentTime+delay,buffer=await cueBuffer(kind);
+ const at=ctx.currentTime+delay;if(REWARD.has(kind))rewardEnd=Math.max(rewardEnd,at+(lengths[kind]||1.5)/rate);
+ const buffer=await cueBuffer(kind);
  if(!cueAllowed()||ctx.state!=='running')return;
  if(!buffer){if(cueFallback[kind])effects.play(cueFallback[kind]);return;}
  const source=ctx.createBufferSource(),gain=ctx.createGain();
- source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=cueLevel[kind]*sfxLevel();
+ source.buffer=buffer;source.playbackRate.value=rate;gain.gain.value=cueLevel[kind]*sfxLevel()*(narrating&&REWARD.has(kind)?.5:1);
+ lengths[kind]=buffer.duration;if(REWARD.has(kind))rewardEnd=Math.max(rewardEnd,Math.max(ctx.currentTime,at)+buffer.duration/rate);
+ // 같은 소리를 빠르게 다시 내면 앞 소리를 짧게 줄여 끊는다(연타로 겹겹이 쌓여 커지지 않게).
+ const prev=lastOf[kind];if(prev){try{prev.gain.gain.setTargetAtTime(0,Math.max(ctx.currentTime,at),.015);prev.source.stop(Math.max(ctx.currentTime,at)+.05);}catch{}}lastOf[kind]={source,gain};
  source.connect(gain);gain.connect(ctx.destination);
- source.onended=()=>{source.disconnect();gain.disconnect();active=active.filter(x=>x!==source);};
+ source.onended=()=>{source.disconnect();gain.disconnect();active=active.filter(x=>x!==source);if(lastOf[kind]?.source===source)delete lastOf[kind];};
  active.push(source);source.start(Math.max(ctx.currentTime,at));
  if(kind==='card-complete')jingleEnd=Math.max(ctx.currentTime,at)+buffer.duration/rate;
 }
 export function stageOpened(){cue('stage-open');cue('stage-twinkle',{delay:.12});}
 // Footsteps (map walk, mountain trail): their own lane. They stop nothing and nothing stops them; the two steps
 // alternate with a slight rate change, and drop to half under a character voice.
-const stepFiles=['step-1.mp3','step-2.mp3'],steps=new Map();let stepTurn=0;
+const stepFiles=['step-1.mp3','step-2.mp3'],steps=new Map();
+// Footsteps sit at about -30 LUFS (files -25), well under the music.
+export const STEP_LEVEL=.57;let stepTurn=0;
 function stepBuffer(file){if(!steps.has(file))steps.set(file,fetch(`/assets/audio/sfx/${file}`).then(r=>{if(!r.ok)throw Error(file);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).catch(()=>{steps.delete(file);return null;}));return steps.get(file);}
 // Warm both steps where walking starts, so the first step lands on time.
 export function preloadFootsteps(){if(ctx)for(const file of stepFiles)stepBuffer(file);}
@@ -82,7 +95,7 @@ export async function footstep({rate=1}={}){
  const buffer=await stepBuffer(stepFiles[stepTurn++%2]);
  if(!buffer||!cueAllowed()||ctx.state!=='running')return;
  const source=ctx.createBufferSource(),gain=ctx.createGain();
- source.buffer=buffer;source.playbackRate.value=rate*(.95+Math.random()*.1);gain.gain.value=.16*(narrating?.5:1)*sfxLevel();
+ source.buffer=buffer;source.playbackRate.value=rate*(.95+Math.random()*.1);gain.gain.value=STEP_LEVEL*(narrating?.5:1)*sfxLevel();
  source.connect(gain);gain.connect(ctx.destination);
  source.onended=()=>{source.disconnect();gain.disconnect();};
  source.start();

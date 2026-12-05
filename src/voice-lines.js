@@ -3,19 +3,19 @@ export const voiceLines = [
     "id": "welcome",
     "speaker": "에어",
     "text": "어서 와요! 나는 여우 발명가 에어예요. 멈춘 공기 코어를 깨우려면 실험 증거가 필요해요. 기체의 비밀을 함께 찾아봐요!",
-    "src": "/assets/audio/voices/welcome.mp3"
+    "src": "/assets/audio/voices/welcome-lv.mp3"
   },
   {
     "id": "title-buddy",
     "speaker": "에어",
     "text": "공기 코어가 멈췄어요. 함께 실험해 증거를 모으고, 직접 만든 장치로 마을을 되살려 주세요!",
-    "src": "/assets/audio/voices/title-buddy.mp3"
+    "src": "/assets/audio/voices/title-buddy-lv.mp3"
   },
   {
     "id": "story-1",
     "speaker": "에어",
     "text": "공기 코어가 멈추자 연구시설도 하나둘 멈췄어요. 여우 에어와 함께 고장 난 마을을 살펴볼까요?",
-    "src": "/assets/audio/voices/story-1.mp3"
+    "src": "/assets/audio/voices/story-1-lv.mp3"
   },
   {
     "id": "story-2",
@@ -27,7 +27,7 @@ export const voiceLines = [
     "id": "story-3",
     "speaker": "포포",
     "text": "모은 증거와 직접 만든 공기 장치로 중앙 코어를 움직여요. 모험 끝에는 나만의 연구 기록과 인증서가 남아요.",
-    "src": "/assets/audio/voices/story-3.mp3"
+    "src": "/assets/audio/voices/story-3-lv.mp3"
   },
   {
     "id": "stage-flow",
@@ -39,13 +39,13 @@ export const voiceLines = [
     "id": "stage-weight",
     "speaker": "루미",
     "text": "용기는 그대로 두고 공기의 양만 바꾸어 재요.",
-    "src": "/assets/audio/voices/stage-weight.mp3"
+    "src": "/assets/audio/voices/stage-weight-lv.mp3"
   },
   {
     "id": "stage-climate",
     "speaker": "루미",
     "text": "한 조건씩 바꾸고 공기가 차지하는 공간을 비교해요.",
-    "src": "/assets/audio/voices/stage-climate.mp3"
+    "src": "/assets/audio/voices/stage-climate-lv.mp3"
   },
   {
     "id": "stage-delivery",
@@ -147,7 +147,7 @@ export const voiceLines = [
     "id": "map-next-flow",
     "speaker": "솔이",
     "text": "다음은 바람 동력소예요. 시설 이름이나 흙길을 누르면 같이 걸어가요. 방향키로도 걸을 수 있어요.",
-    "src": "/assets/audio/voices/map-next-flow.mp3"
+    "src": "/assets/audio/voices/map-next-flow-lv.mp3"
   },
   {
     "id": "map-next-weight",
@@ -183,7 +183,7 @@ export const voiceLines = [
     "id": "map-done",
     "speaker": "솔이",
     "text": "마을이 다시 움직여요! 시설에 들어가 다른 방법으로도 탐구해 보아요.",
-    "src": "/assets/audio/voices/map-done.mp3"
+    "src": "/assets/audio/voices/map-done-lv.mp3"
   },
   {
     "id": "finale-ready",

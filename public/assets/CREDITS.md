@@ -188,3 +188,18 @@ ElevenLabs(Creator 요금제) `eleven_v4`, 공용 `el_api.py`로 만들었다. �
 | 파일 | 쓰는 곳 | 가공·크기 | SHA-256 앞 16자 |
 |---|---|---|---|
 | `public/assets/visuals/air-car-body-v1.webp` | 공작소 3번 자동차 | trim, 너비 720(720×647), webp | `2d360ba5dac26116` |
+
+## 대사 8줄 음량 맞춘 사본 · 2026-12-05
+
+earshot 소리 검사에서 대사 114줄 중앙값(-13.45 LUFS)보다 2 LU 넘게 작던 8줄을, 원본은 그대로 두고 같은 녹음에 음량만 더한 사본(`-lv`)으로 바꿨다(ffmpeg volume +1.5~+2.0 dB, MP3 96 kbps 모노, 새 녹음·새 생성 없음). 출처·권리는 각 원본 줄과 같다(`docs/VOICE-PROVENANCE-20261110.json`).
+
+| 사본 | 원본 | 측정(사본) |
+|---|---|---|
+| `audio/voices/welcome-lv.mp3` | `welcome.mp3` | -14.5 LUFS, -2.2 dBTP |
+| `audio/voices/title-buddy-lv.mp3` | `title-buddy.mp3` | -14.5 LUFS, -2.6 dBTP |
+| `audio/voices/story-1-lv.mp3` | `story-1.mp3` | -14.5 LUFS, -2.6 dBTP |
+| `audio/voices/story-3-lv.mp3` | `story-3.mp3` | -14.5 LUFS, -2.5 dBTP |
+| `audio/voices/stage-weight-lv.mp3` | `stage-weight.mp3` | -14.5 LUFS, -1.7 dBTP |
+| `audio/voices/stage-climate-lv.mp3` | `stage-climate.mp3` | -14.4 LUFS, -1.9 dBTP |
+| `audio/voices/map-next-flow-lv.mp3` | `map-next-flow.mp3` | -14.5 LUFS, -1.9 dBTP |
+| `audio/voices/map-done-lv.mp3` | `map-done.mp3` | -14.5 LUFS, -2.3 dBTP |

@@ -3,7 +3,8 @@ import { voiceLines } from './voice-lines.js';
 // One active dialogue at a time. Late play promises must never restart a disposed line.
 // Before the first tap or key the browser refuses play(); a line asked for then waits for that input instead of failing.
 // If the input changes the screen (stop() runs), the waiting line is dropped.
-export function createNarration({ isMuted, duck = () => {}, makeAudio = () => new Audio(), doc = document, page = window, activated = () => page.navigator?.userActivation?.hasBeenActive ?? true }) {
+// waitBefore(): ms to hold a new line while a reward sound still rings (stop() cancels the wait).
+export function createNarration({ isMuted, duck = () => {}, makeAudio = () => new Audio(), doc = document, page = window, activated = () => page.navigator?.userActivation?.hasBeenActive ?? true, waitBefore = () => 0 }) {
   let player = null, request = 0, disposed = false, state = { id: null, status: 'idle' }, pending = null;
   const listeners = new Set();
   const emit = () => listeners.forEach(listener => listener(state));
@@ -19,6 +20,8 @@ export function createNarration({ isMuted, duck = () => {}, makeAudio = () => ne
     if (!line || disposed) return false;
     if (doc.hidden || isMuted()) { state = { id, status: 'muted' }; emit(); return false; }
     if (!activated()) { pending = id; return false; }
+    const wait = waitBefore();
+    if (wait > 0) { const held = request; await new Promise(resolve => setTimeout(resolve, wait)); if (held !== request || disposed) return false; }
     const token = request, audio = makeAudio(); player = audio;
     audio.preload = 'none'; audio.src = line.src;
     const finish = () => { if (token === request) stop(); };

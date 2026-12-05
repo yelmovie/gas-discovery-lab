@@ -157,3 +157,4 @@
 |---|---|---|---|
 | `public/assets/visuals/air-car-body-v1.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성. 예전 `balloon-car.webp`를 참고 그림으로 붙임 | 2026-12-05. 프롬프트·원본 해시 `assets/generated/PROMPT-15-car-20261205.txt`, 원본 `asset-bank/original/generated-20261205/`(Git 제외) | 생성 기록 확인됨 |
 | `docs/QWEN3-TTS-LICENSE.txt` | Qwen3-TTS 라이선스 원문 사본(Apache License 2.0) | 2026-12-05 공식 저장소 `https://raw.githubusercontent.com/QwenLM/Qwen3-TTS/main/LICENSE`에서 그대로 받음. Hugging Face 모델 카드 `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`·`Qwen/Qwen3-TTS-12Hz-0.6B-Base` 둘 다 `license: apache-2.0` 확인 | 위 Qwen3-TTS 17줄·`ending-1~3.mp3`의 「라이선스 원문 사본 없음」 해소. 요금제 화면 증빙(ChatGPT·ElevenLabs 등)은 여전히 사용자 자료 대기 |
+| `public/assets/audio/voices/*-lv.mp3` 8줄 | 기존 대사 원본에 음량만 더한 사본(ffmpeg, 새 녹음·생성 없음) | 2026-12-05. 원본·측정값 `public/assets/CREDITS.md` 「대사 8줄 음량 맞춘 사본」 | 원본 줄과 같은 권리 |
