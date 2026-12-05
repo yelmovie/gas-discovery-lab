@@ -22,16 +22,16 @@ async function voice(id){
  const row=p.locator(`[data-voice-id="${id}"]`); await row.waitFor();
  if(await row.getAttribute('data-state')==='playing')await row.locator('button').click();
  await p.evaluate(()=>window.__voiceEnded=[]); await row.locator('button').click();
- if(id==='welcome'){await p.waitForTimeout(650);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??1)<.1),'BGM ducks under dialogue');}
+ if(id==='welcome'){await p.waitForTimeout(650);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??1)<.48),'BGM ducks under dialogue');}
  await p.waitForFunction(id=>window.__voiceEnded.some(url=>url.endsWith('/'+id+'.mp3')||url.endsWith('/'+id+'-lv.mp3')),id,{timeout:30000});
- if(id==='welcome'){await p.waitForTimeout(350);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??0)>.2),'BGM returns after dialogue');}
+ if(id==='welcome'){await p.waitForTimeout(350);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??0)>.5),'BGM returns after dialogue');}
  verified.push(id); console.log('Voice ended',id);
 }
 // 첫 화면 우당탕 양식(2026-11-22): 환영 인사는 설정 「안내 목소리 듣기」, 친구들 이야기는 설정 「에어와 친구들 이야기」에서 연다.
 await p.goto(QA);await p.locator('.settings-button').click();await p.evaluate(()=>window.__voiceEnded=[]);await p.locator('.welcome-voice').click();
-await p.waitForTimeout(650);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??1)<.1),'BGM ducks under dialogue');
+await p.waitForTimeout(650);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??1)<.48),'BGM ducks under dialogue');
 await p.waitForFunction(()=>window.__voiceEnded.some(url=>url.endsWith('/welcome-lv.mp3')),null,{timeout:30000});
-await p.waitForTimeout(350);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??0)>.2),'BGM returns after dialogue');verified.push('welcome');console.log('Voice ended','welcome');
+await p.waitForTimeout(350);assert.ok(await p.evaluate(()=>(window.__music.find(a=>!a.paused)?.volume??0)>.5),'BGM returns after dialogue');verified.push('welcome');console.log('Voice ended','welcome');
 await p.locator('.npc-talk').click();await voice('title-buddy');await p.keyboard.press('Escape');
 await p.locator('.start-button').click();for(let i=1;i<=3;i++){await voice('story-'+i);await p.locator('.story-actions button').click();}
 await p.evaluate(()=>localStorage.clear());

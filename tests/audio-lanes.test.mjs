@@ -44,19 +44,20 @@ test('footsteps keep their own lane, the stage opening layers a sparkle, and the
  // SFX level: 100 % is the old level; 50 % halves cues and footsteps.
  audio.syncAudio({...settings,sfxVolume:50});started.length=0;await audio.footstep();await audio.cue('hit');assert.deepEqual(started.map(s=>+s.gain.toFixed(4)),[+(audio.STEP_LEVEL/2).toFixed(4),.305]);audio.syncAudio({...settings,sfxVolume:100});started.length=0;await audio.cue('hit');assert.equal(started[0].gain,.61);started.length=0;
  audio.syncAudio(settings);doc.hidden=true;await audio.footstep();assert.equal(started.length,0,'hidden tab');doc.hidden=false;
- // Finale screen: the finale theme plays once, then the main theme carries on at x0.45; leaving restores the main level.
- audio.setScreenMusic('finale');
+ // Finale screen: the finale theme plays once, then the main theme carries on at the same level (12-05 mix standard); changes glide over 0.25 s.
+ const settle=()=>new Promise(r=>setTimeout(r,320)),BASE=.35*1.53;
+ audio.setScreenMusic('finale');await settle();
  const finale=players.find(p=>p.dataset.track==='finale'),main=players.find(p=>p.dataset.track==='main');
- assert.equal(finale.paused,false);assert.equal(main.paused,true);
+ assert.equal(finale.paused,false);assert.equal(main.paused,true,'the main theme glides out, then pauses');
  finale.paused=true;finale.onended();
- assert.equal(main.paused,false,'main theme follows the finished finale');
- assert.ok(Math.abs(main.volume-.28*.45)<1e-9,`x0.45 (${main.volume})`);
- audio.setScreenMusic('main');assert.ok(Math.abs(main.volume-.28)<1e-9,'normal level after leaving');
+ assert.equal(main.paused,false,'main theme follows the finished finale');assert.ok(main.volume<.05,'and rises from silence');
+ await settle();assert.ok(Math.abs(main.volume-BASE)<1e-9,`same level (${main.volume})`);
+ audio.setScreenMusic('main');await settle();assert.ok(Math.abs(main.volume-BASE)<1e-9,'normal level after leaving');
  audio.setScreenMusic('finale');assert.equal(finale.paused,false,'a new visit starts the finale again');assert.equal(finale.currentTime,0);
  for(const key of ['AudioContext','fetch','Audio','document'])delete globalThis[key];
 });
 
-test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a new voice line, music keeps the shared November ducking', async () => {
+test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a new voice line, music follows the unified mix standard', async () => {
  const doc=new EventTarget();doc.hidden=false;globalThis.document=doc;
  const started=[],stopped=[];let now=10;
  const param=v=>({value:v,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(t){this.value=t;}});
@@ -79,9 +80,13 @@ test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a ne
  await ringing;assert.ok(audio.rewardWaitMs()>900);now+=3;assert.equal(audio.rewardWaitMs(),0,'and releases it when it ends');
  const main=players.find(p=>p.dataset.track==='main');
  const db=v=>20*Math.log10(v);
- const plain=main.volume;audio.duckNarration(true);const under=main.volume;audio.duckNarration(false);audio.quietAudio(true);const reading=main.volume;audio.quietAudio(false);
- assert.ok(Math.abs(db(plain/under)-12.04)<.1,'x0.25 under a voice (shared value)');
- assert.ok(Math.abs(db(plain/reading)-12.04)<.1,'x0.25 while reading a concept clip (shared value)');
- assert.equal(audio.VOICE_VOLUME,1);assert.ok(Math.abs(plain-.28)<1e-9,'35 % x0.8');
+ const settle=()=>new Promise(r=>setTimeout(r,320));await settle();
+ const plain=main.volume;audio.duckNarration(true);const mid=main.volume;await settle();const under=main.volume;audio.duckNarration(false);await settle();
+ assert.ok(mid>under+.01,'the duck glides instead of dropping at once');
+ // Voice files -13.45 LUFS at volume 1; music file -15.6 LUFS: 35 % x1.53 → -21.0 (7.5 LU under), x0.79 under a voice → -23.1 (9.6 LU under).
+ assert.ok(Math.abs(-15.6+db(plain)-(-21.0))<.1,`music alone ${(-15.6+db(plain)).toFixed(1)} LUFS`);
+ assert.ok(Math.abs(-15.6+db(under)-(-23.1))<.1,`music under a voice ${(-15.6+db(under)).toFixed(1)} LUFS`);
+ audio.quietAudio(true);await settle();assert.equal(main.paused,true,'a concept clip stops the music');audio.quietAudio(false);assert.equal(main.paused,false,'and it comes back');assert.ok(main.volume<.1,'rising from silence');await settle();
+ assert.equal(audio.VOICE_VOLUME,1);
  for(const key of ['AudioContext','fetch','Audio','document'])delete globalThis[key];
 });

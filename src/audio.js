@@ -5,26 +5,30 @@ const sfxLevel=()=>{const v=Number(config.sfxVolume);return Number.isFinite(v)?M
 const effects = createThemeEffects('gas', () => ({ enabled: config.sfx, muted: quiet, volume: .75*sfxLevel() }));
 // Suno tracks (originals in references/suno). The main theme loops; the finale plays once and then rests.
 const musicFiles={main:'/assets/audio/bgm/main-theme.mp3',finale:'/assets/audio/bgm/final-theme.mp3'};
-// BGM·대사 크기는 11월 16개 프로젝트 공통값(BGM 기본 35 %×0.8, 대사·개념 영상 때 ×0.25, 대사 음량 1)을 따른다(2026-12-05 사용자 결정).
+// BGM·대사 크기: 9~16번 통일 기준(_shared/AUDIO-MIX-STANDARD-20261205.md, 사용자 결정). 대사 -13.5 LUFS, BGM은 기본 35 %에서 -21.0(대사보다 7.5 LU 아래),
+// 대사 중 -23.1(9.6 LU 아래). 크기 변화는 0.25초에 걸쳐, 영상(이야기·개념)이 도는 동안 BGM은 멈춘다.
 // 효과음은 -21(조작)·-19(성공·보상)·-20(악당전) LUFS 근처, 피크는 -1 dBTP 아래(docs/reviews/SCORE-20261205.md 소리 검사).
 export const VOICE_VOLUME=1;
-const MUSIC={base:.8,voice:.25,quiet:.25};
+const MUSIC={base:1.53,voice:.79},GLIDE=250,glides=new Map();
+// BGM 크기를 GLIDE ms에 걸쳐 바꾼다. 멈출 때도 내려간 뒤 멈추고, 다시 날 때는 0에서 올라온다.
+function glide(a,to,done){clearInterval(glides.get(a));glides.delete(a);const from=a.volume,t0=performance.now();if(Math.abs(to-from)<.003){a.volume=to;done?.();return;}glides.set(a,setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/GLIDE);a.volume=from+(to-from)*k;if(k>=1){clearInterval(glides.get(a));glides.delete(a);done?.();}},25));}
+function stopTrack(a,now){if(a.paused)return;a.dataset.stopping='1';if(now){clearInterval(glides.get(a));glides.delete(a);a.pause();return;}glide(a,0,()=>{if(a.dataset.stopping)a.pause();});}
+function startTrack(a,to){delete a.dataset.stopping;if(a.paused){clearInterval(glides.get(a));glides.delete(a);a.volume=0;a.play().catch(()=>{});}glide(a,to);}
 const players={};let screenTrack='main',overlay=false,finaleDone=false,jingleEnd=0,fadeFrom=0,fadeTimer=0;
 function init(){if(ctx)return;try{ctx=new AudioContext();}catch{/* Audio is optional; interactions remain available. */}}
 function stopNotes(list){for(const n of list){try{n.stop();n.disconnect();}catch{}}list.length=0;}
 function player(track){let a=players[track];if(!a){a=players[track]=new Audio(musicFiles[track]);a.dataset.track=track;a.loop=track==='main';a.preload='auto';a.onended=()=>{if(track==='finale'){finaleDone=true;syncMusic();}};}return a;}
 function syncMusic(){
  let track=overlay?'finale':screenTrack,level=1;
- // Once the finale theme has played through, the main theme carries on at x0.45 under the finale window, ending or certificate.
- if(track==='finale'&&finaleDone){track='main';level=.45;}
- for(const [name,a] of Object.entries(players))if(name!==track)a.pause();
- if(!started||filmOn||!config.music||config.musicVolume<=0||document.hidden){players[track]?.pause();return;}
+ // Once the finale theme has played through, the main theme carries on under the finale window, ending or certificate (same level: 12-05 mix standard).
+ if(track==='finale'&&finaleDone)track='main';
+ for(const [name,a] of Object.entries(players))if(name!==track)stopTrack(a,document.hidden);
+ if(!started||filmOn||quiet||!config.music||config.musicVolume<=0||document.hidden){if(players[track])stopTrack(players[track],document.hidden||!started);return;}
  const a=player(track);
- // Ducked under character voices and concept clips instead of stopping.
+ // Ducked under character voices; concept clips (quiet) and story films stop it.
  // While the full-set card jingle still rings, the finale theme rises from 0 over 1.2 s instead of cutting it.
  const fade=fadeFrom?Math.min(1,(performance.now()-fadeFrom)/1200):1;
- a.volume=Math.min(1,config.musicVolume/100*MUSIC.base)*level*fade*(quiet?MUSIC.quiet:narrating?MUSIC.voice:1);
- if(a.paused)a.play().catch(()=>{});
+ startTrack(a,Math.min(1,config.musicVolume/100*MUSIC.base)*level*fade*(narrating?MUSIC.voice:1));
 }
 function setTrack(nextScreen,nextOverlay){const before=overlay?'finale':screenTrack,after=nextOverlay?'finale':nextScreen;screenTrack=nextScreen;overlay=nextOverlay;if(after!==before&&after==='finale'){finaleDone=false;if(players.finale)players.finale.currentTime=0;}syncMusic();}
 // 소리 있는 이야기 영상이 도는 동안(영상 속 배경음이 대신한다) 앱 배경음을 멈춘다.
