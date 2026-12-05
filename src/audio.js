@@ -11,9 +11,15 @@ const musicFiles={main:'/assets/audio/bgm/main-theme.mp3',finale:'/assets/audio/
 export const VOICE_VOLUME=1;
 const MUSIC={base:1.53,voice:.79},GLIDE=250,glides=new Map();
 // BGM 크기를 GLIDE ms에 걸쳐 바꾼다. 멈출 때도 내려간 뒤 멈추고, 다시 날 때는 0에서 올라온다.
-function glide(a,to,done){clearInterval(glides.get(a));glides.delete(a);const from=a.volume,t0=performance.now();if(Math.abs(to-from)<.003){a.volume=to;done?.();return;}glides.set(a,setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/GLIDE);a.volume=from+(to-from)*k;if(k>=1){clearInterval(glides.get(a));glides.delete(a);done?.();}},25));}
+// iPad 사파리는 el.volume을 무시한다: 같은 출처 BGM은 공용 AudioContext의 GainNode로 크기를 바꾸고(요소당 한 번 연결),
+// AudioContext가 없거나 연결이 안 되면(다른 출처·오류) 예전처럼 el.volume을 쓴다(_shared/AUDIO-REMAINING-FIX-20261206.md B).
+const routes=new WeakMap();
+function route(a){if(routes.has(a))return routes.get(a);let g=null;try{if(ctx?.createMediaElementSource&&new URL(a.src,location.href).origin===location.origin){const src=ctx.createMediaElementSource(a);g=ctx.createGain();src.connect(g);g.connect(ctx.destination);a.volume=1;}}catch{g=null;}routes.set(a,g);return g;}
+const level=a=>{const g=route(a);return g?g.gain.value:a.volume;};
+function setLevel(a,v){const g=route(a);if(g)g.gain.value=v;else a.volume=v;}
+function glide(a,to,done){clearInterval(glides.get(a));glides.delete(a);const from=level(a),t0=performance.now();if(Math.abs(to-from)<.003){setLevel(a,to);done?.();return;}glides.set(a,setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/GLIDE);setLevel(a,from+(to-from)*k);if(k>=1){clearInterval(glides.get(a));glides.delete(a);done?.();}},25));}
 function stopTrack(a,now){if(a.paused)return;a.dataset.stopping='1';if(now){clearInterval(glides.get(a));glides.delete(a);a.pause();return;}glide(a,0,()=>{if(a.dataset.stopping)a.pause();});}
-function startTrack(a,to){delete a.dataset.stopping;if(a.paused){clearInterval(glides.get(a));glides.delete(a);a.volume=0;a.play().catch(()=>{});}glide(a,to);}
+function startTrack(a,to){delete a.dataset.stopping;if(a.paused){clearInterval(glides.get(a));glides.delete(a);setLevel(a,0);if(routes.get(a)&&ctx.state!=='running')ctx.resume().catch(()=>{});a.play().catch(()=>{});}glide(a,to);}
 const players={};let screenTrack='main',overlay=false,finaleDone=false,jingleEnd=0,fadeFrom=0,fadeTimer=0;
 function init(){if(ctx)return;try{ctx=new AudioContext();}catch{/* Audio is optional; interactions remain available. */}}
 function stopNotes(list){for(const n of list){try{n.stop();n.disconnect();}catch{}}list.length=0;}
@@ -58,8 +64,9 @@ Object.assign(cueLevel,{'card-whoosh':0.99,'card-reveal':1.0,'card-epic':0.88,'c
 // Stage opening (soft open, then a sparkle 0.12 s later) and the mountain-trail record pickup, same library.
 Object.assign(cueFiles,{'stage-open':'stage-open.mp3','stage-twinkle':'stage-twinkle.mp3',pickup:'pickup.mp3'});
 Object.assign(cueLevel,{'stage-open':0.68,'stage-twinkle':0.62,pickup:0.71});
-Object.assign(cueFiles,{tap:'act-tap.mp3',rotate:'act-rotate.mp3',connect:'act-connect.mp3',pump:'act-pump.mp3',success:'act-success.mp3',retry:'act-retry.mp3',award:'act-award.mp3',hint:'act-hint.mp3',air:'act-air.mp3',fizz:'act-fizz.mp3',measure:'act-measure.mp3',fan:'act-fan.mp3',balloon:'act-balloon.mp3'});
-Object.assign(cueLevel,{tap:0.62,rotate:1.02,connect:0.53,pump:0.72,success:0.84,retry:0.7,award:0.89,hint:1.27,air:0.73,fizz:0.67,measure:0.49,fan:1.02,balloon:1.2});
+// 오답(retry): 12-06 코드 합성 「부-붐」 내려가는 두 음(act-wrong.mp3). 예전 act-retry(Kenney question_002)는 성공 차임처럼 들렸다(earshot).
+Object.assign(cueFiles,{tap:'act-tap.mp3',rotate:'act-rotate.mp3',connect:'act-connect.mp3',pump:'act-pump.mp3',success:'act-success.mp3',retry:'act-wrong.mp3',award:'act-award.mp3',hint:'act-hint.mp3',air:'act-air.mp3',fizz:'act-fizz.mp3',measure:'act-measure.mp3',fan:'act-fan.mp3',balloon:'act-balloon.mp3'});
+Object.assign(cueLevel,{tap:0.62,rotate:1.02,connect:0.53,pump:0.72,success:0.84,retry:1.0,award:0.89,hint:1.27,air:0.73,fizz:0.67,measure:0.49,fan:1.02,balloon:1.2});
 Object.assign(cueFallback,{tap:'tap',rotate:'rotate',connect:'connect',pump:'pump',success:'success',retry:'retry',award:'award',hint:'hint',air:'pump',fizz:'success',measure:'tap',fan:'success',balloon:'pump'});
 const buffers=new Map(),lastOf={},lengths={};
 // 성공·보상·카드 소리: 대사 중이면 절반으로, 울리는 동안 새로 시작할 대사는 끝난 뒤로 미룬다(rewardWaitMs).
@@ -105,6 +112,8 @@ export async function footstep({rate=1}={}){
  source.start();
 }
 export function quietAudio(value){quiet=value;syncAudio(config);}
+// iPad: 전화·잠금 뒤 'interrupted'로 멈춘 AudioContext를 다음 터치에 다시 깨운다(GainNode로 가는 BGM이 그 위에서 난다).
+document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{});});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopNotes(active);ctx?.suspend().catch(()=>{});syncMusic();}else{ctx?.resume().catch(()=>{});syncAudio(config);}});
 
 export function duckNarration(value){narrating=value;syncAudio(config);}

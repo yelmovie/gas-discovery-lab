@@ -158,3 +158,30 @@
 | `public/assets/visuals/air-car-body-v1.webp` | Codex 기본 imagegen(GPT 이미지), 1회 생성. 예전 `balloon-car.webp`를 참고 그림으로 붙임 | 2026-12-05. 프롬프트·원본 해시 `assets/generated/PROMPT-15-car-20261205.txt`, 원본 `asset-bank/original/generated-20261205/`(Git 제외) | 생성 기록 확인됨 |
 | `docs/QWEN3-TTS-LICENSE.txt` | Qwen3-TTS 라이선스 원문 사본(Apache License 2.0) | 2026-12-05 공식 저장소 `https://raw.githubusercontent.com/QwenLM/Qwen3-TTS/main/LICENSE`에서 그대로 받음. Hugging Face 모델 카드 `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`·`Qwen/Qwen3-TTS-12Hz-0.6B-Base` 둘 다 `license: apache-2.0` 확인 | 위 Qwen3-TTS 17줄·`ending-1~3.mp3`의 「라이선스 원문 사본 없음」 해소. 요금제 화면 증빙(ChatGPT·ElevenLabs 등)은 여전히 사용자 자료 대기 |
 | `public/assets/audio/voices/*-lv.mp3` 8줄 | 기존 대사 원본에 음량만 더한 사본(ffmpeg, 새 녹음·생성 없음) | 2026-12-05. 원본·측정값 `public/assets/CREDITS.md` 「대사 8줄 음량 맞춘 사본」 | 원본 줄과 같은 권리 |
+
+### 2026-12-06 오답음 바꿈
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/audio/sfx/act-wrong.mp3` | 코드 합성(numpy·scipy, ffmpeg로 MP3 변환). 녹음·샘플·생성 서비스 안 씀 | 2026-12-06. 만든 코드 `assets/generated/sfx-wrong-20261206.py`, 측정 `docs/reviews/AUDIO-FIX-20261206.md` | 자체 제작, 권리 제한 없음 |
+
+## 2026-12-06 요금제 화면 증빙 연결
+
+증빙은 `docs/rights-evidence/`에 있다. 2026-12-06 아침 사용자 크롬에서 캡처했고, 이름·이메일은 잘라 냈다. 목록과 한계는 같은 폴더의 `README.md`에 있다. 공용 원본은 `_shared/ai-plan-evidence-20261206/`(깃 밖)다. Suno·ElevenLabs는 결제일·크레딧을 가린 사본만 넣었고, 나머지 4장은 원본과 바이트 단위로 같다.
+
+| 증빙 | 보강하는 줄 | 판정 |
+|---|---|---|
+| `chatgpt-plan-pro-20261206.png`(ChatGPT Pro), `openai-terms-header-20261206.png`·`openai-terms-output-ownership-20261206.png`(OpenAI 약관, 2026-01-01 발효, 「콘텐츠의 소유권」: 출력은 사용자 소유, 권리 양도) | 그림 전부(Codex·GPT 이미지 줄) | 확인됨 유지. 요금제·약관 화면 붙임 |
+| `google-ai-pro-plan-20261206.png`(Google AI Pro 5TB, 주 계정) | `map-finale.mp4`, 인트로·파이널 영상 줄 | 확인됨 유지. 보조 계정 1~3은 화면 없음(사용자 확인 2026-11-21만) |
+| `suno-plan-premier-20261206-masked.png`(Premier, 연간, 「Commercial use rights」 표기) | `audio/bgm/` 2곡 | 확인됨 유지. 화면 붙임 |
+| `elevenlabs-plan-creator-20261206-masked.png`(Creator, 갱신일 가림) | `el-*.mp3` 96줄, 영상 끝 2줄, 12-01·12-02 생성분 | 확인됨 유지. 화면 붙임 |
+
+남은 것(이번 화면으로 풀리지 않음):
+
+- **2026-11-12 ElevenLabs 13줄**(`welcome`, `title-buddy`, `story-1~3`, `stage-*` 5줄, `map-next-flow`, `map-done`)과 그 `-lv` 사본 8줄은 지금도 쓴다. 생성 기록의 이용 조건은 「ElevenLabs account and Voice Library terms」다.
+  - 가리지 않은 원본(깃 밖)의 갱신일로 보면 지금 연간 구독은 11-12 이후에 시작됐다.
+  - 11-12 생성 당시 요금제는 이 화면으로 보이지 않는다. 그래서 **근거 약함을 유지**한다. 사용자 확인이나 결제 내역이 있으면 확인됨이 된다.
+- Qwen3-TTS 줄(`reward-*`·`retry-*` 17줄, `ending-1~3`)은 지금 `src`에서 부르는 곳이 0곳이다(`el-reward-*`, `el-ending-*` 등 ElevenLabs 줄로 바뀜). 그래서 화면 기준 **해당 없음**이다. Qwen3-TTS 라이선스 원문은 12-05에 `docs/QWEN3-TTS-LICENSE.txt`로 들어왔다. 파일 일부는 `public/`에 남아 배포본에 같이 올라간다.
+- **Higgsfield 2장**(`pneumatic-bellows-v1.webp`, `cargo-crate-v1.webp`): Higgsfield 요금제 기록은 없다.
+  - 화면에서는 쓰지 않는다. 12-02에 GPT로 다시 그린 `pneumatic-bellows-v3`·`cargo-crate-v2`로 바꿨고, `src`에서 v1을 부르는 곳은 0곳이다. 그래서 화면 기준으로는 **해당 없음**이다.
+  - 다만 두 파일은 `public/assets/visuals/`에 남아 있어 빌드·운영 배포에 같이 올라간다(운영 주소로 직접 열 수 있음). 지우거나 빌드에서 빼는 것은 사용자 결정으로 남긴다.

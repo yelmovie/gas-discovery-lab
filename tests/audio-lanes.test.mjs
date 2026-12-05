@@ -90,3 +90,32 @@ test('sound check 12-05: a repeated cue cuts the previous one, rewards hold a ne
  assert.equal(audio.VOICE_VOLUME,1);
  for(const key of ['AudioContext','fetch','Audio','document'])delete globalThis[key];
 });
+
+test('12-06: music volume goes through a GainNode (iPad ignores el.volume), and the wrong-answer cue is the new falling two-note file', async () => {
+ const doc=new EventTarget();doc.hidden=false;globalThis.document=doc;
+ globalThis.location={href:'https://gas.test/',origin:'https://gas.test'};
+ const started=[],sources=[];
+ const param=v=>({value:v,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(t){this.value=t;}});
+ globalThis.AudioContext=class{constructor(){this.state='running';this.currentTime=10;this.destination={};}
+  createGain(){return {gain:param(1),connect(){},disconnect(){}};}
+  createMediaElementSource(el){const s={el,to:null,connect(g){s.to=g;return g;}};sources.push(s);return s;}
+  createOscillator(){return {frequency:param(1),connect(){},disconnect(){},start(){},stop(){}};}
+  createBufferSource(){const s={playbackRate:param(1),connect(t){s.gain=t.gain;},disconnect(){},start:when=>started.push({file:s.buffer.file,gain:s.gain.value}),stop(){}};return s;}
+  decodeAudioData(b){return Promise.resolve({file:b.file,duration:.5});}resume(){return Promise.resolve();}suspend(){return Promise.resolve();}};
+ globalThis.fetch=async url=>({ok:true,arrayBuffer:async()=>({file:String(url).split('/').pop()})});
+ const players=[];
+ globalThis.Audio=class{constructor(src){this.src=src;this.dataset={};this.paused=true;this.currentTime=0;this.volume=1;players.push(this);}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}};
+ const audio=await import(`../src/audio.js?gain-route`);
+ const settle=()=>new Promise(r=>setTimeout(r,320)),BASE=.35*1.53;
+ audio.unlockAudio({music:true,sfx:true,musicVolume:35});await settle();
+ const main=players.find(p=>p.dataset.track==='main'),gain=sources.find(s=>s.el===main)?.to.gain;
+ assert.ok(gain,'the main theme is routed through a GainNode');
+ assert.equal(main.volume,1,'el.volume stays at 1');
+ assert.ok(Math.abs(gain.value-BASE)<1e-9,`gain ${gain.value}`);
+ audio.duckNarration(true);await settle();assert.ok(Math.abs(gain.value-BASE*.79)<1e-9,'ducks on the gain');audio.duckNarration(false);await settle();
+ audio.syncAudio({music:true,sfx:true,musicVolume:70});await settle();assert.ok(Math.abs(gain.value-1)<1e-9,'slider 70 % reaches 1');
+ assert.equal(sources.filter(s=>s.el===main).length,1,'connected once per element');
+ await audio.cue('retry');assert.deepEqual(started.at(-1),{file:'act-wrong.mp3',gain:1},'wrong answer plays the falling two-note file');
+ assert.match(await fs.readFile(new URL('public/assets/CREDITS.md',root),'utf8'),/audio\/sfx\/act-wrong\.mp3/);
+ for(const key of ['AudioContext','fetch','Audio','document','location'])delete globalThis[key];
+});

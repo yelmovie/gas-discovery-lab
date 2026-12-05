@@ -135,7 +135,7 @@ Kenney, **Interface Sounds 1.0** — https://kenney.nl/assets/interface-sounds
 | `public/assets/audio/sfx/act-connect.mp3` | 부품 끼우기·용기 올리기·기체 통 싣기 | `sfx/close-03.mp3` | UI Close menu · SamsterBirdies | CC0 | https://freesound.org/people/SamsterBirdies/sounds/587834 |
 | `public/assets/audio/sfx/act-pump.mp3` | 공기 넣기·빼기, 피스톤 누르기 | `sfx/spray-hiss-01.mp3` | Spray · srar9800 | CC0 | https://freesound.org/people/srar9800/sounds/238680 |
 | `public/assets/audio/sfx/act-success.mp3` | 활동의 맞는 결과 | `sfx/correct-04.mp3` | confirmation_002 · Kenney | CC0 | https://kenney.nl/assets/interface-sounds |
-| `public/assets/audio/sfx/act-retry.mp3` | 다시 살펴보기 안내가 뜰 때 | `sfx/retry-01.mp3` | question_002 · Kenney | CC0 | https://kenney.nl/assets/interface-sounds |
+| `public/assets/audio/sfx/act-retry.mp3` | (12-06부터 안 씀, 성공 차임처럼 들림) | `sfx/retry-01.mp3` | question_002 · Kenney | CC0 | https://kenney.nl/assets/interface-sounds |
 | `public/assets/audio/sfx/act-award.mp3` | 탐구 완료 카드(맞는 결과 소리 0.95초 뒤) | `sfx/reward-02.mp3` | Fantasy_ui_Button_6.wav · ZenithInfinitiveStudios | CC0 | https://freesound.org/people/ZenithInfinitiveStudios/sounds/376748 |
 | `public/assets/audio/sfx/act-hint.mp3` | 솔이 힌트 열기 | `sfx/page-01.mp3` | paper flip 1.wav · gynation | CC0 | https://freesound.org/people/gynation/sounds/82377 |
 | `public/assets/audio/sfx/act-air.mp3` | 공작소에서 밸브를 열어 바람이 나갈 때 | `sfx/wind-whoosh-02.mp3` | swosh windy 36.flac · qubodup | CC0 | https://freesound.org/people/qubodup/sounds/60023 |
@@ -203,3 +203,8 @@ earshot 소리 검사에서 대사 114줄 중앙값(-13.45 LUFS)보다 2 LU 넘�
 | `audio/voices/stage-climate-lv.mp3` | `stage-climate.mp3` | -14.4 LUFS, -1.9 dBTP |
 | `audio/voices/map-next-flow-lv.mp3` | `map-next-flow.mp3` | -14.5 LUFS, -1.9 dBTP |
 | `audio/voices/map-done-lv.mp3` | `map-done.mp3` | -14.5 LUFS, -2.3 dBTP |
+
+## 오답음 바꿈 (2026-12-06)
+
+- `public/assets/audio/sfx/act-wrong.mp3`: 다시 살펴보기 안내가 뜰 때(오답). 녹음·샘플 없이 코드로 합성한 「부-붐」 내려가는 두 음이다(220 → 165 Hz 톱니파, 700 Hz 저역 통과). 만든 코드 `assets/generated/sfx-wrong-20261206.py`. 외부 소재가 없어 권리 제한 없음. SHA-256 앞자리 507c8da4a5bc80c5.
+- 예전 `act-retry.mp3`(Kenney question_002, CC0)는 earshot에서 「success chime」 z 3.14가 「wrong answer」 z 2.99보다 높아 정답음처럼 들렸다. 파일은 지우지 않고 남겼다.
