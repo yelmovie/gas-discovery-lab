@@ -21,7 +21,10 @@ function loadTexture(loader,url,{repeat,pixel=false}={}){
 /** 그림과 스타일을 다 받은 뒤에 화면을 바꾼다. 실패하면 호출한 쪽이 기존 화면을 연다. */
 export async function prepareMountainRun(){
  const loader=new THREE.TextureLoader();
- const names={student:'/assets/student-walk.webp',lumi:'/assets/lumi-portrait.webp',villain:'/assets/map-encounters/villain-left.png',...Object.fromEntries(['bag-normal','bag-puffed','trail-grass','stone-steps','log-bridge','rock-face','meadow-flowers','river','mountain-backdrop','summit-station','base-shelter','station-post','pine-tree','leafy-tree','fence','flower-clump','boulder','cloud','lantern-post','pinwheel'].map(name=>[name,`${ART}${name}.webp`]))};
+ const names={student:'/assets/student-walk.webp',lumi:'/assets/lumi-portrait.webp',villain:'/assets/map-encounters/villain-left.png',
+  ...Object.fromEntries(['bag-normal','bag-puffed','trail-grass','stone-steps','log-bridge','rock-face','meadow-flowers','river',
+   'mountain-backdrop','summit-station','base-shelter','station-post','pine-tree','leafy-tree','fence','flower-clump','boulder','cloud',
+   'lantern-post','pinwheel'].map(name=>[name,`${ART}${name}.webp`]))};
  const entries=await Promise.all([stylesheet(),...Object.entries(names).map(async([key,url])=>[key,await loadTexture(loader,url)])]);
  return Object.fromEntries(entries.slice(1));
 }
@@ -39,10 +42,12 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   <div class="run-top"><span class="run-place"></span><span class="climate-constants">공기 양·온도는 그대로</span><button type="button" class="button secondary run-classic">기존 방식으로 하기</button></div>
   <figure class="run-bag" aria-label="손에 든 밀봉 과자 봉지"><div class="run-bag-art"><img class="run-bag-normal" src="${ART}bag-normal.webp" alt="" draggable="false"><img class="run-bag-puffed" src="${ART}bag-puffed.webp" alt="" draggable="false"></div></figure>
   <p class="run-speech" role="status" hidden></p>
-  <div class="run-pad" role="group" aria-label="이동 방향"><button type="button" data-run-dir="up" aria-label="앞으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="left" aria-label="왼쪽으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="down" aria-label="뒤로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="right" aria-label="오른쪽으로 걷기">${icon('arrow')}</button></div>
+  <div class="run-pad" role="group" aria-label="이동 방향"><button type="button" data-run-dir="up" aria-label="앞으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="left" aria-label="왼쪽으로 걷기">${icon('arrow')}</button>`
+  +`<button type="button" data-run-dir="down" aria-label="뒤로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="right" aria-label="오른쪽으로 걷기">${icon('arrow')}</button></div>
   <div class="run-actions"><button type="button" class="run-record" aria-label="봉지 크기 기록하기" disabled>${icon('check')}<span>기록</span></button><button type="button" class="run-jump" aria-label="점프">${icon('arrow')}<span>점프</span></button></div>
   <section class="run-panel run-predict lab-panel" aria-label="출발 전 예상"><h2>산꼭대기에 가면 봉지는 어떻게 될까요?</h2><div class="run-predict-choices"></div></section>
-  <aside class="run-panel run-compare lab-panel" aria-label="부피 비교와 새 상황에 적용"><div class="volume-records" role="group" aria-label="같은 기준으로 비교한 공기의 부피"></div><p class="run-prediction-note"></p><div class="transfer-slot"></div><div class="activity-feedback"></div></aside>
+  <aside class="run-panel run-compare lab-panel" aria-label="부피 비교와 새 상황에 적용"><div class="volume-records" role="group" aria-label="같은 기준으로 비교한 공기의 부피"></div>`
+  +`<p class="run-prediction-note"></p><div class="transfer-slot"></div><div class="activity-feedback"></div></aside>
  </div>`;
  const root=host.firstElementChild,canvas=root.querySelector('.run-canvas'),speech=root.querySelector('.run-speech'),place=root.querySelector('.run-place'),recordButton=root.querySelector('.run-record'),jumpButton=root.querySelector('.run-jump'),feedback=root.querySelector('.activity-feedback');
  const bagArt=root.querySelector('.run-bag-art'),bagPuffedImage=root.querySelector('.run-bag-puffed'),bagNormalImage=root.querySelector('.run-bag-normal');
@@ -119,7 +124,8 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  const student=standing(studentTexture,1.75,{x:0,f:0,aspect:318/308,center:.07});
  const setFrame=(row,column)=>studentTexture.offset.set(column/4,1-(row+1)/4);
  const bagNormal=standing(textures['bag-normal'],.62,{x:0,f:0,center:.5}),bagPuffed=standing(textures['bag-puffed'],.62,{x:0,f:0,center:.5,opacity:0});
- const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const paint=shadowCanvas.getContext('2d'),glow=paint.createRadialGradient(32,32,2,32,32,30);glow.addColorStop(0,'rgba(20,40,35,.5)');glow.addColorStop(1,'rgba(20,40,35,0)');paint.fillStyle=glow;paint.fillRect(0,0,64,64);
+ const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;
+ const paint=shadowCanvas.getContext('2d'),glow=paint.createRadialGradient(32,32,2,32,32,30);glow.addColorStop(0,'rgba(20,40,35,.5)');glow.addColorStop(1,'rgba(20,40,35,0)');paint.fillStyle=glow;paint.fillRect(0,0,64,64);
  const shadow=new THREE.Mesh(keep(new THREE.PlaneGeometry(1.3,1.3)),keep(new THREE.MeshBasicMaterial({map:keep(new THREE.CanvasTexture(shadowCanvas)),transparent:true,depthWrite:false})));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
  // Meshy 3D 모형(바위·잎나무·소나무). 모형마다 한 번만 받아 여러 자리에 복제한다. 보이는 모습만 바꾸고(충돌·발판은 그대로),
  // 못 받으면 세운 그림이 그대로 남는다. 받는 동안에도 게임은 진행된다.
@@ -167,7 +173,10 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   const initial=volumeFor(task.mode,baseline);
   root.querySelector('.volume-records').innerHTML=[['처음',baseline],['바꾼 뒤',task.target]].map(([title,condition])=>{
    const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,record.condition):0;
-   return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?LABELS[record.condition]:'기록 전'}</strong><div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}"><span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
+   return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${title}</div>`
+    +`<strong class="record-condition">${record?LABELS[record.condition]:'기록 전'}</strong>`
+    +`<div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}">`
+    +`<span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
   const note=root.querySelector('.run-prediction-note'),text=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
   note.hidden=!text;note.textContent=text;
@@ -244,7 +253,11 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
    cameraFloor=runner.ground?runner.y:Math.max(runner.y,cameraFloor-.6);
    if(events.jumped)sound('rotate');
    if(events.checkpoint){state.checkpoint=runner.checkpoint;save();}
-   if(events.respawned){cameraFloor=runner.y;follow(true);sound('retry');say(runner.falls>=3?'여기가 어렵다면 위의 「기존 방식으로 하기」를 눌러도 돼요. 통나무 가운데로 천천히 걸어 봐요.':'괜찮아요! 조금 앞에서 다시 걸어요.',runner.falls>=3?7000:2600);if(runner.falls>=3)root.querySelector('.run-classic').classList.add('is-next-action');}
+   if(events.respawned){
+    cameraFloor=runner.y;follow(true);sound('retry');
+    say(runner.falls>=3?'여기가 어렵다면 위의 「기존 방식으로 하기」를 눌러도 돼요. 통나무 가운데로 천천히 걸어 봐요.':'괜찮아요! 조금 앞에서 다시 걸어요.',runner.falls>=3?7000:2600);
+    if(runner.falls>=3)root.querySelector('.run-classic').classList.add('is-next-action');
+   }
    if(events.checkpoint===1&&!hintGiven){hintGiven=true;say('봉지를 봐요. 올라오는 동안 조금 부풀었어요.',4200);}
    if(touchPatrol(runner,clock)){cue('contact');say('앗, 깜짝이야! 그대로 다시 걸어요.',2200);}
   }
@@ -288,7 +301,13 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   if(text!==placeText){placeText=text;place.textContent=text;}
   root.dataset.checkpoint=String(runner.checkpoint);root.dataset.falls=String(runner.falls);
   follow(false);renderer.render(scene,camera);
-  for(const label of labels){projected.copy(label.point).project(camera);const visible=projected.z<1&&Math.abs(projected.x)<1.05&&Math.abs(projected.y)<1.05&&Math.abs(-label.point.z-runner.f)<9;const top=(1-projected.y)/2*height,clear=speech.hidden?height*.16:height*.36;label.el.hidden=!visible||top<clear;if(!label.el.hidden)label.el.style.transform=`translate(-50%,-100%) translate(${((projected.x+1)/2*width).toFixed(1)}px,${((1-projected.y)/2*height).toFixed(1)}px)`;}
+  for(const label of labels){
+   projected.copy(label.point).project(camera);
+   const visible=projected.z<1&&Math.abs(projected.x)<1.05&&Math.abs(projected.y)<1.05&&Math.abs(-label.point.z-runner.f)<9;
+   const top=(1-projected.y)/2*height,clear=speech.hidden?height*.16:height*.36;
+   label.el.hidden=!visible||top<clear;
+   if(!label.el.hidden)label.el.style.transform=`translate(-50%,-100%) translate(${((projected.x+1)/2*width).toFixed(1)}px,${((1-projected.y)/2*height).toFixed(1)}px)`;
+  }
  }
  function tick(now){
   if(disposed)return;frame=requestAnimationFrame(tick);
