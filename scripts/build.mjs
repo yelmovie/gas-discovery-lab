@@ -18,14 +18,18 @@ const files=[];
 async function walk(dir){for(const e of await fs.readdir(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory())await walk(f);else if(!['sw.js','offline-manifest.json','_headers'].includes(e.name)&&!e.name.startsWith('._'))files.push('/'+path.relative(target,f).replaceAll('\\','/'));}}
 await walk(target);
 files.sort();
+// 소리 검사(2026-12-05): 권리 기록 때문에 남겨 둔 옛 소리는 dist에는 두되 오프라인 저장은 하지 않는다. /assets/audio 파일은 src가 이름을 부를 때만 저장한다.
+const srcText=(await Promise.all(files.filter(f=>f.startsWith('/src/')&&f.endsWith('.js')).map(f=>fs.readFile(path.join(target,f.slice(1)),'utf8')))).join('\n');
+const named=f=>new RegExp(`(?<![\\w-])${path.basename(f).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}`).test(srcText);
+const cached=files.filter(f=>!f.startsWith('/assets/audio/')||named(f));
 // Change the worker whenever shipped asset bytes change, even without a version bump.
 const hash=createHash('sha256').update(await fs.readFile(new URL(import.meta.url)));
 for(const file of files)hash.update(file).update('\0').update(await fs.readFile(path.join(target,file.slice(1)))).update('\0');
 const revision=hash.digest('hex').slice(0,16);
 const shell=files.filter(file=>file==='/index.html'||file.startsWith('/src/')||file.startsWith('/assets/fonts/')||['/assets/title.webp','/assets/app-icon.svg','/manifest.webmanifest'].includes(file));
-await fs.writeFile(path.join(target,'offline-manifest.json'),JSON.stringify({version:pkg.version,revision,files}));
+await fs.writeFile(path.join(target,'offline-manifest.json'),JSON.stringify({version:pkg.version,revision,files:cached}));
 await fs.writeFile(path.join(target,'sw.js'),`const CACHE='gas-city-assets-${revision}';
-const FILES=${JSON.stringify(files)};
+const FILES=${JSON.stringify(cached)};
 const SHELL=${JSON.stringify(shell)};
 const isAppCache=k=>k==='gas-city-1.3.0'||k==='gas-city-1.3.1'||/^gas-city-assets-[a-f0-9]{16}$/.test(k);
 async function cacheAssets(source){const c=await caches.open(CACHE);let done=0;for(const f of FILES){const r=await fetch(f,{cache:'reload'});if(!r.ok||r.status!==200)throw Error(f);await c.put(f,r);source?.postMessage({type:'CACHE_PROGRESS',done:++done,total:FILES.length});}}
