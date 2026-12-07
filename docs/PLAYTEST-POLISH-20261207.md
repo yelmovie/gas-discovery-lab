@@ -32,3 +32,4 @@
 - `qa:browser`(20개 의뢰·영상·마지막·인증서), `qa:playback`, `qa:run-stage`(3D 산길 1280×800) 모두 PASS, 차로 `browser-3`
 - `npm run build` 1.3.1, 463 files
 - 실제 iPad와 Safari(WebKit)에서는 해 보지 않았다.
+- 운영: `deploy.sh 15 "15 gas" worker-cfg gas-discovery-lab`(`USE_WT=1`, 차로 `deploy-1`)로 `1923b52`를 배포했다. Worker 버전 `cff2d0a6-c765-4197-b37a-6ee45066ac00`. 고친 파일 5개의 운영 응답과 `dist/` 해시가 같다.
