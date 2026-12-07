@@ -51,7 +51,7 @@ function mountClassic(host,task,ctx){
    <div class="climate-scene ${temperature?'temperature':'pressure'}">
     <div class="climate-scene-head"><span class="climate-constants">${temperature?'공기 양·바깥 압력은 그대로':'공기 양·온도는 그대로'}</span></div>
     <div class="volume-visual"></div>
-    <span class="drag-cue ${temperature?'drag-cue-x':'drag-cue-y'}" aria-hidden="true"><span>${temperature?'↔':'↕'}</span><img class="drag-cue-hand" src="/assets/visuals/hand-point-v1.webp" alt="" draggable="false"></span>
+    <span class="drag-cue ${temperature?'drag-cue-x':'drag-cue-y'}" data-toward="${temperature?(task.target>baseline?'right':'left'):(task.target>baseline?'down':'up')}" aria-hidden="true"><span>${temperature?(task.target>baseline?'→':'←'):(task.target>baseline?'↓':'↑')}</span><img class="drag-cue-hand" src="/assets/visuals/hand-point-v1.webp" alt="" draggable="false"></span>
    </div>
    <div class="climate-controls">
     <div class="range-labels">${labels.map((label,i)=>`<span data-condition="${i}">${label}</span>`).join('')}</div>

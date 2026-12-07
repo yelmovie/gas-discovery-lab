@@ -11,7 +11,7 @@ export function mountWeight(host,task,ctx){
  host.innerHTML=`<div class="weight-layout">
   <section class="scale-panel" aria-label="같은 용기의 무게 실험">
    <div class="scale-scene">
-    <div class="scale-jar" role="button" tabindex="0" aria-label="밀폐 용기를 저울 위로 끌어 올리기, 눌러도 올라가요">${prop('jar','','공기가 든 단단한 밀폐 용기')}<span class="jar-lift-cue" aria-hidden="true">${icon('hand')} ${icon('arrow')}</span></div>
+    <div class="scale-jar" role="button" tabindex="0" aria-label="밀폐 용기를 저울 위로 끌어 올리기, 눌러도 올라가요">${prop('jar','','공기가 든 단단한 밀폐 용기')}<img class="jar-air-puff" src="/assets/visuals/air-gust-v1.webp" alt="" draggable="false"><span class="jar-lift-cue" aria-hidden="true">${icon('hand')} ${icon('arrow')}</span></div>
     ${prop('scale','scale-art','전자저울')}
     <output class="scale-readout" aria-live="polite"></output>
    </div>
@@ -53,7 +53,7 @@ export function mountWeight(host,task,ctx){
   host.querySelector('.scale-panel').classList.toggle('air-added',air>task.initial);host.querySelector('.scale-panel').style.setProperty('--air-level',String(air/12));
   host.querySelector('.air-amount-value').textContent=`${air}칸`;
   host.querySelectorAll('.air-amount-meter i').forEach((dot,i)=>dot.classList.toggle('filled',i<air));
-  host.querySelector('.scale-jar').classList.toggle('off-scale',!onScale);host.querySelector('.scale-readout').textContent=`${(onScale?massFor(air,zero?0:.64):(zero?0:.64)).toFixed(2)} g`;host.querySelector('.bubble-level i').style.left=`${50+level*12}%`;host.querySelector('.scale-scene').style.setProperty('--tilt',`${level*2.5}deg`);host.querySelector('[data-action="place"]').textContent=onScale?'용기 내리기':'용기 올리기';
+  host.querySelector('.scale-jar').classList.toggle('off-scale',!onScale);{const readout=host.querySelector('.scale-readout'),value=`${(onScale?massFor(air,zero?0:.64):(zero?0:.64)).toFixed(2)} g`;if(readout.textContent&&readout.textContent!==value){readout.classList.remove('readout-tick');void readout.offsetWidth;readout.classList.add('readout-tick');}readout.textContent=value;}host.querySelector('.bubble-level i').style.left=`${50+level*12}%`;host.querySelector('.scale-scene').style.setProperty('--tilt',`${level*2.5}deg`);host.querySelector('[data-action="place"]').textContent=onScale?'용기 내리기':'용기 올리기';
   host.querySelector('[data-action="level"]').disabled=level===0;host.querySelector('[data-action="zero"]').disabled=zero||onScale;
   const prepared=level===0&&zero,baseline=records.some(r=>r.valid&&r.tare===tare);
   host.querySelector('.level-row').hidden=level===0;
@@ -115,7 +115,7 @@ export function mountWeight(host,task,ctx){
  host.querySelector('[data-action="level"]').onclick=()=>{if(completed)return;level=0;sound();update();};
  host.querySelector('[data-action="zero"]').onclick=()=>{if(completed||zero)return;if(onScale){message(feedback,'용기를 내린 빈 저울에서 0점을 맞춰요.');return;}zero=true;tare++;sound();update();};
  host.querySelector('[data-action="place"]').onclick=()=>{if(completed)return;onScale=!onScale;sound();update();};
- for(const [action,delta] of [['add',1],['remove',-1]])host.querySelector(`[data-action="${action}"]`).onclick=()=>{if(completed)return;if(!onScale){message(feedback,'먼저 용기를 저울에 올려 주세요.');return;}const next=Math.max(0,Math.min(12,air+delta));if(next===air)return;air=next;feedback.replaceChildren();sound('pump');host.querySelector('.pump-row').classList.remove('pump-stroke');void host.offsetWidth;host.querySelector('.pump-row').classList.add('pump-stroke');update();};
+ for(const [action,delta] of [['add',1],['remove',-1]])host.querySelector(`[data-action="${action}"]`).onclick=()=>{if(completed)return;if(!onScale){message(feedback,'먼저 용기를 저울에 올려 주세요.');return;}const next=Math.max(0,Math.min(12,air+delta));if(next===air)return;air=next;feedback.replaceChildren();sound('pump');const jarEl=host.querySelector('.scale-jar');delete jarEl.dataset.puff;void jarEl.offsetWidth;jarEl.dataset.puff=delta>0?'in':'out';host.querySelector('.pump-row').classList.remove('pump-stroke');void host.offsetWidth;host.querySelector('.pump-row').classList.add('pump-stroke');update();};
  host.querySelector('.record-button').onclick=()=>{
   if(completed)return;if(!onScale){message(feedback,'용기를 올린 뒤 무게를 기록해요.');return;}
   const record={mass:massFor(air,zero?0:.64),air,valid:level===0&&zero,jar:'rigid-jar',tare},last=records.at(-1);

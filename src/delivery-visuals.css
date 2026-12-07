@@ -259,3 +259,6 @@
   #app .delivery-layout .delivery-predict .choice-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
   #app .activity-screen .delivery-layout .delivery-predict .choice { padding: 2px 6px; justify-content: center; }
 }
+
+/* 2026-12-07 고른 기체 통이 반투명 카드 사이에서 묻혀 보여서, 고른 카드는 테두리와 들림으로 분명히 보인다. */
+#app .delivery-layout .gas-card.selected { outline: 4px solid var(--teal-600); outline-offset: -4px; transform: translateY(-3px); }

@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "scripts/build.mjs": {
-    "mtime": 1794676410.27,
-    "seen": 1794677291.1671019,
-    "ast_hash": "e85ca82a2c4583e20690bbdf192aa53a",
+    "mtime": 1796480701.69,
+    "seen": 1796652816.887611,
+    "ast_hash": "0ae01f6b5aa5a2089e0f6f0f28753598",
     "semantic_hash": ""
   },
   "scripts/prepare-assets.mjs": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "src/activities/climate.js": {
-    "mtime": 1796126224.14,
-    "seen": 1796135572.6859279,
-    "ast_hash": "652015b837e102501cf22cd4bd61fe9e",
+    "mtime": 1796650571.37,
+    "seen": 1796652816.887661,
+    "ast_hash": "a41604b8373d640395417185ae256a16",
     "semantic_hash": ""
   },
   "src/activities/delivery.js": {
@@ -72,27 +72,27 @@
     "semantic_hash": ""
   },
   "src/activities/engineering.js": {
-    "mtime": 1796474694.48,
-    "seen": 1796475884.9963882,
+    "mtime": 1796475892.61,
+    "seen": 1796652816.8876631,
     "ast_hash": "f244dd28bb51aee5b46cdf88bed15add",
     "semantic_hash": ""
   },
   "src/activities/flow.js": {
-    "mtime": 1796474169.28,
-    "seen": 1796475884.9963892,
+    "mtime": 1796475892.61,
+    "seen": 1796652816.8876648,
     "ast_hash": "3cf86cfa2f1f687845fab752dd324706",
     "semantic_hash": ""
   },
   "src/activities/weight.js": {
-    "mtime": 1796135521.6,
-    "seen": 1796135572.685931,
-    "ast_hash": "af5e0becc7fef314f3087d6303993568",
+    "mtime": 1796652503.81,
+    "seen": 1796652816.887668,
+    "ast_hash": "54eba280f9b27e53a9052813c9761f9a",
     "semantic_hash": ""
   },
   "src/audio.js": {
-    "mtime": 1796126224.15,
-    "seen": 1796135572.685932,
-    "ast_hash": "c21dc41dcd6f30331087b8e23052c651",
+    "mtime": 1796508895.61,
+    "seen": 1796652816.887669,
+    "ast_hash": "6edfe9805a2dcb08213535b5510f1f91",
     "semantic_hash": ""
   },
   "src/concepts.js": {
@@ -102,8 +102,8 @@
     "semantic_hash": ""
   },
   "src/data.js": {
-    "mtime": 1796474169.29,
-    "seen": 1796475884.9964008,
+    "mtime": 1796475892.62,
+    "seen": 1796652816.887681,
     "ast_hash": "9d9af6b926effda6086761db05f7cbcc",
     "semantic_hash": ""
   },
@@ -114,8 +114,8 @@
     "semantic_hash": ""
   },
   "src/main.js": {
-    "mtime": 1796475536.86,
-    "seen": 1796475884.996407,
+    "mtime": 1796475892.63,
+    "seen": 1796652816.8876889,
     "ast_hash": "442a44ffc9687c7bd7c2dcbfb73fc281",
     "semantic_hash": ""
   },
@@ -156,8 +156,8 @@
     "semantic_hash": ""
   },
   "src/state.js": {
-    "mtime": 1796474474.41,
-    "seen": 1796475884.9964302,
+    "mtime": 1796475892.64,
+    "seen": 1796652816.887719,
     "ast_hash": "a8039320e2992e82b2ea4ff33fe82c7a",
     "semantic_hash": ""
   },
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "public/assets/CREDITS.md": {
-    "mtime": 1796474829.77,
-    "seen": 1796475884.996553,
-    "ast_hash": "96ae8b3c6dcfc489a955fad456bd07d7",
+    "mtime": 1796508915.13,
+    "seen": 1796652816.88783,
+    "ast_hash": "e97366e41a1d2914592be984d917d570",
     "semantic_hash": ""
   },
   "public/assets/audio/Kenney-CC0.txt": {
@@ -900,8 +900,8 @@
     "semantic_hash": ""
   },
   "scripts/qa-learning.mjs": {
-    "mtime": 1796474906.03,
-    "seen": 1796475884.996369,
+    "mtime": 1796475892.6,
+    "seen": 1796652816.8876312,
     "ast_hash": "fed67baa96167abb854535c58638466b",
     "semantic_hash": ""
   },
@@ -1788,33 +1788,33 @@
     "semantic_hash": ""
   },
   "scripts/qa-voices.mjs": {
-    "mtime": 1796474906.03,
-    "seen": 1796475884.996381,
-    "ast_hash": "6e976edd4677d2befea51c03b36b1a0d",
+    "mtime": 1796509079.29,
+    "seen": 1796652816.887653,
+    "ast_hash": "fbfbe21664eb5a92df42cb944fc18507",
     "semantic_hash": ""
   },
   "src/game-voices.js": {
-    "mtime": 1795104523.54,
-    "seen": 1795106649.612076,
-    "ast_hash": "f29b308c9d46e4678c4efeedf2b29f24",
+    "mtime": 1796479902.48,
+    "seen": 1796652816.887687,
+    "ast_hash": "226980d7a3fa9b94312d7a3a862b5e69",
     "semantic_hash": ""
   },
   "src/narration.js": {
-    "mtime": 1795615410.15,
-    "seen": 1795966135.998372,
-    "ast_hash": "8451d537b066c5ad6807fbc973ac8284",
+    "mtime": 1796479902.48,
+    "seen": 1796652816.887705,
+    "ast_hash": "0fab21223202fc50dba5597fda116c3d",
     "semantic_hash": ""
   },
   "src/voice-lines.js": {
-    "mtime": 1796184518.46,
-    "seen": 1796475884.9964359,
-    "ast_hash": "cbba2251bbfe6781abd5d7ed7e9c74a7",
+    "mtime": 1796479902.49,
+    "seen": 1796652816.887726,
+    "ast_hash": "3c9744c85f1f7e8c47d50d20b67a1264",
     "semantic_hash": ""
   },
   "tests/narration.test.mjs": {
-    "mtime": 1795104551.64,
-    "seen": 1795106649.6120992,
-    "ast_hash": "e3843ce7d169e406db0a024558a87cc4",
+    "mtime": 1796479902.49,
+    "seen": 1796652816.88774,
+    "ast_hash": "1cf996afe981b79bb0ca92997dd45d75",
     "semantic_hash": ""
   },
   "docs/reviews/PLAY-REVIEW-20261110.md": {
@@ -2484,8 +2484,8 @@
     "semantic_hash": ""
   },
   "src/run-stage/mountain-run.js": {
-    "mtime": 1796475536.87,
-    "seen": 1796475884.996427,
+    "mtime": 1796475892.64,
+    "seen": 1796652816.887715,
     "ast_hash": "8cf15d7045d822e3cbc10581f6cacba0",
     "semantic_hash": ""
   },
@@ -3480,9 +3480,9 @@
     "semantic_hash": ""
   },
   "tests/audio-lanes.test.mjs": {
-    "mtime": 1796126224.17,
-    "seen": 1796135572.68596,
-    "ast_hash": "bf548bc037decfeb617085ac38bd40e3",
+    "mtime": 1796508941.53,
+    "seen": 1796652816.887729,
+    "ast_hash": "b1a5f218e334c5cc006f226c58aff43a",
     "semantic_hash": ""
   },
   "docs/LINEBREAK-20261119.md": {
@@ -3600,9 +3600,9 @@
     "semantic_hash": ""
   },
   "docs/RIGHTS-LEDGER-20261121.md": {
-    "mtime": 1796474829.78,
-    "seen": 1796475884.996468,
-    "ast_hash": "bffdf05298e53b72b2a1ad075e67c7ac",
+    "mtime": 1796509648.05,
+    "seen": 1796652816.887764,
+    "ast_hash": "004957279c671fbf8f258fe12edaaac2",
     "semantic_hash": ""
   },
   "docs/TEACHER-REVIEW-20261121.md": {
@@ -3828,8 +3828,8 @@
     "semantic_hash": ""
   },
   "scripts/qa-student-review.mjs": {
-    "mtime": 1796474906.03,
-    "seen": 1796475884.9963799,
+    "mtime": 1796475892.6,
+    "seen": 1796652816.88765,
     "ast_hash": "a210ba5efb60eb6f05727153df6176de",
     "semantic_hash": ""
   },
@@ -4164,8 +4164,8 @@
     "semantic_hash": ""
   },
   "src/achievement.js": {
-    "mtime": 1796474474.42,
-    "seen": 1796475884.996385,
+    "mtime": 1796475892.61,
+    "seen": 1796652816.887659,
     "ast_hash": "eb02ae5f1d5c8c3a7c97a64572e8770b",
     "semantic_hash": ""
   },
@@ -4248,51 +4248,171 @@
     "semantic_hash": ""
   },
   "src/finale-duel-rules.js": {
-    "mtime": 1796474453.4,
-    "seen": 1796475884.996404,
+    "mtime": 1796475892.62,
+    "seen": 1796652816.887685,
     "ast_hash": "6a6c22af0494b5a9dbb91b402d82d495",
     "semantic_hash": ""
   },
   "src/finale-duel.js": {
-    "mtime": 1796475084.01,
-    "seen": 1796475884.996405,
+    "mtime": 1796475892.62,
+    "seen": 1796652816.8876858,
     "ast_hash": "dad1a30eb5e628ade34f3e29e1214a62",
     "semantic_hash": ""
   },
   "src/story-screens.js": {
-    "mtime": 1796475536.88,
-    "seen": 1796475884.9964318,
+    "mtime": 1796475892.64,
+    "seen": 1796652816.887721,
     "ast_hash": "7e5083859367594d502e800c71ae96c9",
     "semantic_hash": ""
   },
   "src/teacher-dock.js": {
-    "mtime": 1796475536.88,
-    "seen": 1796475884.9964328,
+    "mtime": 1796475892.64,
+    "seen": 1796652816.887722,
     "ast_hash": "e5f69c3dd2e339356338e1a9d8dc58df",
     "semantic_hash": ""
   },
   "tests/finale-duel.test.mjs": {
-    "mtime": 1796474486.74,
-    "seen": 1796475884.996442,
+    "mtime": 1796475892.65,
+    "seen": 1796652816.887733,
     "ast_hash": "5b9b11c7b885c827ed06b7d9a2e1fede",
     "semantic_hash": ""
   },
   "assets/generated/PROMPT-15-car-20261205.txt": {
-    "mtime": 1796474829.77,
-    "seen": 1796475884.9964569,
+    "mtime": 1796475892.43,
+    "seen": 1796652816.88775,
     "ast_hash": "3da492bda51b1bcd47d93080ffed0696",
     "semantic_hash": ""
   },
   "docs/WEAK-FIX-20261205.md": {
-    "mtime": 1796475879.72,
-    "seen": 1796475884.996474,
-    "ast_hash": "29f89700005b2a09c7480f8736e60e9d",
+    "mtime": 1796476078.72,
+    "seen": 1796652816.8877718,
+    "ast_hash": "624d9ded8b2211ad06660253cd45759f",
     "semantic_hash": ""
   },
   "public/assets/visuals/air-car-body-v1.webp": {
-    "mtime": 1796474653.66,
-    "seen": 1796475884.996695,
+    "mtime": 1796475892.59,
+    "seen": 1796652816.888288,
     "ast_hash": "d0c93e4023f4814cd74591cc7fd8aa2a",
+    "semantic_hash": ""
+  },
+  "assets/generated/sfx-wrong-20261206.py": {
+    "mtime": 1796508915.02,
+    "seen": 1796652816.887533,
+    "ast_hash": "11090d3f8c8b20894e50d5de3d132306",
+    "semantic_hash": ""
+  },
+  "docs/QWEN3-TTS-LICENSE.txt": {
+    "mtime": 1796476121.74,
+    "seen": 1796652816.887763,
+    "ast_hash": "08b7213a6b81fa1053e88afc2649697a",
+    "semantic_hash": ""
+  },
+  "docs/reviews/AUDIO-FIX-20261206.md": {
+    "mtime": 1796510414.81,
+    "seen": 1796652816.8877811,
+    "ast_hash": "2ec7c004d49a153b92390b8421abb6b5",
+    "semantic_hash": ""
+  },
+  "docs/reviews/SCORE-20261205.md": {
+    "mtime": 1796509648.05,
+    "seen": 1796652816.8878038,
+    "ast_hash": "2c49b635c33252a4c0f8c9f3af6ce3a6",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/README.md": {
+    "mtime": 1796509648.05,
+    "seen": 1796652816.887809,
+    "ast_hash": "924d72fa3778c4d7798a7444fee80c22",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/chatgpt-plan-pro-20261206.png": {
+    "mtime": 1796509448.73,
+    "seen": 1796652816.8878698,
+    "ast_hash": "f478a5e248141046646e2f568540ff10",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/elevenlabs-plan-creator-20261206-masked.png": {
+    "mtime": 1796509631.29,
+    "seen": 1796652816.887871,
+    "ast_hash": "0d5372535e89086f01bed8c334cdc753",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/google-ai-pro-plan-20261206.png": {
+    "mtime": 1796509448.82,
+    "seen": 1796652816.887872,
+    "ast_hash": "304b42b6244c56e929b589af40a1b93a",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/openai-terms-header-20261206.png": {
+    "mtime": 1796509448.76,
+    "seen": 1796652816.887873,
+    "ast_hash": "cf018b73b1cadca4f41ffcbb3320983d",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/openai-terms-output-ownership-20261206.png": {
+    "mtime": 1796509448.77,
+    "seen": 1796652816.887873,
+    "ast_hash": "72d2a77d605eb577f532cf55c3c131f4",
+    "semantic_hash": ""
+  },
+  "docs/rights-evidence/suno-plan-premier-20261206-masked.png": {
+    "mtime": 1796509631.29,
+    "seen": 1796652816.8878741,
+    "ast_hash": "93d5ebbc0ca29e87c1b4b49ed53eddfe",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/sfx/act-wrong.mp3": {
+    "mtime": 1796508895.73,
+    "seen": 1796652816.8883379,
+    "ast_hash": "a253fb039bc71c9821ed01797a7467f0",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/map-done-lv.mp3": {
+    "mtime": 1796479902.46,
+    "seen": 1796652816.888421,
+    "ast_hash": "c9d32100978cb64a1a9eb69b0a7f2c06",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/map-next-flow-lv.mp3": {
+    "mtime": 1796479902.46,
+    "seen": 1796652816.888426,
+    "ast_hash": "ceb06e2649f9cf5dbc3d2287fbeab5c6",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/stage-climate-lv.mp3": {
+    "mtime": 1796479902.46,
+    "seen": 1796652816.888434,
+    "ast_hash": "2518dfda624bef6fc293424aa3ca687a",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/stage-weight-lv.mp3": {
+    "mtime": 1796479902.47,
+    "seen": 1796652816.888436,
+    "ast_hash": "45b70f3448b8a062f76dc66a6659c8e6",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/story-1-lv.mp3": {
+    "mtime": 1796479902.47,
+    "seen": 1796652816.888438,
+    "ast_hash": "fec29a91d2609f5628524493dd1ce401",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/story-3-lv.mp3": {
+    "mtime": 1796479902.47,
+    "seen": 1796652816.888439,
+    "ast_hash": "1e18226fb1a073bcacec7f28c195b011",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/title-buddy-lv.mp3": {
+    "mtime": 1796479902.47,
+    "seen": 1796652816.8884401,
+    "ast_hash": "9c2f7448f08f68e4a15c59641e9e2297",
+    "semantic_hash": ""
+  },
+  "public/assets/audio/voices/welcome-lv.mp3": {
+    "mtime": 1796479902.47,
+    "seen": 1796652816.888442,
+    "ast_hash": "d9a656982d9bf4152ff5ebcd7f5b2251",
     "semantic_hash": ""
   }
 }
