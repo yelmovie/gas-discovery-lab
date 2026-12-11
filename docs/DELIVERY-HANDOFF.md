@@ -103,3 +103,9 @@
 - 공식 주소 `https://gas-discovery-lab.yelsam.workers.dev/`의 index와 실제 참조 코드·스타일 및 인증서 핵심 파일 14개를 현재 검증 빌드와 SHA256으로 다시 대조하여 모두 일치함을 확인했습니다. 앱이 이미 최신이어서 운영 버전은 유지했습니다.
 - 학교·학년·반·번호·이름은 출력 후 손으로 적는 빈칸입니다. A4 가로 인쇄/PDF와 2400×1697 PNG를 지원하며, 진행 숫자 요약은 표시하지 않고 제목 굵기·획은 PNG에도 적용됩니다. 기존 세 화면·PDF·PNG 검증 근거는 각 인증서 작업 기록에 있습니다.
 - 교사·실기기·수업 검수와 사용자 제공 권리 증빙은 기존 미확인 상태를 유지합니다.
+
+## 좌측 상단 지도 버튼 (2026-12-11)
+
+- 공통 헤더(`src/main.js` `controls()`)에 홈 → 되돌아가기 → 지도 아이콘 버튼. 지도 버튼은 시작·지도 화면을 뺀 이야기·시설·활동·코어·엔딩·인증서에 나오고 기존 `icon('map')`·`icon-button` 모양을 쓴다. 누르면 `navigate({screen:'map'})`(시설·활동에서는 그 시설 앞에 선다).
+- 앱 코드 `7689e4f`, `USE_WT=1 deploy.sh 15nav "15 gas" worker-cfg gas-discovery-lab`로 기존 Worker 버전 `2abe2ebd-6321-4a26-8eb2-84f67caffa1b`에 배포. `cmp.sh 15nav` `src/main.js`·`sw.js`·index MATCH.
+- `npm test` 118/118, `npm run build` 463 files. 운영 주소를 헤드리스 Chrome(`--mute-audio`)으로 1280×720·1024×768·844×390에서 지도·이야기·시설·활동·코어·인증서 확인: 겹침·잘림 0, 지도 화면엔 지도 버튼 없음, 활동·시설·이야기·인증서의 지도 버튼 → `#map`, 홈 → `#home`, 되돌아가기 → 시설. 캡처 `_scratch/nav-buttons-20261211/15/`.
