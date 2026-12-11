@@ -50,16 +50,16 @@ async function solve(stage,task,index){
   if(task.transfer){await page.locator('.weight-transfer .choice-group').waitFor();await tap(button(task.answer));} // 무게 4번 생활 속 예
  }else if(stage.id==='climate'){
   if(task.runStage){await checkpoint('before-mountain');await mountain();}
-  else{const scene=page.locator('.climate-scene');const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await button(task.answer).waitFor();if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.look-again'));}await tap(button(task.answer));}
+  else{await predictFirst(page);const scene=page.locator('.climate-scene');const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await button(task.answer).waitFor();if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.look-again'));}await tap(button(task.answer));}
  }else if(stage.id==='delivery'){
-  if(index===0){await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(button(task.reason));assert.equal(await page.locator('.discovery-result').count(),0);}
+  if(index===0){await predictFirst(page);await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);} // 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
   if(index===3)await drag(page.locator(`[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
   if(index===0){await tap(page.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);}
   await tap(button(task.reason));
  }else{
   const part=id=>page.locator(`.part-card[data-part=${id}]`);
   await tap(part(index===0||index===3?'balloon':'pump'));await tap(part(index===0?'cap':'straight'));await tap(part('nozzle'));await tap(page.locator('.valve-control'));
-  if(index<=2){assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.valve-control .control-state').textContent(),'밸브 열림');assert.equal(await page.locator('.assembly-scene.air-running,.assembly-scene.car-air-running').count(),0);await shot(`engineering-${index+1}-failed`);}
+  if(index<=2){assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.valve-control .control-state').textContent(),'밸브 닫기');assert.equal(await page.locator('.assembly-scene.air-running,.assembly-scene.car-air-running').count(),0);await shot(`engineering-${index+1}-failed`);}
   if(index===0)await tap(part('elbow'));
   if(index===1)await tap(part('elbow'));
   if(index===2){await tap(part('balloon'));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.direction-control'));}
@@ -87,4 +87,4 @@ try{
 finally{await fs.writeFile(OUT+'/student-journey.json',JSON.stringify({errors,log},null,2));await browser.close();}
 
 // 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
-async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice, .delivery-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

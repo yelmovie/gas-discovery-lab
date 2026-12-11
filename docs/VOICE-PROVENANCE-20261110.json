@@ -435,7 +435,8 @@
    "sha256": "38376036f47c35611a40fb94c147d3267163a5c8f3bea51a07c67c2afa2b3e03",
    "format": "mp3 mono 44.1kHz 96kbps; measured -16 LUFS target, peak limiter -1.5 dBFS",
    "createdAt": "2026-11-10",
-   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee"
+   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee",
+   "supersededBy": "2026-12-11: 화면 글을 짧게 바꾸고 같은 루미 목소리로 다시 녹음함. 지금 쓰는 글·파일은 docs/VOICE-FILL-20261118.json의 같은 key(el-retry-climate-1.mp3)"
   },
   {
    "id": "retry-climate-2",
@@ -464,7 +465,8 @@
    "sha256": "51d97cc27c1532cb6c854fd7a82158a388395a54b1706bc3cc5dc6e9256cb65a",
    "format": "mp3 mono 44.1kHz 96kbps; measured -16 LUFS target, peak limiter -1.5 dBFS",
    "createdAt": "2026-11-10",
-   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee"
+   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee",
+   "supersededBy": "2026-12-11: 화면 글을 짧게 바꾸고 같은 루미 목소리로 다시 녹음함. 지금 쓰는 글·파일은 docs/VOICE-FILL-20261118.json의 같은 key(el-retry-climate-2.mp3)"
   },
   {
    "id": "retry-climate-3",
@@ -493,7 +495,8 @@
    "sha256": "27628544ae68a2417ab2c343690498b58965dd63f3e7faa457852f7e63839d80",
    "format": "mp3 mono 44.1kHz 96kbps; measured -16 LUFS target, peak limiter -1.5 dBFS",
    "createdAt": "2026-11-10",
-   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee"
+   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee",
+   "supersededBy": "2026-12-11: 화면 글을 짧게 바꾸고 같은 루미 목소리로 다시 녹음함. 지금 쓰는 글·파일은 docs/VOICE-FILL-20261118.json의 같은 key(el-retry-climate-3.mp3)"
   },
   {
    "id": "retry-climate-4",
@@ -522,7 +525,8 @@
    "sha256": "de314a5792b457e8b60f89c324fb883485e0415c19383a0e0cd2c4a29d8f0fb1",
    "format": "mp3 mono 44.1kHz 96kbps; measured -16 LUFS target, peak limiter -1.5 dBFS",
    "createdAt": "2026-11-10",
-   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee"
+   "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee",
+   "supersededBy": "2026-12-11: 화면 글을 짧게 바꾸고 같은 루미 목소리로 다시 녹음함. 지금 쓰는 글·파일은 docs/VOICE-FILL-20261118.json의 같은 key(el-retry-climate-4.mp3)"
   },
   {
    "id": "retry-delivery-gas",

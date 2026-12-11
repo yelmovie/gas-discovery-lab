@@ -28,7 +28,7 @@ export function renderCertificate(host,navigate){
        <div class="cert-class"><span class="cert-blank school" data-cert-blank="school"></span> 학교 <span class="cert-blank" data-cert-blank="grade"></span> 학년 <span class="cert-blank" data-cert-blank="class"></span> 반 <span class="cert-blank" data-cert-blank="number"></span> 번</div>
        <div class="cert-name">이름 <span class="cert-blank name" data-cert-blank="name"></span></div>
       </div>
-      <p class="cert-award">위 엔지니어는 연구시설에서 증거를 수집하고,<br>직접 제작한 공기 장치로 마을을 복구하였으므로<br>이 인증서를 수여함.</p>
+      <p class="cert-award">위 엔지니어는 연구시설에서 증거를 모으고,<br>직접 만든 공기 장치로 마을을 복구하였으므로<br>이 인증서를 수여함.</p>
       <p class="certificate-ability">탐구 역량: ${escapeHTML(certificateAbility(store.save.ability))}</p>
       <div class="cert-bottom">
        <p class="cert-date"><small>모험을 마친 날</small>${completionDateText(store.save)}</p>

@@ -33,7 +33,7 @@ export function mountClimate(host,task,ctx){
 // 실험 전에 고르는 예상. 값은 산악 의뢰와 같은 bigger·same·smaller를 쓴다.
 const PREDICT={
  temperature:{question:place=>`${place}으로 옮기면 풍선은 어떻게 될까요?`,options:[{value:'bigger',label:'더 커져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 작아져요'}],seen:{bigger:'풍선이 커졌어요',smaller:'풍선이 작아졌어요'}},
- pressure:{question:()=>'피스톤을 꾹 누르면 안에 든 공기가 차지하는 공간은?',options:[{value:'bigger',label:'더 넓어져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 좁아져요'}],seen:{bigger:'공기가 차지하는 공간이 넓어졌어요',smaller:'공기가 차지하는 공간이 좁아졌어요'}}
+ pressure:{question:()=>'피스톤을 꾹 누르면 안에 든 공기가 차지하는 공간은?',options:[{value:'bigger',label:'더 넓어져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 좁아져요'}],seen:{bigger:'공간이 넓어졌어요',smaller:'공간이 좁아졌어요'}}
 };
 function mountClassic(host,task,ctx){
  const draft=ctx.draft||{},baseline=task.baseline??1,predict=PREDICT[task.mode];
@@ -75,8 +75,9 @@ function mountClassic(host,task,ctx){
  function update(){
   const ratio=volumeFor(task.mode,condition),both=validVolumePair(records,task),waiting=predicting();
   const operation=temperature?`병을 ${labels[task.target]}으로 밀어요.`:'피스톤을 아래로 밀어요.';
-  ctx.guide?.(waiting?'예상하기':both?'새 상황에 적용':'조건 바꾸기',waiting?'실험 전에 예상 하나를 골라요.':both?'실험에서 본 것으로 보기를 골라요.':operation,[temperature?'공기의 양과 바깥 압력은 그대로 두고 온도만 바꿔요.':'압력은 누르는 힘의 세기예요. 공기의 양과 온도는 그대로 두고 압력만 바꿔요.','한 가지만 바꾸고 처음과 나중을 비교해요.','막대 길이는 공기가 차지하는 공간을 나타내요.']);
+  ctx.guide?.(waiting?'예상하기':both?'새 상황에 적용':'조건 바꾸기',waiting?'실험 전에 예상 하나를 골라요.':both?'막대를 보고 골라요.':operation,[temperature?'공기의 양과 바깥 압력은 그대로 두고 온도만 바꿔요.':'압력은 누르는 힘의 세기예요. 공기의 양과 온도는 그대로 두고 압력만 바꿔요.','한 가지만 바꾸고 처음과 나중을 비교해요.','막대 길이는 공기가 차지하는 공간을 나타내요.']);
   predictPanel.hidden=!waiting;host.querySelector('.volume-records').hidden=waiting;
+  host.querySelector('.climate-layout').classList.toggle('is-applying',both); // 12-11 T1: 기록이 모이면 조건 이름표·슬라이더 줄을 접고 막대로 푼다
   slider.disabled=waiting||completed;if(waiting)scene.setAttribute('aria-disabled','true');else if(!completed)scene.removeAttribute('aria-disabled');
   scene.dataset.condition=String(condition);scene.dataset.changed=String(condition!==baseline);scene.setAttribute('aria-valuenow',String(condition));scene.setAttribute('aria-valuetext',labels[condition]);slider.setAttribute('aria-valuetext',labels[condition]);
   scene.style.setProperty('--climate-motion',`${350/(ctx.getPlaybackSpeed?.()||1)}ms`);

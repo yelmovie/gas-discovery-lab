@@ -47,6 +47,10 @@
 @keyframes look-bar{from{transform:scaleX(.12)}to{transform:scaleX(1)}}
 .reduce-motion .activity-host .look-again,.reduce-motion .activity-host .look-replay,.reduce-motion .activity-host .look-replay .comparison-track>i{animation:none}
 @media (prefers-reduced-motion:reduce){.activity-host .look-again,.activity-host .look-replay,.activity-host .look-replay .comparison-track>i{animation:none}}
+/* 12-11 T1: 두 기록이 모인 뒤(생활 속 질문·완료)에는 조건 이름표·슬라이더 줄·자리 표시를 접고 막대로 푼다. */
+.activity-host .climate-layout.is-applying :is(.climate-constants,.climate-controls),
+.activity-host .mountain-classic:is([data-phase=compare],[data-phase=complete]) :is(.climate-constants,.mountain-place),
+.activity-host .run-stage[data-phase=compare] :is(.climate-constants,.run-place){display:none}
 .activity-screen .activity-host button.is-next-action,.activity-screen .activity-host button.is-next-action:hover:not(:disabled){background:#fff0cc;border-color:#a67722;color:#143f43;transition:transform .12s,box-shadow .12s}
 .activity-screen .discovery-result{gap:8px;height:auto;min-height:0}
 .activity-screen .discovery-label{font-size:clamp(18px,1.1vw,22px);line-height:1.25}

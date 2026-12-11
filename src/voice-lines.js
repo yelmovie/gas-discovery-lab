@@ -92,25 +92,25 @@ export const voiceLines = [
   {
     "id": "retry-climate-1",
     "speaker": "루미",
-    "text": "따뜻한 곳으로 옮긴 뒤 부피 막대가 길어졌나요, 짧아졌나요? 다시 비교해 보아요.",
+    "text": "따뜻한 곳으로 옮긴 뒤 막대 두 개를 다시 볼까요?",
     "src": "/assets/audio/voices/el-retry-climate-1.mp3"
   },
   {
     "id": "retry-climate-2",
     "speaker": "루미",
-    "text": "차가운 곳으로 옮긴 뒤 부피 막대가 길어졌나요, 짧아졌나요? 다시 비교해 보아요.",
+    "text": "차가운 곳으로 옮긴 뒤 막대 두 개를 다시 볼까요?",
     "src": "/assets/audio/voices/el-retry-climate-2.mp3"
   },
   {
     "id": "retry-climate-3",
     "speaker": "루미",
-    "text": "입구를 막아서 공기는 빠져나가지 못해요. 눌렀을 때 공기가 차지하는 공간을 다시 살펴봐요.",
+    "text": "피스톤을 누른 뒤 막대 두 개를 다시 볼까요?",
     "src": "/assets/audio/voices/el-retry-climate-3.mp3"
   },
   {
     "id": "retry-climate-4",
     "speaker": "루미",
-    "text": "밀봉한 봉지라서 기체는 빠져나가지 않아요. 바깥 압력을 낮췄을 때 부피 막대를 다시 살펴봐요.",
+    "text": "산꼭대기에서 막대 두 개를 다시 볼까요?",
     "src": "/assets/audio/voices/el-retry-climate-4.mp3"
   },
   {

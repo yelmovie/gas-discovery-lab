@@ -39,7 +39,7 @@ export function mountMountainClassic(host,task,ctx){
   if(completed)return;
   if(phase==='predict'){ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.mountain-predict .choice-group');}
   else if(phase==='observe'){ctx.guide?.('봉지 관찰',station==='summit'?'봉지 크기 기록하기를 눌러요.':'산꼭대기 · 낮은 압력을 눌러요.',MOUNTAIN_HINTS);ctx.nextAction?.(station==='summit'?'.mountain-record':'.mountain-stations [data-station="summit"]');}
-  else{ctx.guide?.('새 상황에 적용','두 막대를 비교하고 보기를 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
+  else{ctx.guide?.('새 상황에 적용','막대를 보고 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
  }
  function render(){
   root.dataset.phase=completed?'complete':phase;

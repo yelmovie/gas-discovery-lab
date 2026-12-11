@@ -167,7 +167,7 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   if(completed)return;
   if(phase==='predict'){ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',HINTS);ctx.nextAction?.('.run-predict .choice-group');}
   else if(phase==='run'){ctx.guide?.('산꼭대기로 가기',recordButton.disabled?'방향 버튼으로 산길을 올라요.':'기록 버튼을 눌러 봉지 크기를 남겨요.',HINTS);ctx.nextAction?.(recordButton.disabled?'.run-pad':'.run-record');}
-  else{ctx.guide?.('새 상황에 적용','두 막대를 비교하고 보기를 골라요.',HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
+  else{ctx.guide?.('새 상황에 적용','막대를 보고 골라요.',HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
  }
  function renderCompare(){
   const initial=volumeFor(task.mode,baseline);

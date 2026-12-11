@@ -2,10 +2,10 @@
 import {choices,escapeHTML,announce,shuffle} from '../ui.js';
 import {sound} from '../audio.js';
 
-/** 예상(bigger·same·smaller)과 실제 변화를 한 줄로 견준다. 맞고 틀림을 매기지 않고 본 것을 말한다. */
+/** 예상(bigger·same·smaller)과 실제 변화를 한 줄로 견준다. 맞고 틀림을 매기지 않고 본 것을 말한다(12-11: 짧게 「예상대로/예상과 달리」). */
 export function predictionNote(options,prediction,observed,seen){
  const picked=options.find(o=>o.value===prediction);if(!picked||!seen[observed])return '';
- return prediction===observed?`내 예상 「${picked.label}」 그대로, ${seen[observed]}.`:`내 예상은 「${picked.label}」. 해 보니 ${seen[observed]}.`;
+ return `${prediction===observed?'예상대로':'예상과 달리'} ${seen[observed]}.`;
 }
 /** 틀리면 정답을 말하지 않고 hints를 차례로 보여 준다: 다시 볼 곳 → 비교 단서 → 절반 풀이. 처음 고른 오답 보기마다 그 보기에 맞춘 안내(task.wrongHints)가 있으면 그것을 쓴다.
  * evidence(관찰한 곳 선택자)를 주면 틀린 뒤 lookAgain으로 관찰한 곳에 돌려보낸다. */
