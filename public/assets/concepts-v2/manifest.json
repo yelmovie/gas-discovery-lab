@@ -1,11 +1,11 @@
 {
   "method": "HyperFrames 0.9.26 (films/ 공용 부품 + 편별 데이터, 게임 소품 그림) → FFmpeg",
-  "generated": "2026-11-10",
+  "generated": "2026-12-11",
   "files": [
     {
       "file": "flow.mp4",
-      "bytes": 687048,
-      "sha256": "2d51d4595cc8e94a70dcf4860b9987545fa5f18cf45decbfc04ad48bf716695c",
+      "bytes": 689413,
+      "sha256": "0210b5dc06947fe449a42859f728e0eb04c602a1540947d794cb2a28e03e1bde",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -13,8 +13,8 @@
     },
     {
       "file": "flow.webm",
-      "bytes": 850717,
-      "sha256": "322e4ef35975e956b9846ce7a8137cdb15b2f1fb9475cec082410f0e4884087b",
+      "bytes": 863352,
+      "sha256": "e5a4ec83e1047ff75be8655da86571679e2c35d658e0734bc3e1376c4233a5c2",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -22,13 +22,13 @@
     },
     {
       "file": "flow.webp",
-      "bytes": 54494,
-      "sha256": "41921c71690ef7d7046a5eab39be399fefd48e58bcfaec4fc64652998bc93ed8"
+      "bytes": 52740,
+      "sha256": "7e7b783ab0c2d3cbb7c2ee635ca4b0ec3ad33877bcfd39c8f20c6bbd154fca84"
     },
     {
       "file": "weight.mp4",
-      "bytes": 497041,
-      "sha256": "b9de2f95fee1a63b080a504cfc7139fe2d52d45ff3479206c0b91cf51e655ef8",
+      "bytes": 496142,
+      "sha256": "672e8b5b425e09aca8ed02b716c92f9bcc674a5578a76ceaf13f263c351603fd",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -36,8 +36,8 @@
     },
     {
       "file": "weight.webm",
-      "bytes": 459329,
-      "sha256": "421eb3f02bf525ad87fcf2412b5b33812eb05fef906a48415154b9a9f0ed1d85",
+      "bytes": 475969,
+      "sha256": "a61ce544d1b7abce0165feb6d25d4d4bd4b63d88d0d035a327f98934a7cfef6d",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -45,13 +45,13 @@
     },
     {
       "file": "weight.webp",
-      "bytes": 41818,
-      "sha256": "43b45ff2f4da44e88448fc886d2a0b2a5b95fde5ea95c5e8ef582863a88f96d1"
+      "bytes": 41612,
+      "sha256": "3f5d322ed9290185cf83c1f15f13b2d34e112416bfb41a1f878d52f01045fa3d"
     },
     {
       "file": "temperature.mp4",
-      "bytes": 444930,
-      "sha256": "bd63cf93e4e8ccf06437aa33ae65d0ee730e10c5328124121ce64f9691b174c8",
+      "bytes": 671533,
+      "sha256": "2a2722291a960933fdf4753d695ff42662ba731b2f82e3f7732a580dcee99131",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -59,8 +59,8 @@
     },
     {
       "file": "temperature.webm",
-      "bytes": 362884,
-      "sha256": "37e97a2642d3acf637abf33d19d3416f8ce5a6cdadc1a4638842a677e311cec1",
+      "bytes": 609505,
+      "sha256": "a1ef7c1a5827d76724a92c75007472ce1e302a011bf9a0d0edc0420e2aecb711",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -68,13 +68,13 @@
     },
     {
       "file": "temperature.webp",
-      "bytes": 35838,
-      "sha256": "23568ff781bb3946131c8d114099c958c17020ba57f857bb5ac998677b7b545d"
+      "bytes": 60724,
+      "sha256": "fc7c3ca456c16d922b832f20d22eb7228fd8368b65277b3ffb3614c136475720"
     },
     {
       "file": "pressure.mp4",
-      "bytes": 443732,
-      "sha256": "86db94c0001025a9187c77fddfc824de45acdf486ca922cf115a9b687079cb9a",
+      "bytes": 612379,
+      "sha256": "78199721a361eca6308de9347d5f4aa65003a9dfc41ec7d2980ff516d14616c4",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -82,8 +82,8 @@
     },
     {
       "file": "pressure.webm",
-      "bytes": 408005,
-      "sha256": "7cff88c286257557cb9272cc01c761c8c01d604995f3c5f635bb08a5e3a7ac23",
+      "bytes": 615749,
+      "sha256": "664e14804d70dc0d3efe099720c81feac0d1ea742055df57a2e32929f212364f",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -91,13 +91,13 @@
     },
     {
       "file": "pressure.webp",
-      "bytes": 34414,
-      "sha256": "55bf3dc0b49005faba2376fc01da947e199a87cae15342ef400eff5b3809085a"
+      "bytes": 116796,
+      "sha256": "49e82d0a916c6c32d1294d968029fcdf0dea85d6bd331c4c085c7b59b52fd8a9"
     },
     {
       "file": "nitrogen.mp4",
-      "bytes": 472501,
-      "sha256": "e8f3e8dc8b9c33b83f0fcf29d37c7d5310a6d1dc6ffe885957cdbebd55e57a68",
+      "bytes": 480650,
+      "sha256": "5ec2f569840ece64659f49643599eb53369e54aef40a0610bd22f49d3441a3b3",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -105,8 +105,8 @@
     },
     {
       "file": "nitrogen.webm",
-      "bytes": 443792,
-      "sha256": "f35880e01f275815e2a0051be583a4c4c7b8742e25298be76a4f15b8657f8e21",
+      "bytes": 440582,
+      "sha256": "9b2fac48c9bd373b183942f8c1ccb2c8b7425971ca810b3f3538fc9325b0f72f",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -114,13 +114,13 @@
     },
     {
       "file": "nitrogen.webp",
-      "bytes": 43356,
-      "sha256": "4d6b12508df586489d58fe15f323e35dc75e5a3ad5c2f3d2496119b88cda9357"
+      "bytes": 51488,
+      "sha256": "d56c3e4de06f0dd6c26ca0ae8ff2c9427350bdbf4d5aa8331bd017924ebf7940"
     },
     {
       "file": "oxygen.mp4",
-      "bytes": 491590,
-      "sha256": "d8f2d5a4afd3b74531dac743b0aa37e99bc8aec60979b1ac0fe9ded113a2c5e0",
+      "bytes": 544377,
+      "sha256": "338c37efa03ba3115f9501989991050efb66cfd24adff9c80b5fee8369e16e4c",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -128,8 +128,8 @@
     },
     {
       "file": "oxygen.webm",
-      "bytes": 448698,
-      "sha256": "03bb278ddbc72d875e08a99e94d830e917ff9b5d83824e2ab02f9323725a3f99",
+      "bytes": 555998,
+      "sha256": "8ec62542265864068d155c39e3e55a80b2e3999dad6d2c04dd8c5a4972ea617d",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -137,13 +137,13 @@
     },
     {
       "file": "oxygen.webp",
-      "bytes": 42954,
-      "sha256": "878a9a16ea24c397c9801dd5b21cd7eaf48807b16b1baaf8163085213cc2775b"
+      "bytes": 48200,
+      "sha256": "791975733d03157400a22738d036d6a04dc48b246f28d4d8e4f84649ab1c7496"
     },
     {
       "file": "carbon.mp4",
-      "bytes": 503067,
-      "sha256": "f891eef34823d08e7aee19d81fe2a1da8f6515873a450d3abffe554af88940d0",
+      "bytes": 511905,
+      "sha256": "d1062ee239257bc5a804144e7640648ce93c1077b9424b6da80e88245a4953d8",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -151,8 +151,8 @@
     },
     {
       "file": "carbon.webm",
-      "bytes": 467658,
-      "sha256": "ba0466940143d70a0fc5b00c39cdfd84e5a7d208af6230a5644511f95e3c674b",
+      "bytes": 467693,
+      "sha256": "ee107b1bcfee959f8e86e24067a4b85179943a817fbaf33f7c64f9df41d49d05",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -160,13 +160,13 @@
     },
     {
       "file": "carbon.webp",
-      "bytes": 40018,
-      "sha256": "6879445e1fa407767df627f700d6400630fdeda205802c623302bf0a7f5db36b"
+      "bytes": 39856,
+      "sha256": "a7bd5430a67af1e3cd83c359b5fb1d40652fda293236e98785a5d252c766a574"
     },
     {
       "file": "extinguisher.mp4",
-      "bytes": 459593,
-      "sha256": "135f8adcb189f6746ee579427d2f4b4715dbaa321c4cf60e3fdbab0ea6916ca5",
+      "bytes": 528233,
+      "sha256": "c08eb17f108c58a0411e82a79420cf74c32cbf4b6e7967d2def4fd0e22876b92",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -174,8 +174,8 @@
     },
     {
       "file": "extinguisher.webm",
-      "bytes": 453670,
-      "sha256": "c0aad444f047aa28ac0470e1e21e5b486dd22cd32d2cd0f3d35efb3a4fb1cff9",
+      "bytes": 509940,
+      "sha256": "dc798c9d135f6771aa2c9ea4681d373a107b39163a655c7a1620d561afa97891",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -183,8 +183,8 @@
     },
     {
       "file": "extinguisher.webp",
-      "bytes": 56068,
-      "sha256": "4312836185890d1708096b3ce618f6a45367bf261da396d06a2c7dfcb33605e7"
+      "bytes": 54358,
+      "sha256": "b84e2b3c1e8c5bb2686e3d98fc01c046ca0d23241d4d5f90487c84dccc538261"
     },
     {
       "file": "engineering.mp4",
@@ -211,8 +211,8 @@
     },
     {
       "file": "car.mp4",
-      "bytes": 470404,
-      "sha256": "32c37f072c0ed5405b3623e0addc0bf15dcf618e3e458dc4f25cd333841c47b5",
+      "bytes": 510521,
+      "sha256": "98831a7596c88b57c85606f38a6a386051ff37ca4dc440df29a0c49ea9b6abb8",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -220,8 +220,8 @@
     },
     {
       "file": "car.webm",
-      "bytes": 416492,
-      "sha256": "a967189eedd8fb263bf47a47869b925679ef789a9d29d2d6c32b6c366d7e6f24",
+      "bytes": 428424,
+      "sha256": "a7c044acc25953162ef15b6c0edc2a06e2c4c6a7215aed3fc0ef1663c2b15114",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -229,9 +229,8 @@
     },
     {
       "file": "car.webp",
-      "bytes": 41034,
-      "sha256": "a5350a9fcb6c69efde023243e50f68a8a311039cf224f0dd857bea868d4f237b"
+      "bytes": 44106,
+      "sha256": "46e5839aa97180df0285383767e9ee6419bb93bca2027af3af8be0613938096b"
     }
-  ],
-  "captions": "2026-11-18: mp4·webm에 대사 자막을 영상 안에 입힘(docs/concept-captions-20261118, _shared/caption-motion-20261118/burn.py). 자막 없는 원본은 _scratch/caption-motion-20261118/concepts/15/src/ 보관."
+  ]
 }

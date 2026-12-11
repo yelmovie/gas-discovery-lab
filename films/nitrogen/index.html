@@ -43,15 +43,21 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
     <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
       <div id="cam">
       <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
-      <div class="shadow" style="left:330px;top:790px;width:160px"></div><div class="shadow" style="left:1060px;top:745px;width:340px"></div>
-      <div class="obj" id="tank" style="left:300px;top:380px;width:220px;height:420px;"><svg viewBox="0 0 220 420" width="220" height="420"><rect x="30" y="60" width="160" height="350" rx="70" fill="#1f6f6c" stroke="#123f3d" stroke-width="8"/><rect x="88" y="14" width="44" height="54" rx="10" fill="#c98a1c" stroke="#7a520c" stroke-width="6"/><text x="110" y="270" text-anchor="middle" font-family="NanumSquareNeo" font-size="74" fill="#fff">N₂</text></svg></div>
-      <div class="obj" id="packet" style="left:1000px;top:300px;width:460px;height:460px;"><img src="assets/prop-packet.webp" alt=""></div>
-      <div class="obj" id="shield" style="left:960px;top:250px;width:540px;height:560px;z-index:2"><svg viewBox="0 0 540 560" width="540" height="560"><path id="shieldpath" d="M270 20 L510 110 V280 Q495 470 270 540 Q45 470 30 280 V110 Z" fill="none" stroke="#2a8f8a" stroke-width="12" stroke-dasharray="1700" stroke-dashoffset="1700" stroke-linejoin="round"/></svg></div>
-      <svg class="flow" viewBox="0 0 1920 1080"><path id="hose" d="M410 390 C 560 250, 860 250, 1080 430" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="hose-head" d="M1040 408 L1084 434 L1048 466" stroke="#2a8f8a" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
-      <div class="anchor" id="tag0" style="position:absolute;left:740px;top:290px;width:0;height:0;opacity:0;z-index:5"><div class="tag">질소 넣기</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:410px;top:370px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">쉽게 반응하지 않음</div></div>
-      <div class="anchor" id="tag2" style="position:absolute;left:1230px;top:250px;width:0;height:0;opacity:0;z-index:5"><div class="tag">식품 포장</div></div>
-      <div class="note" id="n1" style="left:560px;top:520px;opacity:0;z-index:5">질소는 다른 물질과<br>쉽게 반응하지 않아요</div>
+      <div class="shadow" style="left:1110px;top:745px;width:320px"></div>
+      <div class="obj" id="oxygen" style="left:170px;top:330px;width:215px;height:284px;z-index:2"><img src="assets/gas-oxygen-v1.webp" alt=""></div>
+      <div class="obj" id="oxygen-name" style="left:110px;top:630px;width:335px;height:56px;z-index:2"><div style="text-align:center;font-size:42px;line-height:56px">산소</div></div>
+      <div class="obj" id="nitrogen" style="left:420px;top:330px;width:215px;height:284px;z-index:2"><img src="assets/gas-nitrogen-v1.webp" alt=""></div>
+      <div class="obj" id="nitrogen-name" style="left:360px;top:630px;width:335px;height:56px;z-index:2"><div style="text-align:center;font-size:42px;line-height:56px">질소</div></div>
+      <div class="obj" id="carbon" style="left:670px;top:330px;width:215px;height:284px;z-index:2"><img src="assets/gas-carbon-v1.webp" alt=""></div>
+      <div class="obj" id="carbon-name" style="left:610px;top:630px;width:335px;height:56px;z-index:2"><div style="text-align:center;font-size:42px;line-height:56px">이산화 탄소</div></div>
+      <div class="obj" id="pickN" style="left:390px;top:300px;width:275px;height:420px;opacity:0;z-index:1"><div style="width:100%;height:100%;border-radius:30px;border:8px solid #2a8f8a;background:#d6ebe4"></div></div>
+      <div class="obj" id="packet" style="left:1060px;top:320px;width:420px;height:420px;"><img src="assets/prop-packet.webp" alt=""></div>
+      <div class="obj" id="shield" style="left:1020px;top:280px;width:500px;height:518px;z-index:2"><svg viewBox="0 0 540 560" width="500" height="518"><path id="shieldpath" d="M270 20 L510 110 V280 Q495 470 270 540 Q45 470 30 280 V110 Z" fill="none" stroke="#2a8f8a" stroke-width="12" stroke-dasharray="1700" stroke-dashoffset="1700" stroke-linejoin="round"/></svg></div>
+      <svg class="flow" viewBox="0 0 1920 1080"><path id="hose" d="M560 340 C 700 180, 950 190, 1090 410" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="hose-head" d="M1050 388 L1090 410 L1086 364" stroke="#2a8f8a" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
+      <div class="anchor" id="tag0" style="position:absolute;left:1270px;top:310px;width:0;height:0;opacity:0;z-index:5"><div class="tag">질소 넣기</div></div>
+      <div class="anchor" id="tag1" style="position:absolute;left:527px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">쉽게 반응하지 않음</div></div>
+      <div class="anchor" id="tag2" style="position:absolute;left:1680px;top:480px;width:0;height:0;opacity:0;z-index:5"><div class="tag">식품 포장</div></div>
+      
       </div>
       <div class="paper-edge"><i style="top:150px"></i><i style="top:330px"></i><i style="top:510px"></i><i style="top:690px"></i><i style="top:870px"></i></div>
       <div class="question" id="q"><b>?</b><span><span class="w">과자 </span><span class="w">봉지에 </span><span class="w">왜 </span><span class="w">질소를 </span><span class="w">넣을까? </span></span></div>
@@ -67,17 +73,20 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       tl.fromTo("#tag1",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},5.1);
       tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
       tl.fromTo("#tag2",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
-      tl.fromTo("#n1",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},4.6);
-      tl.fromTo("#n1",{"opacity":1},{"opacity":0,"duration":0.2,"ease":"power2.in","immediateRender":false},7.7);
-      tl.fromTo("#hose",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},1.5);
-      tl.fromTo('#hose',{strokeDashoffset:0},{"strokeDashoffset":-638,"duration":2.9000000000000004,"ease":"none"},1.5);
-      tl.fromTo("#hose-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},1.7);
+      tl.fromTo("#hose",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},1.6);
+      tl.fromTo('#hose',{strokeDashoffset:0},{"strokeDashoffset":-616,"duration":2.8000000000000003,"ease":"none"},1.6);
+      tl.fromTo("#hose-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},1.8);
       tl.fromTo("#hose",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},4.3);
       tl.fromTo("#hose-head",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},4.3);
+      tl.fromTo("#pickN",{"opacity":0},{"opacity":1,"duration":0.35,"ease":"power1.out"},1);
+      tl.fromTo("#oxygen",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut"},1.2);
+      tl.fromTo("#oxygen-name",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut"},1.2);
+      tl.fromTo("#carbon",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut"},1.2);
+      tl.fromTo("#carbon-name",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut"},1.2);
       tl.fromTo("#packet",{"scale":0.92},{"scale":1,"duration":1.6,"ease":"power2.out"},1.9);
       tl.fromTo("#shieldpath",{"strokeDashoffset":1700},{"strokeDashoffset":0,"duration":1.2,"ease":"power2.inOut"},8.4);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":116,"y":-94,"scale":1.15,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":116,"y":-94,"scale":1.15},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
+      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":137,"y":-35,"scale":1.15,"duration":0.75,"ease":"power2.inOut"},4.9);
+      tl.fromTo("#cam",{"x":137,"y":-35,"scale":1.15},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
       tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
       tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
       tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);

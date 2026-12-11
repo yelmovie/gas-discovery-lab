@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <title>세게 누르면 공기의 부피는?</title>
+    <title>누르는 힘이 바뀌면 공기의 부피는?</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
 /* 기체 도시 대작전 개념영상 공용 부품 — "실험 노트" 판형. 앱 색(청록·크림·금색)과 나눔스퀘어 네오 글꼴을 쓴다. */
@@ -44,19 +44,24 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       <div id="cam">
       <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
       
-      <div class="obj" id="air" style="left:1246px;top:560px;width:168px;height:202px;"><div style="width:100%;height:100%;background:#7cc6bf;opacity:.55;border-radius:4px"></div></div>
-      <div class="obj" id="chamber" style="left:1180px;top:380px;width:300px;height:450px;z-index:1"><img src="assets/pressure-chamber-v1.webp" alt=""></div>
-      <div class="obj" id="plunger" style="left:1180px;top:155px;width:300px;height:450px;z-index:2"><img src="assets/pressure-plunger-v1.webp" alt=""></div>
-      <div class="obj" id="press" style="left:1290px;top:20px;width:80px;height:120px;opacity:0;z-index:3"><svg viewBox="0 0 80 120" width="80" height="120"><path d="M40 6 V100 M12 72 L40 106 L68 72" stroke="#c98a1c" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="obj" id="room" style="left:400px;top:200px;width:1120px;height:620px;"><div style="position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;border:6px solid #1f6f6c;box-shadow:0 10px 0 #1f6f6c2e;background:#fffdf3"><img id="room-img" src="assets/climate-room-v1.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover"></div></div>
+      <div class="obj" id="mountain" style="left:400px;top:200px;width:1120px;height:620px;opacity:0"><div style="position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;border:6px solid #1f6f6c;box-shadow:0 10px 0 #1f6f6c2e;background:#fffdf3"><img id="mountain-img" src="assets/mountain-backdrop.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover"></div></div>
+      <div class="obj" id="air" style="left:893px;top:574px;width:134px;height:162px;"><div style="width:100%;height:100%;background:#7cc6bf;opacity:.55;border-radius:4px"></div></div>
+      <div class="obj" id="chamber" style="left:840px;top:430px;width:240px;height:360px;z-index:1"><img src="assets/pressure-chamber-v1.webp" alt=""></div>
+      <div class="obj" id="plunger" style="left:840px;top:250px;width:240px;height:360px;z-index:2"><img src="assets/pressure-plunger-v1.webp" alt=""></div>
+      <div class="obj" id="start" style="left:893px;top:554px;width:380px;height:40px;opacity:0;z-index:3"><div style="position:relative;height:100%"><div style="position:absolute;left:0;top:17px;width:200px;border-top:6px dashed #1f6f6c"></div><div style="position:absolute;left:208px;top:0;padding:0 14px;font-size:30px;line-height:40px;background:#fffdf3;border-radius:20px;color:#1f6f6c">처음 높이</div></div></div>
+      <div class="obj" id="press" style="left:1100px;top:236px;width:80px;height:120px;opacity:0;z-index:3"><svg viewBox="0 0 80 120" width="80" height="120"><path d="M40 6 V100 M12 72 L40 106 L68 72" stroke="#c98a1c" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="obj" id="bagA" style="left:830px;top:420px;width:260px;height:313px;opacity:0;z-index:2"><img src="assets/bag-normal.webp" alt=""></div>
+      <div class="obj" id="bagB" style="left:793px;top:342px;width:334px;height:391px;opacity:0;z-index:2"><img src="assets/bag-puffed.webp" alt=""></div>
       <svg class="flow" viewBox="0 0 1920 1080"></svg>
-      <div class="anchor" id="tag0" style="position:absolute;left:1080px;top:640px;width:0;height:0;opacity:0;z-index:5"><div class="tag">같은 양</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:1500px;top:170px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">누르는 힘</div></div>
-      <div class="anchor" id="tag2" style="position:absolute;left:1080px;top:640px;width:0;height:0;opacity:0;z-index:5"><div class="tag">부피 변화</div></div>
-      <div class="note" id="n0" style="left:260px;top:420px;opacity:0;z-index:5">공기가 새지 않아요<br>기체의 양은 같아요</div>
+      <div class="anchor" id="tag0" style="position:absolute;left:1250px;top:640px;width:0;height:0;opacity:0;z-index:5"><div class="tag">같은 양</div></div>
+      <div class="anchor" id="tag1" style="position:absolute;left:1330px;top:330px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">누르는 힘</div></div>
+      <div class="anchor" id="tag2" style="position:absolute;left:1300px;top:330px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">낮은 압력</div></div>
+      
       </div>
       <div class="paper-edge"><i style="top:150px"></i><i style="top:330px"></i><i style="top:510px"></i><i style="top:690px"></i><i style="top:870px"></i></div>
-      <div class="question" id="q"><b>?</b><span><span class="w">세게 </span><span class="w">누르면 </span><span class="w">공기의 </span><span class="w">부피는? </span></span></div>
-      <div id="conclusion" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0"><div class="conclusion">세게 누르면 <em>부피</em>가 줄어요</div></div>
+      <div class="question" id="q"><b>?</b><span><span class="w">누르는 </span><span class="w">힘이 </span><span class="w">바뀌면 </span><span class="w">공기의 </span><span class="w">부피는? </span></span></div>
+      <div id="conclusion" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0"><div class="conclusion">압력이 높으면 <em>부피</em>가 줄고, 낮으면 커져요</div></div>
       <div class="soli" id="soli" style="opacity:0"><img src="assets/soli.svg" alt=""></div>
     </div>
     <script>
@@ -68,17 +73,23 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       tl.fromTo("#tag1",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},5.1);
       tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
       tl.fromTo("#tag2",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
-      tl.fromTo("#n0",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},1.6);
-      tl.fromTo("#n0",{"opacity":1},{"opacity":0,"duration":0.2,"ease":"power2.in","immediateRender":false},3.7);
       tl.fromTo("#press",{"opacity":0,"y":-20},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},4.3);
-      tl.fromTo("#plunger",{"y":0},{"y":77,"duration":1.8,"ease":"power2.inOut"},4.7);
-      tl.fromTo("#press",{"y":0},{"y":77,"duration":1.8,"ease":"power2.inOut","immediateRender":false},4.7);
+      tl.fromTo("#plunger",{"y":0},{"y":62,"duration":1.8,"ease":"power2.inOut"},4.7);
+      tl.fromTo("#press",{"y":0},{"y":62,"duration":1.8,"ease":"power2.inOut","immediateRender":false},4.7);
       tl.fromTo("#air",{"scaleY":1,"transformOrigin":"50% 100%"},{"scaleY":0.62,"duration":1.8,"ease":"power2.inOut"},4.7);
-      tl.fromTo("#press",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power1.in","immediateRender":false},8.1);
-      tl.fromTo("#plunger",{"y":77},{"y":0,"duration":1.8,"ease":"power2.inOut","immediateRender":false},8.3);
-      tl.fromTo("#air",{"scaleY":0.62,"transformOrigin":"50% 100%"},{"scaleY":1,"duration":1.8,"ease":"power2.inOut","immediateRender":false},8.3);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-384,"y":-3,"scale":1.15,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":-384,"y":-3,"scale":1.15},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
+      tl.fromTo("#start",{"opacity":0},{"opacity":1,"duration":0.4,"ease":"power1.out"},5);
+      tl.fromTo("#press",{"opacity":1},{"opacity":0,"duration":0.35,"ease":"power1.in","immediateRender":false},8);
+      tl.fromTo("#start",{"opacity":1},{"opacity":0,"duration":0.35,"ease":"power1.in","immediateRender":false},8);
+      tl.fromTo("#plunger",{"opacity":1},{"opacity":0,"duration":0.35,"ease":"power1.in","immediateRender":false},8);
+      tl.fromTo("#chamber",{"opacity":1},{"opacity":0,"duration":0.35,"ease":"power1.in"},8);
+      tl.fromTo("#air",{"opacity":1},{"opacity":0,"duration":0.35,"ease":"power1.in","immediateRender":false},8);
+      tl.fromTo("#mountain",{"opacity":0},{"opacity":1,"duration":0.6,"ease":"power1.inOut"},8.1);
+      tl.fromTo("#bagA",{"opacity":0,"y":20},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},8.5);
+      tl.fromTo("#bagB",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},9.3);
+      tl.fromTo("#bagA",{"opacity":1},{"opacity":0,"duration":0.1,"ease":"none","immediateRender":false},9.6);
+      tl.fromTo("#bagB",{"scale":0.78,"transformOrigin":"50% 100%"},{"scale":1,"duration":1.6,"ease":"power2.inOut","immediateRender":false},9.3);
+      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-144,"y":-29,"scale":1.15,"duration":0.75,"ease":"power2.inOut"},4.9);
+      tl.fromTo("#cam",{"x":-144,"y":-29,"scale":1.15},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
       tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
       tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
       tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);

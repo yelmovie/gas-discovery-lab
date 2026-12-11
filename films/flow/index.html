@@ -45,12 +45,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
       <div class="shadow" style="left:190px;top:720px;width:300px"></div><div class="shadow" style="left:1290px;top:700px;width:300px"></div>
       <div class="obj" id="pump" style="left:150px;top:360px;width:380px;height:380px;"><img src="assets/prop-pump.webp" alt=""></div>
-      <div class="obj" id="pipe" style="left:470px;top:150px;width:800px;height:800px;"><img src="assets/pipe-straight-v1.webp" alt=""></div>
+      <div class="obj" id="pipeA" style="left:470px;top:355px;width:390px;height:390px;"><img src="assets/pipe-straight-v1.webp" alt=""></div>
+      <div class="obj" id="pipeB" style="left:850px;top:355px;width:390px;height:390px;"><img src="assets/pipe-straight-v1.webp" alt=""></div>
+      <div class="obj" id="leak" style="left:830px;top:380px;width:260px;height:113px;opacity:0;z-index:3"><img src="assets/air-gust-v1.webp" alt=""></div>
       <div class="obj" id="rotor" style="left:1306px;top:329px;width:269px;height:294px;z-index:2"><img src="assets/fan-rotor-v1.webp" alt=""></div>
       <div class="obj" id="housing" style="left:1230px;top:300px;width:420px;height:420px;"><img src="assets/fan-housing-v1.webp" alt=""></div>
-      <svg class="flow" viewBox="0 0 1920 1080"><path id="f0" d="M545 550 L800 550" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="f1" d="M545 550 L1240 550" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="f1-head" d="M1205 518 L1244 550 L1205 582" stroke="#2a8f8a" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
+      <svg class="flow" viewBox="0 0 1920 1080"><path id="f0" d="M545 550 L840 550" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="f1" d="M545 550 L1240 550" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="f1-head" d="M1205 518 L1244 550 L1205 582" stroke="#2a8f8a" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
       <div class="anchor" id="tag0" style="position:absolute;left:340px;top:370px;width:0;height:0;opacity:0;z-index:5"><div class="tag">공기 보내기</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:880px;top:480px;width:0;height:0;opacity:0;z-index:5"><div class="tag">관을 따라 이동</div></div>
+      <div class="anchor" id="tag1" style="position:absolute;left:1045px;top:470px;width:0;height:0;opacity:0;z-index:5"><div class="tag">관을 따라 이동</div></div>
       <div class="anchor" id="tag2" style="position:absolute;left:1440px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">팬 돌리기</div></div>
       
       </div>
@@ -69,17 +71,22 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
       tl.fromTo("#tag2",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
       tl.fromTo("#f0",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},2);
-      tl.fromTo('#f0',{strokeDashoffset:0},{"strokeDashoffset":-528,"duration":2.4000000000000004,"ease":"none"},2);
-      tl.fromTo("#f0",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},4.3);
-      tl.fromTo("#f1",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},4.2);
-      tl.fromTo('#f1',{strokeDashoffset:0},{"strokeDashoffset":-1716,"duration":7.8,"ease":"none"},4.2);
-      tl.fromTo("#f1-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},4.4);
+      tl.fromTo('#f0',{strokeDashoffset:0},{"strokeDashoffset":-660,"duration":3,"ease":"none"},2);
+      tl.fromTo("#f0",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},4.9);
+      tl.fromTo("#f1",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},5.4);
+      tl.fromTo('#f1',{strokeDashoffset:0},{"strokeDashoffset":-1452,"duration":6.6,"ease":"none"},5.4);
+      tl.fromTo("#f1-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},5.6000000000000005);
+      tl.fromTo("#pipeB",{"rotation":90},{"rotation":90,"duration":0.01,"ease":"power2.inOut"},0);
       tl.fromTo("#pump",{"scaleY":1,"transformOrigin":"50% 100%"},{"scaleY":0.94,"duration":0.3,"ease":"power2.in"},1.7);
       tl.fromTo("#pump",{"scaleY":0.94,"transformOrigin":"50% 100%"},{"scaleY":1,"duration":0.45,"ease":"back.out(2)","immediateRender":false},2);
-      tl.fromTo("#rotor",{"rotation":0},{"rotation":130,"duration":1.1,"ease":"power2.in"},7);
-      tl.fromTo("#rotor",{"rotation":130},{"rotation":1534,"duration":3.9,"ease":"none","immediateRender":false},8.1);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-276,"y":-119,"scale":1.22,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":-276,"y":-119,"scale":1.22},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
+      tl.fromTo("#leak",{"opacity":0,"x":-40,"y":30,"rotation":-30},{"opacity":1,"x":0,"y":0,"rotation":-30,"duration":0.7,"ease":"power2.out"},2.5);
+      tl.fromTo("#leak",{"x":0,"y":0,"rotation":-30},{"x":30,"y":-24,"rotation":-30,"duration":1.4,"ease":"sine.inOut","immediateRender":false},3.2);
+      tl.fromTo("#pipeB",{"rotation":90},{"rotation":0,"duration":0.55,"ease":"back.out(1.4)","immediateRender":false},4.7);
+      tl.fromTo("#leak",{"opacity":1},{"opacity":0,"duration":0.3,"ease":"power1.in","immediateRender":false},4.9);
+      tl.fromTo("#rotor",{"rotation":0},{"rotation":130,"duration":1.1,"ease":"power2.in"},7.4);
+      tl.fromTo("#rotor",{"rotation":130},{"rotation":1389.9999999999998,"duration":3.4999999999999996,"ease":"none","immediateRender":false},8.5);
+      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-122,"y":-115,"scale":1.2,"duration":0.75,"ease":"power2.inOut"},4.1);
+      tl.fromTo("#cam",{"x":-122,"y":-115,"scale":1.2},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
       tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
       tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
       tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);

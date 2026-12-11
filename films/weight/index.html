@@ -43,15 +43,18 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
     <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
       <div id="cam">
       <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
-      <div class="shadow" style="left:250px;top:570px;width:260px"></div>
-      <div class="obj" id="scale" style="left:680px;top:280px;width:560px;height:560px;"><img src="assets/prop-scale.webp" alt=""></div>
-      <div class="obj" id="jar" style="left:810px;top:226px;width:300px;height:341px;opacity:0"><img src="assets/air-jar-v2.webp" alt=""></div>
-      <div class="obj" id="pump" style="left:210px;top:250px;width:340px;height:340px;"><img src="assets/prop-pump.webp" alt=""></div>
-      <div class="obj" id="readout" style="left:1330px;top:360px;width:380px;height:150px;"><div class="readout" style="width:100%;height:100%"><span id="r0">0.0 g</span><span id="r1" style="opacity:0">151.6 g</span><span id="r2" style="opacity:0">154.8 g</span><span id="r3" style="opacity:0">150.0 g</span></div></div>
-      <svg class="flow" viewBox="0 0 1920 1080"><path id="fin" d="M520 332 C 680 220, 840 170, 952 208" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="fin-head" d="M915 186 L955 210 L920 240" stroke="#2a8f8a" stroke-width="16" stroke-linejoin="round" opacity="0"/><path id="fout" d="M972 202 C 1010 130, 1090 110, 1180 116" stroke="#c98a1c" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="fout-head" d="M1146 90 L1184 116 L1146 142" stroke="#c98a1c" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
-      <div class="anchor" id="tag0" style="position:absolute;left:1520px;top:350px;width:0;height:0;opacity:0;z-index:5"><div class="tag">영점 맞추기</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:1520px;top:350px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">공기 넣기</div></div>
-      <div class="anchor" id="tag2" style="position:absolute;left:1520px;top:350px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">기체의 무게</div></div>
+      
+      <div class="obj" id="scale" style="left:560px;top:300px;width:560px;height:560px;"><img src="assets/prop-scale.webp" alt=""></div>
+      <div class="obj" id="jar" style="left:690px;top:246px;width:300px;height:341px;opacity:0"><img src="assets/air-jar-v2.webp" alt=""></div>
+      <div class="obj" id="puffIn" style="left:570px;top:205px;width:240px;height:104px;opacity:0;z-index:3"><img src="assets/air-gust-v1.webp" alt=""></div>
+      <div class="obj" id="puffOut" style="left:870px;top:215px;width:240px;height:104px;opacity:0;z-index:3"><img src="assets/air-gust-v1.webp" alt=""></div>
+      <div class="obj" id="readout" style="left:1240px;top:330px;width:440px;height:150px;"><div class="readout" id="rbox" style="width:100%;height:100%"><span id="r0">0.64 g</span><span id="r1" style="opacity:0">0.00 g</span><span id="r2" style="opacity:0">150.24 g</span><span id="r3" style="opacity:0">150.32 g</span><span id="r4" style="opacity:0">150.40 g</span><span id="r5" style="opacity:0">150.32 g</span><span id="r6" style="opacity:0">150.24 g</span><span id="r7" style="opacity:0">150.16 g</span></div></div>
+      <div class="obj" id="meter" style="left:1240px;top:510px;width:440px;height:60px;opacity:0"><div style="display:flex;align-items:center;gap:8px;height:100%;font-size:38px"><span style="margin-right:10px">공기</span><i id="c0" style="flex:1;height:34px;border-radius:8px;background:#2a8f8a"></i><i id="c1" style="flex:1;height:34px;border-radius:8px;background:#2a8f8a"></i><i id="c2" style="flex:1;height:34px;border-radius:8px;background:#2a8f8a"></i><i id="c3" style="flex:1;height:34px;border-radius:8px;background:#dbe6dc"></i><i id="c4" style="flex:1;height:34px;border-radius:8px;background:#dbe6dc"></i><i id="c5" style="flex:1;height:34px;border-radius:8px;background:#dbe6dc"></i><i id="c6" style="flex:1;height:34px;border-radius:8px;background:#dbe6dc"></i><i id="c7" style="flex:1;height:34px;border-radius:8px;background:#dbe6dc"></i></div></div>
+      <div class="obj" id="diff" style="left:1340px;top:600px;width:240px;height:80px;opacity:0"><div style="position:relative;width:100%;height:100%;border-radius:20px;background:#fffdf3;border:5px solid #c98a1c;font-size:48px;display:grid;place-items:center"><span id="d0" style="position:absolute">+0.16 g</span><span id="d1" style="position:absolute;opacity:0">−0.24 g</span></div></div>
+      <svg class="flow" viewBox="0 0 1920 1080"></svg>
+      <div class="anchor" id="tag0" style="position:absolute;left:1460px;top:320px;width:0;height:0;opacity:0;z-index:5"><div class="tag">0점 맞추기</div></div>
+      <div class="anchor" id="tag1" style="position:absolute;left:500px;top:330px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">공기 넣기</div></div>
+      <div class="anchor" id="tag2" style="position:absolute;left:1460px;top:320px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">기체의 무게</div></div>
       
       </div>
       <div class="paper-edge"><i style="top:150px"></i><i style="top:330px"></i><i style="top:510px"></i><i style="top:690px"></i><i style="top:870px"></i></div>
@@ -68,25 +71,47 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       tl.fromTo("#tag1",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},5.1);
       tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
       tl.fromTo("#tag2",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
-      tl.fromTo("#fin",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},4.3);
-      tl.fromTo('#fin',{strokeDashoffset:0},{"strokeDashoffset":-748,"duration":3.4000000000000004,"ease":"none"},4.3);
-      tl.fromTo("#fin-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},4.5);
-      tl.fromTo("#fin",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},7.6);
-      tl.fromTo("#fin-head",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},7.6);
-      tl.fromTo("#fout",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},8.3);
-      tl.fromTo('#fout',{strokeDashoffset:0},{"strokeDashoffset":-550,"duration":2.5,"ease":"none"},8.3);
-      tl.fromTo("#fout-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},8.5);
-      tl.fromTo("#fout",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},10.7);
-      tl.fromTo("#fout-head",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},10.7);
-      tl.fromTo("#jar",{"y":-240,"opacity":0},{"y":0,"opacity":1,"duration":0.8,"ease":"power3.out"},1.2);
-      tl.fromTo("#r0",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in"},2.1);
-      tl.fromTo("#r1",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},2.18);
-      tl.fromTo("#r1",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},6);
-      tl.fromTo("#r2",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},6.08);
-      tl.fromTo("#r2",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},9.6);
-      tl.fromTo("#r3",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},9.68);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-302,"y":-16,"scale":1.18,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":-302,"y":-16,"scale":1.18},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
+      tl.fromTo("#r0",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in"},1.6);
+      tl.fromTo("#r1",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},1.6800000000000002);
+      tl.fromTo("#jar",{"y":-240,"opacity":0},{"y":0,"opacity":1,"duration":0.8,"ease":"power3.out"},2);
+      tl.fromTo("#r1",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},2.8);
+      tl.fromTo("#r2",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},2.88);
+      tl.fromTo("#meter",{"opacity":0},{"opacity":1,"duration":0.4,"ease":"power1.out"},2.9);
+      tl.fromTo("#puffIn",{"opacity":0,"x":-40,"y":-10,"rotation":14},{"opacity":1,"x":0,"y":0,"rotation":14,"duration":0.55,"ease":"power2.out"},4.4);
+      tl.fromTo("#puffIn",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power1.in","immediateRender":false},4.95);
+      tl.fromTo("#c3",{"backgroundColor":"#dbe6dc"},{"backgroundColor":"#2a8f8a","duration":0.2,"ease":"none"},4.7);
+      tl.fromTo("#r2",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},4.75);
+      tl.fromTo("#r3",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},4.83);
+      tl.fromTo("#rbox",{"backgroundColor":"#2f8a7f"},{"backgroundColor":"#163f42","duration":0.6,"ease":"power1.out"},4.75);
+      tl.fromTo("#puffIn",{"opacity":0,"x":-40,"y":-10,"rotation":14},{"opacity":1,"x":0,"y":0,"rotation":14,"duration":0.55,"ease":"power2.out","immediateRender":false},5.3);
+      tl.fromTo("#puffIn",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power1.in","immediateRender":false},5.85);
+      tl.fromTo("#c4",{"backgroundColor":"#dbe6dc"},{"backgroundColor":"#2a8f8a","duration":0.2,"ease":"none"},5.6);
+      tl.fromTo("#r3",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},5.6499999999999995);
+      tl.fromTo("#r4",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},5.7299999999999995);
+      tl.fromTo("#rbox",{"backgroundColor":"#2f8a7f"},{"backgroundColor":"#163f42","duration":0.6,"ease":"power1.out","immediateRender":false},5.6499999999999995);
+      tl.fromTo("#puffOut",{"opacity":0,"x":0,"y":0,"rotation":-16},{"opacity":1,"x":40,"y":-12,"rotation":-16,"duration":0.55,"ease":"power2.out"},8.4);
+      tl.fromTo("#puffOut",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power1.in","immediateRender":false},8.950000000000001);
+      tl.fromTo("#c4",{"backgroundColor":"#2a8f8a"},{"backgroundColor":"#dbe6dc","duration":0.2,"ease":"none","immediateRender":false},8.700000000000001);
+      tl.fromTo("#r4",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},8.75);
+      tl.fromTo("#r5",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},8.83);
+      tl.fromTo("#rbox",{"backgroundColor":"#2f8a7f"},{"backgroundColor":"#163f42","duration":0.6,"ease":"power1.out","immediateRender":false},8.75);
+      tl.fromTo("#puffOut",{"opacity":0,"x":0,"y":0,"rotation":-16},{"opacity":1,"x":40,"y":-12,"rotation":-16,"duration":0.55,"ease":"power2.out","immediateRender":false},9.1);
+      tl.fromTo("#puffOut",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power1.in","immediateRender":false},9.65);
+      tl.fromTo("#c3",{"backgroundColor":"#2a8f8a"},{"backgroundColor":"#dbe6dc","duration":0.2,"ease":"none","immediateRender":false},9.4);
+      tl.fromTo("#r5",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},9.45);
+      tl.fromTo("#r6",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},9.53);
+      tl.fromTo("#rbox",{"backgroundColor":"#2f8a7f"},{"backgroundColor":"#163f42","duration":0.6,"ease":"power1.out","immediateRender":false},9.45);
+      tl.fromTo("#puffOut",{"opacity":0,"x":0,"y":0,"rotation":-16},{"opacity":1,"x":40,"y":-12,"rotation":-16,"duration":0.55,"ease":"power2.out","immediateRender":false},9.8);
+      tl.fromTo("#puffOut",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power1.in","immediateRender":false},10.350000000000001);
+      tl.fromTo("#c2",{"backgroundColor":"#2a8f8a"},{"backgroundColor":"#dbe6dc","duration":0.2,"ease":"none"},10.100000000000001);
+      tl.fromTo("#r6",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in","immediateRender":false},10.15);
+      tl.fromTo("#r7",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},10.23);
+      tl.fromTo("#rbox",{"backgroundColor":"#2f8a7f"},{"backgroundColor":"#163f42","duration":0.6,"ease":"power1.out","immediateRender":false},10.15);
+      tl.fromTo("#diff",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},6);
+      tl.fromTo("#d0",{"opacity":1},{"opacity":0,"duration":0.15,"ease":"power1.in"},10.3);
+      tl.fromTo("#d1",{"opacity":0},{"opacity":1,"duration":0.25,"ease":"power1.out"},10.38);
+      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-246,"y":-14,"scale":1.16,"duration":0.75,"ease":"power2.inOut"},4.9);
+      tl.fromTo("#cam",{"x":-246,"y":-14,"scale":1.16},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
       tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
       tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
       tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);

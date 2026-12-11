@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
-    <title>소화기에 이산화탄소를 쓰는 까닭은?</title>
+    <title>소화기에 이산화 탄소를 쓰는 까닭은?</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
 /* 기체 도시 대작전 개념영상 공용 부품 — "실험 노트" 판형. 앱 색(청록·크림·금색)과 나눔스퀘어 네오 글꼴을 쓴다. */
@@ -43,17 +43,23 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
     <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
       <div id="cam">
       <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
-      <div class="shadow" style="left:660px;top:822px;width:260px"></div>
-      <div class="obj" id="ext" style="left:600px;top:270px;width:380px;height:570px;"><img src="assets/co2-extinguisher-v1.webp" alt=""></div>
-      <svg class="flow" viewBox="0 0 1920 1080"></svg>
-      <div class="anchor" id="tag0" style="position:absolute;left:1330px;top:350px;width:0;height:0;opacity:0;z-index:5"><div class="tag">기체의 성질</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:850px;top:280px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">소화기에 이용</div></div>
-      <div class="anchor" id="tag2" style="position:absolute;left:1300px;top:705px;width:0;height:0;opacity:0;z-index:5"><div class="tag down">안전하게 살펴보기</div></div>
-      <div class="note" id="n1" style="left:1080px;top:360px;opacity:0;z-index:5"><b style="font-weight:400;color:#1f6f6c">이산화탄소</b>는<br>불이 타는 것을 돕지 않아요 <svg width="60" height="50" viewBox="0 0 60 50" style="vertical-align:middle"><path id="chk" d="M6 26 L24 42 L54 8" fill="none" stroke="#c98a1c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="80" stroke-dashoffset="80"/></svg></div>
-      <div class="note" id="n2" style="left:1080px;top:600px;opacity:0;z-index:5">실제 소화기 실험은 하지 않아요</div>
+      
+      <div class="obj" id="oxygen" style="left:260px;top:330px;width:215px;height:284px;z-index:2"><img src="assets/gas-oxygen-v1.webp" alt=""></div>
+      <div class="obj" id="oxygen-name" style="left:200px;top:630px;width:335px;height:56px;z-index:2"><div style="text-align:center;font-size:42px;line-height:56px">산소</div></div>
+      <div class="obj" id="carbon" style="left:760px;top:330px;width:215px;height:284px;z-index:2"><img src="assets/gas-carbon-v1.webp" alt=""></div>
+      <div class="obj" id="carbon-name" style="left:700px;top:630px;width:335px;height:56px;z-index:2"><div style="text-align:center;font-size:42px;line-height:56px">이산화 탄소</div></div>
+      <div class="obj" id="pickC" style="left:730px;top:300px;width:275px;height:420px;opacity:0;z-index:1"><div style="width:100%;height:100%;border-radius:30px;border:8px solid #2a8f8a;background:#d6ebe4"></div></div>
+      <div class="obj" id="chipO" style="left:167px;top:738px;width:400px;height:72px;"><div style="height:100%;display:grid;place-items:center;border-radius:22px;border:6px solid #2a8f8a;background:#fffdf3;font-size:34px;white-space:nowrap">불이 타는 것을 도와요</div></div>
+      <div class="obj" id="chipC" style="left:607px;top:738px;width:520px;height:72px;"><div style="height:100%;display:grid;place-items:center;border-radius:22px;border:6px solid #c98a1c;background:#fffdf3;font-size:34px;white-space:nowrap">불이 타는 것을 돕지 않아요</div></div>
+      <div class="obj" id="ext" style="left:1260px;top:290px;width:333px;height:500px;opacity:0"><img src="assets/co2-extinguisher-v1.webp" alt=""></div>
+      <svg class="flow" viewBox="0 0 1920 1080"><path id="co2" d="M900 340 C 1000 210, 1150 220, 1250 420" stroke="#2a8f8a" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="co2-head" d="M1214 393 L1250 420 L1254 375" stroke="#2a8f8a" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
+      <div class="anchor" id="tag0" style="position:absolute;left:610px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag">기체의 성질</div></div>
+      <div class="anchor" id="tag1" style="position:absolute;left:1426px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">소화기에 이용</div></div>
+      <div class="anchor" id="tag2" style="position:absolute;left:760px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">기체 골라 쓰기</div></div>
+      <div class="note" id="n2" style="left:160px;top:420px;opacity:0;z-index:5">실제 소화기 실험은<br>하지 않아요</div>
       </div>
       <div class="paper-edge"><i style="top:150px"></i><i style="top:330px"></i><i style="top:510px"></i><i style="top:690px"></i><i style="top:870px"></i></div>
-      <div class="question" id="q"><b>?</b><span><span class="w">소화기에 </span><span class="w">이산화탄소를 </span><span class="w">쓰는 </span><span class="w">까닭은? </span></span></div>
+      <div class="question" id="q"><b>?</b><span><span class="w">소화기에 </span><span class="w">이산화 </span><span class="w">탄소를 </span><span class="w">쓰는 </span><span class="w">까닭은? </span></span></div>
       <div id="conclusion" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0"><div class="conclusion">성질에 맞게 <em>기체</em>를 골라 써요</div></div>
       <div class="soli" id="soli" style="opacity:0"><img src="assets/soli.svg" alt=""></div>
     </div>
@@ -65,13 +71,23 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       tl.fromTo("#tag0",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},3.75);
       tl.fromTo("#tag1",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},5.1);
       tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
-      tl.fromTo("#tag2",{"opacity":0,"y":-14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
-      tl.fromTo("#n1",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},1.6);
+      tl.fromTo("#tag2",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
       tl.fromTo("#n2",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},8.4);
-      tl.fromTo("#chk",{"strokeDashoffset":80},{"strokeDashoffset":0,"duration":0.6,"ease":"power2.out"},5);
-      tl.fromTo("#ext",{"x":0},{"x":60,"duration":0.6,"ease":"power2.inOut"},4.3);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-115,"y":-9,"scale":1.12,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":-115,"y":-9,"scale":1.12},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
+      tl.fromTo("#co2",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},4.8);
+      tl.fromTo('#co2',{strokeDashoffset:0},{"strokeDashoffset":-1584,"duration":7.2,"ease":"none"},4.8);
+      tl.fromTo("#co2-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},5);
+      tl.fromTo("#chipO",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},1);
+      tl.fromTo("#chipC",{"opacity":0,"y":16},{"opacity":1,"y":0,"duration":0.45,"ease":"expo.out"},1.5);
+      tl.fromTo("#pickC",{"opacity":0},{"opacity":1,"duration":0.35,"ease":"power1.out"},2.6);
+      tl.fromTo("#oxygen",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut"},2.9);
+      tl.fromTo("#oxygen-name",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut"},2.9);
+      tl.fromTo("#chipO",{"opacity":1},{"opacity":0.3,"duration":0.4,"ease":"power1.inOut","immediateRender":false},2.9);
+      tl.fromTo("#oxygen",{"opacity":0.3},{"opacity":0,"duration":0.4,"ease":"power1.in","immediateRender":false},4.1);
+      tl.fromTo("#oxygen-name",{"opacity":0.3},{"opacity":0,"duration":0.4,"ease":"power1.in","immediateRender":false},4.1);
+      tl.fromTo("#chipO",{"opacity":0.3},{"opacity":0,"duration":0.4,"ease":"power1.in","immediateRender":false},4.1);
+      tl.fromTo("#ext",{"opacity":0,"y":30},{"opacity":1,"y":0,"duration":0.6,"ease":"expo.out"},4.6);
+      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-190,"y":-40,"scale":1.12,"duration":0.75,"ease":"power2.inOut"},4.9);
+      tl.fromTo("#cam",{"x":-190,"y":-40,"scale":1.12},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
       tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
       tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
       tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);

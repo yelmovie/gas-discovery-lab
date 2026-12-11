@@ -362,7 +362,7 @@ export const voiceLines = [
   {
     "id": "concept-pressure-3",
     "speaker": "루미",
-    "text": "누르는 힘을 줄이면 부피가 다시 커져요. 기체는 안에 그대로 있어요.",
+    "text": "산꼭대기처럼 압력이 낮으면 봉지가 부풀어요.",
     "src": "/assets/audio/voices/el-concept-pressure-3.mp3"
   },
   {
@@ -386,19 +386,19 @@ export const voiceLines = [
   {
     "id": "concept-oxygen-1",
     "speaker": "포포",
-    "text": "공기에는 여러 가지 기체가 섞여 있어요.",
+    "text": "호흡 지원실은 숨 쉬기를 돕는 곳이에요.",
     "src": "/assets/audio/voices/el-concept-oxygen-1.mp3"
   },
   {
     "id": "concept-oxygen-2",
     "speaker": "포포",
-    "text": "그중 산소는 사람의 호흡에 필요해요.",
+    "text": "산소는 사람의 호흡에 필요한 기체예요.",
     "src": "/assets/audio/voices/el-concept-oxygen-2.mp3"
   },
   {
     "id": "concept-oxygen-3",
     "speaker": "포포",
-    "text": "호흡 지원 시설에서 산소를 이용하는 까닭이에요.",
+    "text": "그래서 호흡 지원실에 산소를 보내요.",
     "src": "/assets/audio/voices/el-concept-oxygen-3.mp3"
   },
   {
@@ -434,7 +434,7 @@ export const voiceLines = [
   {
     "id": "concept-extinguisher-3",
     "speaker": "포포",
-    "text": "성질에 맞게 기체를 골라 쓰는 것이 중요해요. 실제 소화기 실험은 하지 않아요.",
+    "text": "성질을 보고 알맞은 기체를 골라요.",
     "src": "/assets/audio/voices/el-concept-extinguisher-3.mp3"
   },
   {

@@ -5,7 +5,7 @@ import path from 'node:path';
 import {films} from './films.data.mjs';
 import {renderFilm} from './kit/kit.mjs';
 const here=import.meta.dirname,pub=path.join(here,'..','public','assets');
-const find=name=>{for(const dir of ['','visuals'])if(fs.existsSync(path.join(pub,dir,name)))return path.join(pub,dir,name);throw Error('그림 없음: '+name);};
+const find=name=>{for(const dir of ['','visuals','run-stage'])if(fs.existsSync(path.join(pub,dir,name)))return path.join(pub,dir,name);throw Error('그림 없음: '+name);};
 for(const film of films){
   const dir=path.join(here,film.id),assets=path.join(dir,'assets');
   fs.rmSync(assets,{recursive:true,force:true});fs.mkdirSync(path.join(assets,'fonts'),{recursive:true});

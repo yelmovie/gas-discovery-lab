@@ -1,6 +1,6 @@
 {
  "note": "개념 영상 temperature — 온도에 따라 부피가 달라져요. 문구·시점은 src/concept-clips.js 그대로. 셋째 큐는 영상 끝 뒤 0.5초까지 늘려 마지막 프레임에도 자막이 남게 함(앱은 끝난 뒤 마지막 프레임을 보여 줌). 셋째 상자는 영상 속 결론 말풍선(가로 331–1587, 세로 858–985, 1920x1080 기준)을 덮도록 min_w로 넓힘.",
- "src": "../../../_scratch/caption-motion-20261118/concepts/15/src/temperature.mp4",
+ "src": "../../.tmp/concept-fit-20261211/src/temperature.mp4",
  "out": "../../public/assets/concepts-v2/temperature.mp4",
  "out_webm": "../../public/assets/concepts-v2/temperature.webm",
  "theme": {

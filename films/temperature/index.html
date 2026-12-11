@@ -44,14 +44,16 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       <div id="cam">
       <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
       
-      <div class="obj" id="bottle" style="left:810px;top:420px;width:300px;height:360px;"><img src="assets/empty-bottle-v1.webp" alt=""></div>
-      <div class="obj" id="balloon" style="left:810px;top:166px;width:300px;height:300px;z-index:1"><img src="assets/prop-balloon.webp" alt=""></div>
-      <div class="obj" id="warm" style="left:560px;top:610px;width:800px;height:230px;opacity:0;z-index:3"><svg viewBox="0 0 800 230" width="800" height="230"><rect x="10" y="40" width="780" height="180" rx="40" fill="#f2a877" fill-opacity=".72" stroke="#c4683a" stroke-width="8"/><path d="M60 70 q40 -20 80 0 t80 0 t80 0" stroke="#fff" stroke-width="7" fill="none" opacity=".7"/></svg></div>
-      <div class="obj" id="cool" style="left:560px;top:610px;width:800px;height:230px;opacity:0;z-index:3"><svg viewBox="0 0 800 230" width="800" height="230"><rect x="10" y="40" width="780" height="180" rx="40" fill="#8fc3df" fill-opacity=".75" stroke="#3f7fa6" stroke-width="8"/><path d="M60 70 q40 -20 80 0 t80 0 t80 0" stroke="#fff" stroke-width="7" fill="none" opacity=".7"/></svg></div>
+      <div class="obj" id="room" style="left:400px;top:200px;width:1120px;height:620px;"><div style="position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;border:6px solid #1f6f6c;box-shadow:0 10px 0 #1f6f6c2e;background:#fffdf3"><img id="room-img" src="assets/climate-room-v1.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover"></div></div>
+      <div class="obj" id="warm" style="left:400px;top:200px;width:1120px;height:620px;opacity:0"><div style="position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;border:6px solid #1f6f6c;box-shadow:0 10px 0 #1f6f6c2e;background:#fffdf3"><img id="warm-img" src="assets/climate-warm-v1.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover"></div></div>
+      <div class="obj" id="cold" style="left:400px;top:200px;width:1120px;height:620px;opacity:0"><div style="position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;border:6px solid #1f6f6c;box-shadow:0 10px 0 #1f6f6c2e;background:#fffdf3"><img id="cold-img" src="assets/climate-cold-v1.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover"></div></div>
+      <div class="obj" id="bottle" style="left:810px;top:430px;width:300px;height:360px;z-index:2"><img src="assets/empty-bottle-v1.webp" alt=""></div>
+      <div class="obj" id="balloon" style="left:810px;top:176px;width:300px;height:300px;z-index:1"><img src="assets/prop-balloon.webp" alt=""></div>
+      <div class="obj" id="start" style="left:897px;top:313px;width:126px;height:126px;opacity:0;z-index:3"><div style="width:100%;height:100%;border-radius:50%;border:6px dashed #fffdf3;box-shadow:0 0 0 3px #1f6f6c"></div></div>
       <svg class="flow" viewBox="0 0 1920 1080"></svg>
       <div class="anchor" id="tag0" style="position:absolute;left:960px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag">같은 양</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:1250px;top:640px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">따뜻할 때</div></div>
-      <div class="anchor" id="tag2" style="position:absolute;left:1250px;top:640px;width:0;height:0;opacity:0;z-index:5"><div class="tag">차가울 때</div></div>
+      <div class="anchor" id="tag1" style="position:absolute;left:1360px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag gold">따뜻할 때</div></div>
+      <div class="anchor" id="tag2" style="position:absolute;left:1360px;top:300px;width:0;height:0;opacity:0;z-index:5"><div class="tag">차가울 때</div></div>
       
       </div>
       <div class="paper-edge"><i style="top:150px"></i><i style="top:330px"></i><i style="top:510px"></i><i style="top:690px"></i><i style="top:870px"></i></div>
@@ -69,13 +71,13 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
       tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
       tl.fromTo("#tag2",{"opacity":0,"y":14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},9.1);
       tl.fromTo("#balloon",{"scale":0.5,"transformOrigin":"50% 96%"},{"scale":0.5,"duration":0.01,"ease":"power2.inOut"},0);
-      tl.fromTo("#warm",{"opacity":0,"y":50},{"opacity":1,"y":0,"duration":0.6,"ease":"expo.out"},4.15);
+      tl.fromTo("#warm",{"opacity":0},{"opacity":1,"duration":0.6,"ease":"power1.inOut"},4.1);
+      tl.fromTo("#start",{"opacity":0},{"opacity":1,"duration":0.4,"ease":"power1.out"},4.5);
       tl.fromTo("#balloon",{"scale":0.5},{"scale":0.86,"duration":2.6,"ease":"power1.inOut","immediateRender":false},4.8);
-      tl.fromTo("#cool",{"opacity":0},{"opacity":1,"duration":0.5,"ease":"power1.inOut"},8.1);
-      tl.fromTo("#warm",{"opacity":1},{"opacity":0,"duration":0.5,"ease":"power1.inOut","immediateRender":false},8.15);
-      tl.fromTo("#balloon",{"scale":0.86},{"scale":0.5,"duration":2.2,"ease":"power1.inOut","immediateRender":false},8.6);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-173,"y":12,"scale":1.18,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":-173,"y":12,"scale":1.18},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
+      tl.fromTo("#cold",{"opacity":0},{"opacity":1,"duration":0.6,"ease":"power1.inOut"},8.1);
+      tl.fromTo("#balloon",{"scale":0.86},{"scale":0.38,"duration":2.2,"ease":"power1.inOut","immediateRender":false},8.6);
+      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-144,"y":-3,"scale":1.15,"duration":0.75,"ease":"power2.inOut"},4.9);
+      tl.fromTo("#cam",{"x":-144,"y":-3,"scale":1.15},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
       tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
       tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
       tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);
