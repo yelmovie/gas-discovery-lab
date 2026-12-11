@@ -27,12 +27,15 @@ const npcNames={air:'에어',lumi:'루미',popo:'포포'};
 function controls(){
  const nav=html(`<nav class="global-controls" aria-label="공통 메뉴"><div class="controls-left">`
   +`<button class="icon-button home-button" aria-label="홈으로 가기">${icon('home')}</button>`
-  +`<button class="icon-button back-button" aria-label="이전 화면으로 가기">${icon('back')}</button></div>`
+  +`<button class="icon-button back-button" aria-label="이전 화면으로 가기">${icon('back')}</button>`
+  +(['home','map'].includes(current.screen)?'':`<button class="icon-button map-button" aria-label="지도로 가기">${icon('map')}</button>`)+`</div>`
   +`<div class="controls-right">${current.screen==='map'?rewardSlotsHtml(store.save.mapHits):''}`
   +`<button class="icon-button sound-button" aria-label="전체 소리 끄기"></button>`
   +`<button class="icon-button settings-button" aria-label="설정">${icon('settings')}</button></div></nav>`);
  nav.querySelector('.home-button').onclick=()=>navigate({screen:'home'});
  nav.querySelector('.back-button').onclick=back;
+ const toMap=nav.querySelector('.map-button');
+ if(toMap)toMap.onclick=()=>{if(current.stageId)returnFrom=current.stageId;navigate({screen:'map'});}; // 시설·활동에서 오면 되돌아가기처럼 그 시설 앞에 선다.
  nav.querySelector('.sound-button').onclick=()=>{
   const s=store.save.settings,on=!(s.music||s.sfx||s.voice!==false);
   s.music=on;s.sfx=on;s.voice=on;persist();syncAudio(store.save.settings);
