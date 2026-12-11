@@ -87,4 +87,5 @@ try{
 finally{await fs.writeFile(OUT+'/student-journey.json',JSON.stringify({errors,log},null,2));await browser.close();}
 
 // 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
-async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice, .delivery-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice, .delivery-predict .choice').first();await choice.waitFor({timeout:2500}).catch(()=>{}); // 운영에서는 예상 패널이 늦게 뜰 수 있다
+ if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

@@ -92,4 +92,5 @@ assert.deepEqual(errors,[]);await fs.writeFile('.tmp/qa/journey.json',JSON.strin
 // 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
 // 2026-12-11: 틀리면 보기가 쉬고 관찰한 곳 하나만 빛난다. 그곳을 눌러야 보기가 다시 열린다.
 async function lookAgain(page){assert.equal(await page.locator('.choice-group.is-waiting').count(),1,'틀린 뒤 보기는 잠깐 쉰다');assert.equal(await page.locator('.look-again').count(),1,'다시 볼 곳 하나만 빛난다');await page.locator('.look-again').click();assert.equal(await page.locator('.choice-group.is-waiting').count(),0,'다시 보면 보기가 열린다');}
-async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}
+async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();await choice.waitFor({timeout:2500}).catch(()=>{}); // 운영에서는 예상 패널이 늦게 뜰 수 있다
+ if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}
