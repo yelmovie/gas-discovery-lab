@@ -109,3 +109,10 @@
 - 공통 헤더(`src/main.js` `controls()`)에 홈 → 되돌아가기 → 지도 아이콘 버튼. 지도 버튼은 시작·지도 화면을 뺀 이야기·시설·활동·코어·엔딩·인증서에 나오고 기존 `icon('map')`·`icon-button` 모양을 쓴다. 누르면 `navigate({screen:'map'})`(시설·활동에서는 그 시설 앞에 선다).
 - 앱 코드 `7689e4f`, `USE_WT=1 deploy.sh 15nav "15 gas" worker-cfg gas-discovery-lab`로 기존 Worker 버전 `2abe2ebd-6321-4a26-8eb2-84f67caffa1b`에 배포. `cmp.sh 15nav` `src/main.js`·`sw.js`·index MATCH.
 - `npm test` 118/118, `npm run build` 463 files. 운영 주소를 헤드리스 Chrome(`--mute-audio`)으로 1280×720·1024×768·844×390에서 지도·이야기·시설·활동·코어·인증서 확인: 겹침·잘림 0, 지도 화면엔 지도 버튼 없음, 활동·시설·이야기·인증서의 지도 버튼 → `#map`, 홈 → `#home`, 되돌아가기 → 시설. 캡처 `_scratch/nav-buttons-20261211/15/`.
+
+## 개념영상 ↔ 스테이지 흐름 맞춤 (2026-12-11)
+
+- 판정표·고친 장면·확인: `docs/reviews/CONCEPT-FIT-20261211.md`. 10편 중 9편 고침(flow·weight·temperature·pressure·nitrogen·oxygen·extinguisher·car 장면, carbon 결론 띄어쓰기), engineering은 그대로. 영상 그림은 모두 게임이 쓰는 그림이고 새로 그린 그림은 없다.
+- 자막·대사가 바뀐 줄 5개: pressure-3, oxygen-1·2·3, extinguisher-3(ElevenLabs eleven_v4, 기존 목소리, −16 LUFS, 받아쓰기 일치). 기록 `docs/VOICE-FILL-20261118.json`.
+- 앱 코드 `82503bb`, `USE_WT=1 deploy.sh 15cv "15 gas" worker-cfg gas-discovery-lab`로 Worker 버전 `ddbf639f-fb90-4c8e-b968-e5b875cd4fe3`(100%). 운영 주소에서 개념영상 30개·manifest·새 대사 5개·`src/concept-clips.js`·`src/voice-lines.js`·`sw.js`·index SHA-256 = 배포 빌드, `pressure.mp4`·`oxygen.webm` Range 요청 206.
+- `npm test` 118/118(이 커밋만 깨끗한 작업 트리에서도), `npm run media:verify` PASS, 빌드 463 files. 실제 태블릿·소리 켠 재생은 확인 못 함.
