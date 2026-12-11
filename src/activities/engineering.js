@@ -11,9 +11,9 @@ function pipeArt(type){return pipeArtwork(type,0,{className:'part-diagram'});}
 const TARGET_TOPIC={fan:'팬은',windmill:'풍차는',core:'공기 코어는',car:'자동차는'};
 const FEEDBACK={
  pipe:()=>['바람이 관 안에서 막혀 멈췄어요. 관의 양쪽 끝을 살펴봐요.','세 가지 관의 끝을 비교해요. 양쪽 끝이 모두 뚫린 관은 어느 것일까요?','막힌 관은 한쪽 끝이 막혀 있어요. 일자 관이나 굽은 관으로 바꿔요.'],
- route:()=>['바람이 곧게 나가 상자에 막혔어요. 풍차는 상자 위에 있어요.','바람이 가는 방향을 위쪽으로 꺾어 줄 관은 어느 것일까요?','굽은 관은 바람의 방향을 꺾어 줘요. 관을 굽은 관으로 바꿔요.'],
- direction:task=>task.target==='car'?['바람이 앞으로 나가자 자동차가 뒤로 밀려났어요!','자동차는 바람이 나가는 쪽과 반대로 움직였어요. 앞으로 가려면 바람을 어느 쪽으로 내보낼까요?','공기 방향 버튼을 눌러 바람을 뒤쪽으로 내보내요.']:[`바람이 뒤쪽으로 나갔어요. ${TARGET_TOPIC[task.target]} 앞쪽에 있어요.`,'바람이 나가는 쪽과 움직일 장치가 있는 쪽을 비교해요.','공기 방향 버튼을 눌러 바람을 앞쪽으로 돌려요.'],
- source:()=>['손 펌프는 손으로 누를 때만 바람이 나와요. 손을 떼자 자동차가 멈췄어요.','자동차에 싣고 달리면서 스스로 바람을 내보내는 것은 어느 것일까요?','풍선은 입구를 열면 스스로 바람을 내보내요. 풍선 공급부로 바꿔요.']
+ route:()=>['바람이 곧게 나가 상자에 막혔어요. 풍차는 상자 위에 있어요.','바람이 가는 방향을 위쪽으로 꺾어 줄 관은 어느 것일까요?','일자 관은 바람을 곧게만 보내요. 일자 관 말고 다른 관을 끼워 봐요.'],
+ direction:task=>task.target==='car'?['바람이 앞으로 나가자 자동차가 뒤로 밀려났어요!','자동차는 바람이 나가는 쪽과 반대로 움직였어요. 앞으로 가려면 바람을 어느 쪽으로 내보낼까요?','공기 방향 버튼으로 바람이 나가는 쪽을 바꾸고, 자동차가 어느 쪽으로 가는지 봐요.']:[`바람이 뒤쪽으로 나갔어요. ${TARGET_TOPIC[task.target]} 앞쪽에 있어요.`,'바람이 나가는 쪽과 움직일 장치가 있는 쪽을 비교해요.','공기 방향 버튼으로 바람이 나가는 쪽을 바꾸고, 장치가 움직이는지 봐요.'],
+ source:()=>['손 펌프는 손으로 누를 때만 바람이 나와요. 손을 떼자 자동차가 멈췄어요.','자동차에 싣고 달리면서 스스로 바람을 내보내는 것은 어느 것일까요?','두 공급부를 번갈아 끼워 보고, 손을 떼도 바람이 이어지는 쪽을 찾아봐요.']
 };
 const AIR_STATE={pipe:'blocked',route:'miss',source:'pulse'};
 export function mountEngineering(host,task,ctx){
@@ -129,9 +129,9 @@ export function mountEngineering(host,task,ctx){
    ctx.guide?.(step,direction,['공기를 가둔 주머니는 입구를 막은 주사기와 비슷해요.','환경 관측소에서 피스톤을 눌렀을 때 부피 막대가 어떻게 달라졌는지 떠올려요.']);
    ctx.nextAction?.('.evidence-slot .choice-group');
   };
-  ask('새 장치 예측','새 장치가 어떻게 움직일지 예측해 골라요.',a.question,a.choices,a.answer,value=>{
+  ask('새 장치 예측','실험에서 본 것으로 보기를 골라요.',a.question,a.choices,a.answer,value=>{
    prediction=value;
-   ask('이유 고르기','그렇게 예측한 이유를 골라요.',a.reasonQuestion,a.reasons,a.reason,reason=>{applying=false;ctx.nextAction?.([]);ctx.complete(task.why,{design:{...design},attempts,apply:{prediction,reason,misses}});});
+   ask('이유 고르기','실험에서 본 것으로 까닭을 골라요.',a.reasonQuestion,a.reasons,a.reason,reason=>{applying=false;ctx.nextAction?.([]);ctx.complete(task.why,{design:{...design},attempts,apply:{prediction,reason,misses}});});
   });
  }
  ctx.playback?.({steps:()=>[

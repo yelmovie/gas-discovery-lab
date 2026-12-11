@@ -43,7 +43,7 @@ test('delivery: the reason is one of the two properties on the chosen gas card, 
  const carbon=STAGES[3].tasks.filter(t=>t.gas==='carbon');assert.equal(new Set(carbon.map(t=>t.reason)).size,2,'the two CO2 requests need different properties');
 });
 test('climate: each task ends with an everyday example (picture) and hints in three steps that never state the choice',()=>{
- for(const t of STAGES[2].tasks){assert.ok(t.example&&t.exampleAlt,t.id);assert.ok(t.choices.includes(t.answer),t.id);for(const hint of [t.retry,t.clue,t.half].filter(Boolean))assert.ok(!hint.includes(t.answer),t.id);assert.ok(t.half,t.id);if(!t.runStage)assert.ok(t.clue,t.id);}
+ for(const t of STAGES[2].tasks){assert.ok(t.example&&t.exampleAlt,t.id);assert.ok(t.choices.includes(t.answer),t.id);for(const hint of [t.retry,t.clue,t.half].filter(Boolean))assert.ok(!hint.includes(t.answer),t.id);assert.ok(t.half,t.id);assert.ok(t.half.endsWith('?'),t.id+' 마지막 힌트는 답을 잇지 않고 묻는다');if(!t.runStage)assert.ok(t.clue,t.id);}
 });
 test('engineering-4 apply and predictions: hints go from where to look to a half-worked answer; weight 1·2 and flow 2 predict first',()=>{
  const a=STAGES[4].tasks[3].apply;for(const hint of [a.retry,a.clue,a.half]){assert.ok(hint);assert.ok(!hint.includes(a.answer));}

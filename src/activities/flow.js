@@ -72,8 +72,8 @@ export function mountFlow(host,task,ctx){
   completionTimer=setTimeout(()=>{if(ctx.signal.aborted)return;const details={path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})};
    if(!task.transfer){ctx.complete(task.why,details);return;}
    // 4번(2026-12-01, L5): 팬을 돌린 뒤 생활 속 새 상황(부채 바람과 바람개비)에 써 본다. 틀리면 다시 볼 곳 → 비교 단서 → 절반 풀이.
-   const slot=host.querySelector('.evidence-slot');let misses=0;ctx.guide?.('생활 속 예',task.why);
-   mountTransfer(slot,task,ctx,{hints:task.transferHints,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(`${task.why} ${task.transferWhy}`,{...details,transfer:value,transferTries:misses+1});}});
+   const slot=host.querySelector('.evidence-slot');let misses=0;ctx.guide?.('생활 속 예','방금 본 것으로 보기를 골라요.');
+   mountTransfer(slot,task,ctx,{evidence:'.target-end',hints:task.transferHints,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(`${task.why} ${task.transferWhy}`,{...details,transfer:value,transferTries:misses+1});}});
    ctx.nextAction?.('.evidence-slot .choice-group');
   },650/(ctx.getPlaybackSpeed?.()||1));
  }

@@ -21,12 +21,12 @@ for(const stage of STAGES)for(const task of stage.tasks){
  if(stage.id==='flow'){
   if(task.predict){await p.locator('.pipe-cell').first().click();assert.equal(await p.locator('.pipe-cell.is-predicted').count(),1,'첫 누름은 예측만 하고 관을 돌리지 않는다');}
   const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=p.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}
-  if(task.transfer){await p.locator('.evidence-slot .choice-group').waitFor();assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');await p.getByRole('button',{name:task.choices.find(x=>x!==task.answer),exact:true}).click();assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await p.getByRole('button',{name:task.answer,exact:true}).click();}
+  if(task.transfer){await p.locator('.evidence-slot .choice-group').waitFor();assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');await p.getByRole('button',{name:task.choices.find(x=>x!==task.answer),exact:true}).click();assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await lookAgain(p);await p.getByRole('button',{name:task.answer,exact:true}).click();}
  }else if(stage.id==='weight'){
   if(!task.prepared){await p.locator('[data-action=level]').click();await p.locator('[data-action=zero]').click();await drag('.scale-jar','.scale-scene');}
   await predictFirst(p);for(let n=0;n<task.minDelta;n++)await p.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();await p.locator('.record-button').click();
   // 4번 생활 속 예(2026-12-01): 잰 것만으로는 끝나지 않고, 틀려도 정답을 말하지 않는다.
-  if(task.transfer){assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');await p.getByRole('button',{name:task.choices.find(x=>x!==task.answer),exact:true}).click();assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await p.getByRole('button',{name:task.answer,exact:true}).click();}
+  if(task.transfer){assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');await p.getByRole('button',{name:task.choices.find(x=>x!==task.answer),exact:true}).click();assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await lookAgain(p);await p.getByRole('button',{name:task.answer,exact:true}).click();}
  }else if(stage.id==='climate'){
   if(task.runStage)await classicScreen(p);
   if(task.runStage){await p.getByRole('button',{name:'더 부풀어요',exact:true}).click();await p.locator('.mountain-stations [data-station="summit"]').click();await p.locator('.mountain-record').click();}
@@ -90,4 +90,6 @@ assert.equal(await p.evaluate(async()=>(await import('/src/state.js')).store.sav
 assert.deepEqual(errors,[]);await fs.writeFile('.tmp/qa/journey.json',JSON.stringify({errors,report},null,2));console.log(`PASS: all 20 tasks, ${process.env.QA_SKIP_VIDEO==='1'?'':'videos, '}finale, certificate, replay, keyboard and abort`);await b.close();
 
 // 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
+// 2026-12-11: 틀리면 보기가 쉬고 관찰한 곳 하나만 빛난다. 그곳을 눌러야 보기가 다시 열린다.
+async function lookAgain(page){assert.equal(await page.locator('.choice-group.is-waiting').count(),1,'틀린 뒤 보기는 잠깐 쉰다');assert.equal(await page.locator('.look-again').count(),1,'다시 볼 곳 하나만 빛난다');await page.locator('.look-again').click();assert.equal(await page.locator('.choice-group.is-waiting').count(),0,'다시 보면 보기가 열린다');}
 async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

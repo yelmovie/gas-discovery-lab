@@ -54,6 +54,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
   if(task.runStage){await p.getByRole('button',{name:'더 부풀어요',exact:true}).click();await p.locator('.mountain-stations [data-station="summit"]').click();await p.locator('.mountain-record').click();}
   else{await predictFirst(p);await p.locator('.condition-slider').fill(String(task.target));await p.locator('.condition-slider').dispatchEvent('change');}await bounds(task.id+'-question');
  await p.locator('.transfer-slot .choice').filter({hasNotText:task.answer}).first().click();await voice('retry-climate-'+(i+1));
+ await p.locator('.look-again').click(); // 12-11: 틀리면 부피 막대를 다시 눌러야 보기가 열린다
  await p.getByRole('button',{name:task.answer,exact:true}).click();
  }else if(stage.id==='delivery'){
   if(i===0){

@@ -36,6 +36,17 @@
 .activity-screen .buddy-label{position:static;padding:0;border:0;background:none;font:18px/1.2 var(--font-display)}
 .activity-screen .buddy-speech{position:fixed;left:auto;right:16px;bottom:88px;width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 120px);overflow:auto;font-size:20px;color:var(--teal-950)}
 .activity-screen .activity-host .is-next-action{outline:3px solid #d4a447;outline-offset:2px}
+/* 틀린 뒤 다시 볼 곳(2026-12-11): 보기는 잠깐 쉬고 관찰한 곳만 빛난다. 누르면 막대가 다시 자라며 보기가 열린다. */
+.activity-screen .activity-host .look-again{outline:3px solid #d4a447;outline-offset:2px;border-radius:12px;cursor:pointer;animation:look-again-pulse 1.4s ease-in-out infinite}
+.activity-screen .activity-host .choice-group.is-waiting{opacity:.6}
+.activity-screen .activity-host .choice-group.is-waiting.is-next-action{outline:none}
+.activity-screen .activity-host .look-replay{animation:look-replay .9s ease-out}
+.activity-screen .activity-host .look-replay .comparison-track>i{animation:look-bar .9s ease-out;transform-origin:left center}
+@keyframes look-again-pulse{50%{box-shadow:0 0 0 7px #f6d58e99}}
+@keyframes look-replay{0%{box-shadow:0 0 0 0 #f6d58e}45%{box-shadow:0 0 0 12px #f6d58e99}100%{box-shadow:0 0 0 0 #f6d58e00}}
+@keyframes look-bar{from{transform:scaleX(.12)}to{transform:scaleX(1)}}
+.reduce-motion .activity-host .look-again,.reduce-motion .activity-host .look-replay,.reduce-motion .activity-host .look-replay .comparison-track>i{animation:none}
+@media (prefers-reduced-motion:reduce){.activity-host .look-again,.activity-host .look-replay,.activity-host .look-replay .comparison-track>i{animation:none}}
 .activity-screen .activity-host button.is-next-action,.activity-screen .activity-host button.is-next-action:hover:not(:disabled){background:#fff0cc;border-color:#a67722;color:#143f43;transition:transform .12s,box-shadow .12s}
 .activity-screen .discovery-result{gap:8px;height:auto;min-height:0}
 .activity-screen .discovery-label{font-size:clamp(18px,1.1vw,22px);line-height:1.25}

@@ -37,7 +37,7 @@ export function mountMountainClassic(host,task,ctx){
  const save=()=>ctx.saveDraft(draft());
  function guide(){
   if(completed)return;
-  if(phase==='predict'){ctx.guide?.('예상하기','봉지가 어떻게 변할지 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.mountain-predict .choice-group');}
+  if(phase==='predict'){ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.mountain-predict .choice-group');}
   else if(phase==='observe'){ctx.guide?.('봉지 관찰',station==='summit'?'봉지 크기 기록하기를 눌러요.':'산꼭대기 · 낮은 압력을 눌러요.',MOUNTAIN_HINTS);ctx.nextAction?.(station==='summit'?'.mountain-record':'.mountain-stations [data-station="summit"]');}
   else{ctx.guide?.('새 상황에 적용','두 막대를 비교하고 보기를 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
  }
@@ -82,7 +82,7 @@ export function mountMountainClassic(host,task,ctx){
   }).join('');
   note.textContent=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
   if(slot.querySelector('.transfer-question'))return;
-  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+  mountTransfer(slot,task,ctx,{evidence:'.volume-records',hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
    onCorrect:value=>{const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;completed=true;render();ctx.nextAction?.([]);sound('success');ctx.complete(task.why,evidence);}});
  }
  ctx.playback?.({steps:()=>{

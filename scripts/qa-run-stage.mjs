@@ -67,6 +67,7 @@ try{
   await p.waitForTimeout(300);await shot(p,'6-compare');await layout(p,'compare');
   await p.locator('.run-compare .choice').filter({hasNotText:task.answer}).first().click();
   assert.equal(await p.locator('.discovery-result').count(),0,'a wrong answer does not complete');
+  assert.equal(await p.locator('.run-compare .choice-group.is-waiting').count(),1,'after a miss the choices wait');assert.equal(await p.locator('.run-compare .volume-records.look-again').count(),1,'only the bars glow to look again');
   // 6b. 새로고침 뒤 비교 단계에서 이어 한다.
   await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'compare');
   assert.equal(await p.locator('.run-compare .choice').count(),task.choices.length);

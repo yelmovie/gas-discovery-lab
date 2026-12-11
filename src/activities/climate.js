@@ -75,7 +75,7 @@ function mountClassic(host,task,ctx){
  function update(){
   const ratio=volumeFor(task.mode,condition),both=validVolumePair(records,task),waiting=predicting();
   const operation=temperature?`병을 ${labels[task.target]}으로 밀어요.`:'피스톤을 아래로 밀어요.';
-  ctx.guide?.(waiting?'예상하기':both?'새 상황에 적용':'조건 바꾸기',waiting?'먼저 어떻게 될지 예상해 골라요.':both?'실험에서 본 것으로 보기를 골라요.':operation,[temperature?'공기의 양과 바깥 압력은 그대로 두고 온도만 바꿔요.':'압력은 누르는 힘의 세기예요. 공기의 양과 온도는 그대로 두고 압력만 바꿔요.','한 가지만 바꾸고 처음과 나중을 비교해요.','막대 길이는 공기가 차지하는 공간을 나타내요.']);
+  ctx.guide?.(waiting?'예상하기':both?'새 상황에 적용':'조건 바꾸기',waiting?'실험 전에 예상 하나를 골라요.':both?'실험에서 본 것으로 보기를 골라요.':operation,[temperature?'공기의 양과 바깥 압력은 그대로 두고 온도만 바꿔요.':'압력은 누르는 힘의 세기예요. 공기의 양과 온도는 그대로 두고 압력만 바꿔요.','한 가지만 바꾸고 처음과 나중을 비교해요.','막대 길이는 공기가 차지하는 공간을 나타내요.']);
   predictPanel.hidden=!waiting;host.querySelector('.volume-records').hidden=waiting;
   slider.disabled=waiting||completed;if(waiting)scene.setAttribute('aria-disabled','true');else if(!completed)scene.removeAttribute('aria-disabled');
   scene.dataset.condition=String(condition);scene.dataset.changed=String(condition!==baseline);scene.setAttribute('aria-valuenow',String(condition));scene.setAttribute('aria-valuetext',labels[condition]);slider.setAttribute('aria-valuetext',labels[condition]);
@@ -110,7 +110,7 @@ function mountClassic(host,task,ctx){
   if(validVolumePair(records,task)&&!host.querySelector('.transfer-question')){
    const text=predictionNote(predict.options,prediction,observedChange(task),predict.seen);note.textContent=text;note.hidden=!text;
    const slot=host.querySelector('.transfer-slot');slot.hidden=false;host.querySelector('.comparison-panel').classList.add('has-transfer');
-   mountTransfer(slot,task,ctx,{hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],
+   mountTransfer(slot,task,ctx,{evidence:'.volume-records',hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],
     onMiss:()=>{misses++;saveDraft();},
     onCorrect:value=>{completed=true;slider.disabled=true;scene.setAttribute('aria-disabled','true');host.querySelector('.comparison-panel').classList.add('answered');feedback.replaceChildren();ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');ctx.complete(task.why,{mode:task.mode,records,transfer:value,attempts:misses+1,firstTry:misses===0,...(prediction?{prediction,predictionMatched:prediction===observedChange(task)}:{})});}});
   }

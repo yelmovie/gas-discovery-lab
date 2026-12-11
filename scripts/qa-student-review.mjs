@@ -42,13 +42,15 @@ async function solve(stage,task,index){
   const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;
   if(task.predict)await tap(page.locator('.pipe-cell').first());
   for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=page.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await tap(cell);}
+  if(task.transfer){await page.locator('.evidence-slot .choice-group').waitFor();await tap(button(task.answer));} // 12-01부터 있는 생활 속 예(바람 4번)
  }else if(stage.id==='weight'){
   if(!task.prepared){await tap(page.locator('[data-action=level]'));await tap(page.locator('[data-action=zero]'));await drag(page.locator('.scale-jar'),page.locator('.scale-scene'));}
-  if(index===0){await tap(page.locator('.record-button'));assert.equal(await page.locator('.discovery-result').count(),0);}
+  if(index===0){await predictFirst(page);await tap(page.locator('.record-button'));assert.equal(await page.locator('.discovery-result').count(),0);}
   await predictFirst(page);for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
+  if(task.transfer){await page.locator('.weight-transfer .choice-group').waitFor();await tap(button(task.answer));} // 무게 4번 생활 속 예
  }else if(stage.id==='climate'){
   if(task.runStage){await checkpoint('before-mountain');await mountain();}
-  else{const scene=page.locator('.climate-scene');const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await button(task.answer).waitFor();if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));assert.equal(await page.locator('.discovery-result').count(),0);}await tap(button(task.answer));}
+  else{const scene=page.locator('.climate-scene');const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await button(task.answer).waitFor();if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.look-again'));}await tap(button(task.answer));}
  }else if(stage.id==='delivery'){
   if(index===0){await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(button(task.reason));assert.equal(await page.locator('.discovery-result').count(),0);}
   if(index===3)await drag(page.locator(`[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));

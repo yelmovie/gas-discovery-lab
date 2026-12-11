@@ -33,7 +33,7 @@ export function mountWeight(host,task,ctx){
    <div class="record-pagination" hidden><button class="record-page record-prev" aria-label="이전 측정 기록">${icon('back')}</button><span class="record-page-count"></span><button class="record-page record-next" aria-label="다음 측정 기록">${icon('arrow')}</button></div>
    <div class="measurement-list"></div>
    <div class="weight-comparison" hidden></div>
-   <section class="weight-predict" hidden><h2>${task.direction>0?'공기를 더 넣으면 저울의 숫자는?':'공기를 빼면 저울의 숫자는?'}</h2><div class="weight-predict-choices"></div></section>
+   <section class="weight-predict" hidden><h2>저울의 숫자는?</h2><div class="weight-predict-choices"></div></section>
    <p class="weight-prediction-note" hidden></p>
    <div class="transfer-slot weight-transfer" hidden></div>
    <div class="evidence-slot"></div>
@@ -72,7 +72,7 @@ export function mountWeight(host,task,ctx){
   if(completed){ctx.nextAction?.([]);return;}
   const prepared=level===0&&zero,baseline=records.some(r=>r.valid&&r.tare===tare);
   const currentRecord={air,valid:prepared,jar:'rigid-jar',tare},canCompare=records.some(r=>compareMeasurements(r,currentRecord,task).ok);
-  const step=level!==0?['1 · 수평 맞추기','저울이 기울었어요. 수평 맞추기를 눌러 방울을 가운데로 옮겨요.']:!zero?['1 · 0점 맞추기',onScale?'용기를 내려 빈 저울을 준비해요.':'아무것도 없는데 0.64 g이에요. 빈 저울 0점을 눌러 0으로 맞춰요.']:predicting()&&baseline?['2 · 예상하기','먼저 저울의 숫자가 어떻게 될지 예상해 골라요.']:!onScale?['1 · 용기 올리기','용기를 눌러 올리거나 저울로 끌어 옮겨요.']:!baseline?['1 · 저울 준비','저울을 다시 준비해요.']:canCompare?['3 · 다시 재기','다시 재기를 눌러 두 무게를 비교해요.']:['2 · 공기 바꾸기',`${task.direction>0?'공기 넣기':'공기 빼기'}를 꾹 눌러 ${task.minDelta}칸 이상 바꿔요.`];
+  const step=level!==0?['1 · 수평 맞추기','저울이 기울었어요. 수평 맞추기를 눌러 방울을 가운데로 옮겨요.']:!zero?['1 · 0점 맞추기',onScale?'용기를 내려 빈 저울을 준비해요.':'아무것도 없는데 0.64 g이에요. 빈 저울 0점을 눌러 0으로 맞춰요.']:predicting()&&baseline?['2 · 예상하기','실험 전에 예상 하나를 골라요.']:!onScale?['1 · 용기 올리기','용기를 눌러 올리거나 저울로 끌어 옮겨요.']:!baseline?['1 · 저울 준비','저울을 다시 준비해요.']:canCompare?['3 · 다시 재기','다시 재기를 눌러 두 무게를 비교해요.']:['2 · 공기 바꾸기',`${task.direction>0?'공기 넣기':'공기 빼기'}를 꾹 눌러 ${task.minDelta}칸 이상 바꿔요.`];
   ctx.guide?.(...step,['같은 용기와 같은 저울로 비교해야 해요.','빈 저울의 0점과 수평을 먼저 확인해요.',`공기 ${task.minDelta}칸 이상을 ${task.direction>0?'넣고':'빼고'} 다시 재어 보아요. 펌프 버튼을 길게 눌러도 돼요.`]);
   ctx.nextAction?.(completed?[]:level!==0?'[data-action="level"]':!zero?onScale?'[data-action="place"]':'[data-action="zero"]':!onScale?'.scale-jar':predicting()&&baseline?'.weight-predict .choice-group':canCompare?'.record-button':`[data-action="${task.direction>0?'add':'remove'}"]`);
  }
@@ -108,8 +108,8 @@ export function mountWeight(host,task,ctx){
   if(!task.transfer){ctx.complete(text,details);return;}
   // 4번(2026-12-01, L5): 잰 결과를 생활 속 새 상황(축구공에 공기 넣기)에 써 본다. 틀리면 다시 볼 곳 → 비교 단서 → 절반 풀이.
   const slot=host.querySelector('.weight-transfer'),panel=host.querySelector('.records-panel');let misses=0;slot.hidden=false;panel.classList.add('has-transfer');
-  ctx.guide?.('생활 속 예',text);
-  mountTransfer(slot,task,ctx,{hints:task.transferHints,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(`${text} ${task.transferWhy}`,{...details,transfer:value,attempts:misses+1,firstTry:misses===0});}});
+  ctx.guide?.('생활 속 예','저울에서 본 것으로 보기를 골라요.');
+  mountTransfer(slot,task,ctx,{evidence:'.scale-scene',hints:task.transferHints,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(`${text} ${task.transferWhy}`,{...details,transfer:value,attempts:misses+1,firstTry:misses===0});}});
   ctx.nextAction?.('.weight-transfer .choice-group');
  }
  host.querySelector('[data-action="level"]').onclick=()=>{if(completed)return;level=0;sound();update();};

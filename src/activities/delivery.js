@@ -42,7 +42,7 @@ export function mountDelivery(host,task,ctx){
   </aside>
  </div>`;
  const cards=host.querySelector('.gas-cards'),information=host.querySelector('.gas-information'),port=host.querySelector('.supply-port'),reasonSlot=host.querySelector('.reason-slot'),predictSlot=host.querySelector('.delivery-predict');
- if(task.predict){const title=document.createElement('h3');title.className='reason-title';title.textContent='어떤 기체가 필요할까요? 먼저 예상해요.';
+ if(task.predict){const title=document.createElement('h3');title.className='reason-title';title.textContent='어떤 기체일까요?';
   predictSlot.append(title,choices(shuffle(GASES.map(g=>g.name)),name=>{if(prediction||ctx.signal.aborted)return;prediction=GASES.find(g=>g.name===name).id;sound();render();},{terms:ctx.terms}));}
  // 키보드 사용자는 끌어 넣을 자리(시설 카드)에 Tab으로 가서 Enter·Space로 살펴본 기체를 넣는다.
  // 2026-11-30: 끌기가 어려운 손가락·마우스도 같은 진도가 나오게, 살펴본 뒤 공급관(시설 카드)을 눌러도 실린다. 카드만 눌러서는 여전히 실리지 않는다.
@@ -69,9 +69,9 @@ export function mountDelivery(host,task,ctx){
   information.innerHTML=`<div class="gas-use-copy" aria-label="${escapeHTML(gas.name)}의 성질"><ul>${gas.facts.map(f=>`<li>${emphasizeConcept(f,ctx.terms)}</li>`).join('')}</ul></div>`;
  }
  function guideSelection(){
-  if(predicting()){ctx.guide?.('예상하기','카드를 보기 전에, 어떤 기체가 필요할지 먼저 골라요.',['과자가 공기 속 무엇과 만나면 맛이 변할지 떠올려요.','틀려도 괜찮아요. 예상한 뒤 카드의 성질로 확인해요.']);ctx.nextAction?.('.delivery-predict .choice-group');return;}
+  if(predicting()){ctx.guide?.('예상하기','카드를 보기 전에 예상 하나를 골라요.',['과자가 공기 속 무엇과 만나면 맛이 변할지 떠올려요.','틀려도 괜찮아요. 예상한 뒤 카드의 성질로 확인해요.']);ctx.nextAction?.('.delivery-predict .choice-group');return;}
   const placing=mustDrag&&previewId,choosingReason=selected&&!placing;
-  const direction=placing?'보낼 기체 통을 공급관에 끌어 넣거나 공급관을 눌러요.':choosingReason?'시설에 필요한 성질을 골라요.':'기체 통을 눌러 성질을 살펴봐요.';
+  const direction=placing?'보낼 기체 통을 공급관에 끌어 넣거나 공급관을 눌러요.':choosingReason?'카드에서 읽은 성질로 골라요.':'기체 통을 눌러 성질을 살펴봐요.';
   ctx.guide?.(placing?'기체 넣기':choosingReason?'성질 선택':'기체 조사',direction,['시설이 무엇을 필요로 하는지 먼저 살펴봐요.','기체 카드에 있는 성질을 비교해요.','고른 기체와 성질을 시설의 부탁과 함께 살펴봐요.']);
   ctx.nextAction?.(placing?'.facility-request':choosingReason?'.reason-slot .choice-group':'.gas-cards');
  }
