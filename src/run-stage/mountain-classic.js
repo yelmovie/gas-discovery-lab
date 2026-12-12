@@ -3,13 +3,15 @@ import {volumeFor} from '../model.js';
 import {choices,announce} from '../ui.js';
 import {predictionNote,mountTransfer} from '../activities/transfer.js';
 import {sound} from '../audio.js';
-import {COURSE,PREDICTIONS,PREDICTION_SEEN,PRESSURE_LABELS,MOUNTAIN_HINTS,MOUNTAIN_RETRY,observedChange,restoreRun,recordStation,readyToCompare,runDraft,runEvidence} from './mountain-rules.js';
+import {COURSE,PREDICTIONS,PREDICTION_SEEN,PRESSURE_LABELS,MOUNTAIN_HINTS,MOUNTAIN_RETRY,SEEN_QUESTION,SEEN_OPTIONS,observedChange,restoreRun,recordStation,readyToCompare,runDraft,runEvidence} from './mountain-rules.js';
 
 const ART='/assets/run-stage/';
 export function mountMountainClassic(host,task,ctx){
  const state=restoreRun(task,ctx.draft),baseline=task.baseline??1;
  let misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,Math.trunc(ctx.draft.misses)):0;
  let phase=readyToCompare(state,task)?'compare':state.prediction?'observe':'predict',completed=false;
+ // 2026-12-12: 질문을 틀리면 산꼭대기 기록을 지우고 직접 다시 가서 기록한다(redoing 동안 자동재생은 쉰다).
+ let redoing=false,resumeAsk=null,seenDone=false;
  let station=['base','summit'].includes(ctx.draft?.station)&&phase!=='predict'?ctx.draft.station:state.checkpoint===COURSE.checkpoints.length-1?'summit':'base';
  host.innerHTML=`<div class="climate-layout mountain-classic" data-phase="${phase}">
   <section class="lab-panel mountain-observer" aria-label="산 아래와 산꼭대기의 밀봉 봉지">
@@ -52,7 +54,7 @@ export function mountMountainClassic(host,task,ctx){
   root.querySelectorAll('.mountain-stations [data-station]').forEach(button=>{button.disabled=phase==='predict'||completed;button.setAttribute('aria-pressed',String(button.dataset.station===station));});
   recordButton.hidden=phase!=='observe'||station!=='summit';recordButton.disabled=completed;
   predict.hidden=phase!=='predict';
-  records.hidden=phase!=='compare';note.hidden=phase!=='compare'||!state.prediction;
+  records.hidden=phase!=='compare';note.hidden=phase!=='compare'||!state.prediction||!seenDone;
   slot.hidden=phase!=='compare';
   if(phase==='compare')renderCompare();
   guide();
@@ -81,12 +83,15 @@ export function mountMountainClassic(host,task,ctx){
    return `<div class="volume-record ${record?'recorded':'awaiting'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?PRESSURE_LABELS[condition]:'기록 전'}</strong><div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}"><span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
   note.textContent=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
-  if(slot.querySelector('.transfer-question'))return;
-  mountTransfer(slot,task,ctx,{evidence:'.volume-records',hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+  if(slot.querySelector('.transfer-question')){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;resume();}return;}
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+   seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!state.prediction;},
+   redo:resume=>{resumeAsk=resume;redoing=true;state.records=state.records.filter(r=>r.condition!==task.target);station='base';phase='observe';save();render();},
    onCorrect:value=>{const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;completed=true;render();ctx.nextAction?.([]);sound('success');ctx.complete(task.why,evidence);}});
  }
  ctx.playback?.({steps:()=>{
   if(completed||phase==='compare')return [];
+  if(redoing)return [{label:'이번에는 직접 산꼭대기로 가서 기록해요.',target:'.mountain-stations',run:()=>false}];
   if(phase==='predict')return [{label:'먼저 봉지의 변화를 예상해 골라요.',target:'.mountain-predict .choice-group',run:()=>false}];
   return [
    {label:'산 아래, 보통 압력의 봉지를 살펴봐요.',target:'.mountain-scene',run:()=>visit('base'),wait:900},

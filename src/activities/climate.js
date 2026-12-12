@@ -32,12 +32,14 @@ export function mountClimate(host,task,ctx){
 }
 // 실험 전에 고르는 예상. 값은 산악 의뢰와 같은 bigger·same·smaller를 쓴다.
 const PREDICT={
- temperature:{question:place=>`${place}으로 옮기면 풍선은 어떻게 될까요?`,options:[{value:'bigger',label:'더 커져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 작아져요'}],seen:{bigger:'풍선이 커졌어요',smaller:'풍선이 작아졌어요'}},
- pressure:{question:()=>'피스톤을 꾹 누르면 안에 든 공기가 차지하는 공간은?',options:[{value:'bigger',label:'더 넓어져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 좁아져요'}],seen:{bigger:'공간이 넓어졌어요',smaller:'공간이 좁아졌어요'}}
+ temperature:{question:place=>`${place}으로 옮기면 풍선은 어떻게 될까요?`,options:[{value:'bigger',label:'더 커져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 작아져요'}],seen:{bigger:'풍선이 커졌어요',smaller:'풍선이 작아졌어요'},seenQuestion:place=>`${place}에서 풍선은 처음보다?`,seenOptions:[{value:'bigger',label:'커졌어요'},{value:'same',label:'그대로였어요'},{value:'smaller',label:'작아졌어요'}]},
+ pressure:{question:()=>'피스톤을 꾹 누르면 안에 든 공기가 차지하는 공간은?',options:[{value:'bigger',label:'더 넓어져요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'더 좁아져요'}],seen:{bigger:'공간이 넓어졌어요',smaller:'공간이 좁아졌어요'},seenQuestion:()=>'피스톤을 누르자 공기가 차지한 공간은?',seenOptions:[{value:'bigger',label:'넓어졌어요'},{value:'same',label:'그대로였어요'},{value:'smaller',label:'좁아졌어요'}]}
 };
 function mountClassic(host,task,ctx){
  const draft=ctx.draft||{},baseline=task.baseline??1,predict=PREDICT[task.mode];
  let condition=Number.isInteger(draft.condition)&&draft.condition>=0&&draft.condition<=2?draft.condition:baseline,records=Array.isArray(draft.records)?draft.records.filter(r=>[0,1,2].includes(r.condition)):[],completed=false,pistonPointer=null,misses=Number.isFinite(draft.misses)?Math.max(0,draft.misses):0;
+ // 2026-12-12: 질문을 틀리면 기록을 지우고 학생이 직접 다시 실험한다(redoing 동안 자동재생은 쉰다). 기록이 다시 모이면 같은 질문이 열린다.
+ let redoing=false,resumeAsk=null,noteOn=false;
  // 예상을 고르기 전에는 조건을 바꿀 수 없다. 예전 저장(예상 없이 기록만 있는 초안)은 기록을 살려 그대로 이어 간다.
  let prediction=predict.options.some(o=>o.value===draft.prediction)?draft.prediction:null;
  const skipPredict=prediction===null&&records.some(r=>r.condition!==baseline);
@@ -108,10 +110,17 @@ function mountClassic(host,task,ctx){
    const ratio=record?volumeFor(task.mode,record.condition):0,initialRatio=volumeFor(task.mode,baseline);
    return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?labels[record.condition]:'기록 전'}</strong><div class="comparison-track" aria-hidden="true"><span class="comparison-baseline" style="left:${initialRatio/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
-  if(validVolumePair(records,task)&&!host.querySelector('.transfer-question')){
-   const text=predictionNote(predict.options,prediction,observedChange(task),predict.seen);note.textContent=text;note.hidden=!text;
-   const slot=host.querySelector('.transfer-slot');slot.hidden=false;host.querySelector('.comparison-panel').classList.add('has-transfer');
-   mountTransfer(slot,task,ctx,{evidence:'.volume-records',hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],
+  if(!validVolumePair(records,task))return;
+  const panel=host.querySelector('.comparison-panel');
+  if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.add('has-transfer');note.hidden=!noteOn;resume();return;}
+  if(!host.querySelector('.transfer-question')){
+   const text=predictionNote(predict.options,prediction,observedChange(task),predict.seen);note.textContent=text;
+   const slot=host.querySelector('.transfer-slot');slot.hidden=false;panel.classList.add('has-transfer');
+   mountTransfer(slot,task,ctx,{hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],
+    // 먼저 막대에서 본 것을 고르고(예상과 견준 한 줄은 그 뒤에 보인다), 이어서 생활 속 새 상황을 고른다.
+    seen:{question:predict.seenQuestion(labels[task.target]),options:predict.seenOptions,answer:observedChange(task)},onSeen:()=>{noteOn=Boolean(text);note.hidden=!noteOn;},
+    // 다시 하는 동안에는 예상과 견준 한 줄을 접어 화면 글을 줄인다(질문이 다시 열리면 돌아온다).
+    redo:resume=>{resumeAsk=resume;redoing=true;note.hidden=true;records=records.filter(r=>r.condition===baseline);condition=baseline;slider.value=condition;panel.classList.remove('has-transfer');update();},
     onMiss:()=>{misses++;saveDraft();},
     onCorrect:value=>{completed=true;slider.disabled=true;scene.setAttribute('aria-disabled','true');host.querySelector('.comparison-panel').classList.add('answered');feedback.replaceChildren();ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');ctx.complete(task.why,{mode:task.mode,records,transfer:value,attempts:misses+1,firstTry:misses===0,...(prediction?{prediction,predictionMatched:prediction===observedChange(task)}:{})});}});
   }
@@ -135,7 +144,7 @@ function mountClassic(host,task,ctx){
  for(const type of ['pointercancel','lostpointercapture'])scene.addEventListener(type,()=>{if(!pistonPointer)return;const initial=pistonPointer.initial;pistonPointer=null;move(initial);},{signal:ctx.signal});
  scene.addEventListener('keydown',e=>{if(completed||predicting())return;if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp','Home','End'].includes(e.code)){e.preventDefault();move(e.code==='Home'?0:e.code==='End'?2:condition+(['ArrowRight','ArrowDown'].includes(e.code)?1:-1));recordCondition();}},{signal:ctx.signal});
  ctx.signal.addEventListener('abort',()=>pistonPointer=null,{once:true});update();
- ctx.playback?.({steps:()=>completed?[]:predicting()?[{label:'먼저 어떻게 될지 직접 예상해 골라요.',target:'.climate-predict .choice-group',run:()=>false}]:[
+ ctx.playback?.({steps:()=>completed?[]:predicting()?[{label:'먼저 어떻게 될지 직접 예상해 골라요.',target:'.climate-predict .choice-group',run:()=>false}]:redoing?[{label:'이번에는 직접 바꾸고 다시 봐요.',target:'.climate-scene',run:()=>false}]:[
   {label:`처음 ${labels[baseline]}의 부피를 살펴봐요.`,target:'.climate-scene',run:()=>move(baseline),wait:900},
   {label:`${labels[task.target]}으로 바꾸어 관찰해요.`,target:'.condition-slider',run:()=>move(task.target),wait:900},
   {label:'바꾼 모습을 기록하고 두 부피를 비교해요.',target:'.volume-records',run:recordCondition,wait:900}

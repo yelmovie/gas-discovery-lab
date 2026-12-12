@@ -4,6 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {STAGES} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
+import {calm,pick,predictFirst,seenAnswer} from './qa-pace.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 // 3D 산길로 먼저 열리는 의뢰는 「기존 방식으로 하기」로 바꿔 기존 조작을 검사한다(3D 경로는 qa-run-stage.mjs).
@@ -142,8 +143,8 @@ for(const [width,height] of viewports){
       }
       if(stage.id==='climate'){
         if(stage.tasks[i].runStage)await classicScreen(page);
-        if(stage.tasks[i].runStage){await page.getByRole('button',{name:'더 부풀어요',exact:true}).click();await page.locator('.mountain-stations [data-station="summit"]').click();await page.locator('.mountain-record').click();}
-        else{await predictFirst(page);await page.locator('.condition-slider').fill(String(stage.tasks[i].target));await page.locator('.condition-slider').dispatchEvent('change');}
+        if(stage.tasks[i].runStage){await pick(page,'더 부풀어요');await page.locator('.mountain-stations [data-station="summit"]').click();await page.locator('.mountain-record').click();}
+        else{await predictFirst(page,stage.id,stage.tasks[i]);await page.locator('.condition-slider').fill(String(stage.tasks[i].target));await page.locator('.condition-slider').dispatchEvent('change');}
         await check(null,'comparison',i===0);
       }
       if(stage.id==='delivery'){
@@ -157,25 +158,32 @@ for(const [width,height] of viewports){
           // 바람은 처음부터 흐르고, 길이 이어지면 바로 완료된다(2026-11-16).
           if(task.predict)await page.locator('.pipe-cell').first().click();
           for(let j=0;j<9;j++)for(let k=0;k<(solution[j]-cells[j].rotation+4)%4;k++){const cell=page.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}
+          // 2026-12-12: 팬이 돈 뒤 본 것(1~3번), 생활 속 예(4번)를 골라야 끝난다.
+          await page.locator('.evidence-slot .choice-group').waitFor();await check(null,task.seen?'seen-question':'transfer-question',true);await pick(page,task.seen?task.seen.answer:task.answer);
         }else if(stage.id==='weight'){
           for(const action of ['level','zero']){const b=page.locator(`[data-action=${action}]`);if(await b.isEnabled())await b.click();}
           // 용기를 올리면 처음 무게가 자동으로 기록된다(2026-11-16).
           const place=page.locator('[data-action=place]');if(await place.isVisible())await place.click();
           if(await page.locator('.scale-jar.off-scale').count()){const a=await page.locator('.scale-jar').boundingBox(),z=await page.locator('.scale-scene').boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(z.x+z.width/2,z.y+z.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(80);}
-          await predictFirst(page);for(let n=0;n<task.minDelta;n++)await page.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();
+          await predictFirst(page,stage.id,task);for(let n=0;n<task.minDelta;n++)await page.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();
           await page.locator('.record-button').click();
+          // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 고르고, 4번은 이어서 생활 속 예를 고른다.
+          await page.locator('.weight-transfer .choice-group').waitFor();await check(null,'seen-question',true);await pick(page,seenAnswer(stage.id,task));
+          if(task.transfer){await check(null,'transfer-question',true);await pick(page,task.answer);}
         }else if(stage.id==='climate'){
-          await page.getByRole('button',{name:task.answer,exact:true}).click();
+          await pick(page,seenAnswer(stage.id,task));await check(null,'transfer-question',true);
+          await pick(page,task.answer);
         }else if(stage.id==='delivery'){
           await page.locator(`.gas-card[data-gas=${task.gas}]`).click();
-          await page.getByRole('button',{name:task.reason,exact:true}).click();
+          if(task.id==='delivery-4')await page.locator('.facility-request').click(); // 4번은 살펴본 뒤 공급관에 넣어야 실린다(2026-11-21부터)
+          await pick(page,task.reason);
         }else{
           for(const part of [task.requireSource==='balloon'?'balloon':'pump',task.requireElbow?'elbow':'straight','nozzle'])await page.locator(`[data-part=${part}]`).click();
           if(task.nozzle==='backward')await page.locator('.direction-control').click();
           await check(null,'assembled',i===0);
           // 밸브를 여는 순간 시험된다(2026-11-16).
-          await page.locator('.valve-control').click();
-          if(task.apply){await check(null,'apply-question',true);await page.getByRole('button',{name:task.apply.answer,exact:true}).click();await page.getByRole('button',{name:task.apply.reason,exact:true}).click();}
+          await calm(page);await page.locator('.valve-control').click();
+          if(task.apply){await check(null,'apply-question',true);await pick(page,task.apply.answer);await pick(page,task.apply.reason);}
         }
         await page.locator('.discovery-result').waitFor();
         await check(null,'complete',i===0);
@@ -212,5 +220,3 @@ assert.equal(errors.length,0,'No JavaScript errors');
 assert.equal(resources.length,0,'No missing resources');
 assert.equal(failures.length,0,'No text overlaps, clipping, unreachable controls or horizontal overflow');
 
-// 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
-async function predictFirst(page){const choice=page.locator('.weight-predict .choice, .climate-predict .choice').first();if(await choice.isVisible().catch(()=>false)){await choice.click();await page.waitForTimeout(60);}}

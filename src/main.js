@@ -358,6 +358,8 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
   </footer>`;
  let completing=false,hints=['조작 도구를 찾고, 한 조건씩 바꾸어 살펴봐요.','관찰하고 처음 상태와 비교해요.'];
  const direction=host.querySelector('.mission-direction');
+ // 연타 무시(2026-12-12): 받지 않은 누름이 있으면 안내 말풍선에 잠깐 알리고, 그 사이 안내가 바뀌지 않았으면 원래 안내(음성 줄 포함)를 되돌린다.
+ {const NOTE='천천히 하나씩 눌러 봐요.';let timer=0,kept=null;host.addEventListener('gas-rushed',()=>{if(direction.textContent!==NOTE){kept=document.createDocumentFragment();kept.append(...direction.childNodes);direction.textContent=NOTE;}clearTimeout(timer);timer=setTimeout(()=>{if(kept&&direction.textContent===NOTE)direction.replaceChildren(kept);kept=null;},1800);},{signal:abort.signal});}
  const nextAction=selectors=>{host.querySelectorAll('.is-next-action').forEach(el=>el.classList.remove('is-next-action'));for(const selector of Array.isArray(selectors)?selectors:[selectors])if(selector)host.querySelectorAll(selector).forEach(el=>el.classList.add('is-next-action'));};
  const player=mountPlayer(host,{signal:abort.signal,onInstruction:text=>{narration.stop();direction.textContent=text;},onTargets:nextAction});
  const context={signal:abort.signal,terms:stage.keyTerms,draft:store.save.drafts[task.id],

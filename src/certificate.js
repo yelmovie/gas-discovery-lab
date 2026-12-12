@@ -50,7 +50,7 @@ export function renderCertificate(host,navigate){
  ];
  const abilityGroup=choices(abilities,value=>{
   store.save.ability=value;persist();host.querySelector('.certificate-ability').textContent='탐구 역량: '+certificateAbility(value);
- },{selected:store.save.ability,group:'나의 탐구 역량'});
+ },{selected:store.save.ability,group:'나의 탐구 역량',pace:false}); // 문제가 아니라 내 역량 고르기라 연타 무시를 쓰지 않는다
  [...abilityGroup.children].forEach((choice,index)=>choice.setAttribute('aria-description',abilities[index].value));
  host.querySelector('.ability-options').append(abilityGroup);
  const actions=host.querySelector('.certificate-actions'),paper=host.querySelector('.cert-paper'),message=host.querySelector('.cert-error');

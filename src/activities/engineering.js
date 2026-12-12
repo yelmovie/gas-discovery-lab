@@ -5,6 +5,8 @@ import {icon} from '../icons.js';
 import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
+import {tooFast} from '../tap-pace.js';
+import {lookAgain} from './transfer.js';
 const PARTS=[{id:'balloon',slot:'source',name:'풍선 공급부',prop:'balloon'},{id:'pump',slot:'source',name:'손 펌프',prop:'pump'},{id:'straight',slot:'pipe',name:'일자 관'},{id:'elbow',slot:'pipe',name:'굽은 관'},{id:'cap',slot:'pipe',name:'막힌 관'},{id:'nozzle',slot:'nozzle',name:'노즐',prop:'nozzle'}];
 function pipeArt(type){return pipeArtwork(type,0,{className:'part-diagram'});}
 // 시험이 실패하면 화면에서 본 것부터 말한다. 같은 까닭으로 다시 실패하면 비교 단서, 세 번째부터는 절반을 함께 푼다(2026-12-01).
@@ -52,7 +54,7 @@ export function mountEngineering(host,task,ctx){
   if(part.slot!==slot){message(feedback,'부품과 연결 칸의 이름을 맞춰 주세요.');return;}
   if(slot==='nozzle'?design.nozzle:design[slot]===part.id)return;
   if(slot==='nozzle')design.nozzle=true;else design[slot]=part.id;
-  sound('connect');render();slots.querySelector(`[data-slot="${slot}"]`)?.classList.add('just-snapped');if(design.valve)test();
+  sound('connect');render();slots.querySelector(`[data-slot="${slot}"]`)?.classList.add('just-snapped');if(design.valve)retest();
  }
  for(const part of PARTS){
   const b=button(`${part.prop?prop(part.prop):pipeArt(part.id)}<span>${part.name}</span>`,()=>assign(part,part.slot),'part-card');
@@ -95,8 +97,10 @@ export function mountEngineering(host,task,ctx){
   host.querySelector('.target-caption').textContent=task.target==='car'&&successful?'자동차 →':targetName;
   clearButton.hidden=successful||!(design.source||design.pipe||design.nozzle||design.direction!=='forward');save();
  }
- valveButton.onclick=()=>{if(successful||ctx.signal.aborted||!hasAllParts())return;design.valve=!design.valve;if(!design.valve){sound();lastResult=null;feedback.replaceChildren();render();return;}test();};
- directionButton.onclick=()=>{if(successful||ctx.signal.aborted)return;design.direction=design.direction==='forward'?'backward':'forward';sound();render();if(design.valve)test();};
+ // 연타 무시(2026-12-12): 급히 이어 누른 시험은 받지 않는다. 열린 밸브에서 급히 부품·방향을 바꾸면 밸브가 닫히고, 밸브를 직접 다시 열어야 시험된다.
+ function retest(){if(tooFast(host)){design.valve=false;lastResult=null;feedback.replaceChildren();render();return;}test();}
+ valveButton.onclick=()=>{if(successful||ctx.signal.aborted||!hasAllParts())return;if(!design.valve&&tooFast(host))return;design.valve=!design.valve;if(!design.valve){sound();lastResult=null;feedback.replaceChildren();render();return;}test();};
+ directionButton.onclick=()=>{if(successful||ctx.signal.aborted)return;design.direction=design.direction==='forward'?'backward':'forward';sound();render();if(design.valve)retest();};
  clearButton.onclick=()=>{if(successful||ctx.signal.aborted)return;attempts=0;lastResult=null;fails={};design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false};feedback.replaceChildren();render();};
  function test(){
   if(successful||ctx.signal.aborted)return;
@@ -120,12 +124,13 @@ export function mountEngineering(host,task,ctx){
   applying=true;host.firstElementChild.classList.add('is-applying');
   const ask=(step,direction,title,options,answer,next)=>{
    slot.innerHTML=`<div class="transfer-question apply-question"><figure class="apply-picture${prediction?' is-pressed':''}" role="img" aria-label="공기를 가둔 주머니 위 받침에 무거운 상자를 올린 장치"><img class="apply-load" src="/assets/visuals/cargo-crate-v2.webp" alt="" draggable="false"><img class="apply-bag" src="/assets/visuals/pneumatic-bellows-v3.webp" alt="" draggable="false"></figure><h3>${escapeHTML(title)}</h3></div>`;
-   slot.append(choices(shuffle(options),value=>{
+   // 틀리면(2026-12-12) 보기는 쉬고, 새 장치 그림을 눌러 다시 본 뒤에 보기가 열린다.
+   const group=choices(shuffle(options),value=>{
     if(ctx.signal.aborted)return;
-    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}
+    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');lookAgain(group,[slot.querySelector('.apply-picture')],ctx,'.evidence-slot .choice-group');return;}
     wrong=0;
     sound();next(value);
-   },{terms:ctx.terms}));
+   },{terms:ctx.terms});slot.append(group);
    ctx.guide?.(step,direction,['공기를 가둔 주머니는 입구를 막은 주사기와 비슷해요.','환경 관측소에서 피스톤을 눌렀을 때 부피 막대가 어떻게 달라졌는지 떠올려요.']);
    ctx.nextAction?.('.evidence-slot .choice-group');
   };

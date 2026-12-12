@@ -1,7 +1,7 @@
 // 「높은 산의 과자 봉지」 3D 산길. 무대·캐릭터·입력·겹침 화면을 맡고, 기록과 완료는 mountain-rules와 기존 ctx로 넘긴다.
 // 봉지 크기는 걸은 높이에 따라 보이기만 하고, 저장되는 값은 두 관측 지점의 모형 값뿐이다.
 import * as THREE from '/assets/vendor/three/three.module.min.js';
-import {COURSE,PREDICTIONS,PREDICTION_SEEN,MOUNTAIN_RETRY,observedChange,PRESSURE_LABELS,MOUNTAIN_HINTS,runEvidence,restoreRun,recordStation,readyToCompare,runDraft,bagRatio,createRunner,advanceRunner,stationAt,heightFraction,patrolX,touchPatrol,groundAt,obstacleAhead} from './mountain-rules.js';
+import {COURSE,PREDICTIONS,PREDICTION_SEEN,MOUNTAIN_RETRY,SEEN_QUESTION,SEEN_OPTIONS,observedChange,PRESSURE_LABELS,MOUNTAIN_HINTS,runEvidence,restoreRun,recordStation,readyToCompare,runDraft,bagRatio,createRunner,advanceRunner,stationAt,heightFraction,patrolX,touchPatrol,groundAt,obstacleAhead} from './mountain-rules.js';
 import {predictionNote,mountTransfer} from '../activities/transfer.js';
 import {volumeFor} from '../model.js';
 import {bindDirectionPad,mapKeyDirection,MAP_VECTORS} from '../map-controls.js';
@@ -33,7 +33,7 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  let misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,Math.trunc(ctx.draft.misses)):0;
  const state=restoreRun(task,ctx.draft),baseline=task.baseline??1,local=new AbortController(),{signal}=local;
  ctx.signal.addEventListener('abort',()=>local.abort(),{once:true});
- let phase=readyToCompare(state,task)?'compare':state.prediction?'run':'predict',completed=false,disposed=false,frame=0;
+ let phase=readyToCompare(state,task)?'compare':state.prediction?'run':'predict',completed=false,disposed=false,frame=0,resumeAsk=null,seenDone=false;
  const runner=createRunner(COURSE,phase==='compare'?COURSE.checkpoints.length-1:state.checkpoint);
  if(phase==='compare')runner.f=38;
  host.innerHTML=`<div class="run-stage" data-phase="${phase}">
@@ -179,10 +179,13 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
     +`<span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
   const note=root.querySelector('.run-prediction-note'),text=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
-  note.hidden=!text;note.textContent=text;
+  note.hidden=!text||!seenDone;note.textContent=text;
   const slot=root.querySelector('.transfer-slot');
-  if(slot.childElementCount)return;
-  mountTransfer(slot,task,ctx,{evidence:'.volume-records',hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+  if(slot.childElementCount){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;resume();}return;}
+  // 2026-12-12: 먼저 본 것을 고르고 새 상황으로 간다. 틀리면 산꼭대기 기록을 지우고 기록 버튼을 직접 다시 눌러야 질문이 열린다.
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+   seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!text;},
+   redo:resume=>{resumeAsk=resume;state.records=state.records.filter(r=>r.condition!==task.target);setPhase('run');atSummit=true;recordButton.disabled=false;save();ctx.nextAction?.('.run-record');},
    onCorrect:value=>{
     const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;
     completed=true;feedback.replaceChildren();root.classList.add('answered');ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');

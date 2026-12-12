@@ -97,16 +97,18 @@ export function mountDelivery(host,task,ctx){
   const result=validateDelivery(selected,reason,task);
   if(!result.ok){
    if(byLearner){misses++;save();}
-   // 무엇을 다시 비교할지 한 줄로 알려 준다. 고른 기체의 성질 카드는 왼쪽에 그대로 다시 보인다.
+   // 무엇을 다시 비교할지 한 줄로 알려 준다.
    // 기체를 잘못 골랐을 때: 1번째 고른 기체의 카드를 다시 보게(기체마다 다른 녹음 문장) → 2번째 비교 단서 → 3번째부터 맞지 않은 기체를 빼고 둘만 견준다.
    let hint='고른 기체 카드에 적힌 성질 두 가지 중, 이 시설에 필요한 것은 어느 쪽일까요?';
    if(result.kind==='gas'){
     if(byLearner)gasMisses++;
     hint=`${GASES.find(g=>g.id===selected).name} 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?`;
     if(gasMisses===2&&task.clue)hint=task.clue;
-    else if(gasMisses>=3){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}는 이 부탁과 맞지 않았어요. 남은 기체의 성질을 견주어 봐요.`;selected=null;reason=null;showReasons();render();}
+    else if(gasMisses>=3){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}는 이 부탁과 맞지 않았어요. 남은 기체의 성질을 견주어 봐요.`;}
    }
-   ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.(result.kind==='gas'?'.gas-cards':'.reason-slot .choice-group');announce(hint);if(byLearner)sound('retry');
+   // 2026-12-12: 틀리면 실은 기체를 내린다. 기체 통을 직접 다시 눌러 성질을 읽어야 보기가 다시 열린다.
+   selected=null;reason=null;save();showReasons();render();
+   ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.('.gas-cards');announce(hint);if(byLearner)sound('retry');
    return;
   }
   delivered=true;

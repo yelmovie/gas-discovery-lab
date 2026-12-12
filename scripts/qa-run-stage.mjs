@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES} from '../src/data.js';
+import {pick,seenAnswer,SEEN_SAME} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const width=Number(process.env.QA_WIDTH)||1280,height=Number(process.env.QA_HEIGHT)||800,out=`.tmp/qa/run-stage/${width}x${height}`;await fs.mkdir(out,{recursive:true});
 const climate=STAGES.find(s=>s.id==='climate'),task=climate.tasks[3],KEY='gas-city-adventure-v1';
@@ -65,13 +66,20 @@ try{
   assert.equal(await p.locator('.run-prediction-note').textContent(),'예상과 달리 봉지가 더 부풀었어요.');
   assert.equal(await p.locator('.run-compare .choice').count(),task.choices.length);
   await p.waitForTimeout(300);await shot(p,'6-compare');await layout(p,'compare');
-  await p.locator('.run-compare .choice').filter({hasNotText:task.answer}).first().click();
+  // 6a. 2026-12-12: 먼저 본 것을 묻는다. 틀리면 산꼭대기 기록이 지워지고, 직접 다시 기록해야 질문이 열린다.
+  assert.equal(await p.locator('.run-prediction-note').isHidden(),true,'the note waits until what was seen is chosen');
+  await pick(p,SEEN_SAME);
   assert.equal(await p.locator('.discovery-result').count(),0,'a wrong answer does not complete');
-  assert.equal(await p.locator('.run-compare .choice-group.is-waiting').count(),1,'after a miss the choices wait');assert.equal(await p.locator('.run-compare .volume-records.look-again').count(),1,'only the bars glow to look again');
-  // 6b. 새로고침 뒤 비교 단계에서 이어 한다.
-  await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'compare');
-  assert.equal(await p.locator('.run-compare .choice').count(),task.choices.length);
-  await p.getByRole('button',{name:task.answer,exact:true}).click();await p.locator('.discovery-result').waitFor();
+  await phase(p,'run');assert.equal((await saved(p)).drafts[task.id].records.length,1,'a miss drops the summit record');assert.equal(await p.locator('.run-record').isDisabled(),false);
+  // 6b. 새로고침 뒤에도 산꼭대기에서 다시 기록하고 이어 한다.
+  await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'run');
+  await p.locator('.run-record:enabled').waitFor();await p.locator('.run-record').click();await phase(p,'compare');
+  await pick(p,seenAnswer('climate',task));assert.equal(await p.locator('.run-prediction-note').isVisible(),true);
+  assert.equal(await p.locator('.discovery-result').count(),0,'what was seen alone does not complete');assert.equal(await p.locator('.run-compare .choice').count(),task.choices.length);
+  // 6c. 새 상황을 틀려도 다시 기록해야 같은 질문이 열린다.
+  await pick(p,task.choices.find(x=>x!==task.answer));await phase(p,'run');assert.equal(await p.locator('.discovery-result').count(),0);
+  await p.locator('.run-record').click();await phase(p,'compare');assert.equal(await p.locator('.run-compare .transfer-question').textContent(),task.transfer,'the same question returns');
+  await pick(p,task.answer);await p.locator('.discovery-result').waitFor();
   const save=await saved(p),record=save.evidence.climate.find(e=>e.taskId===task.id);
   assert.equal(record.summary,task.why);assert.equal(record.details.mode,'pressure');assert.deepEqual(record.details.records,expected);assert.equal(record.details.transfer,task.answer);
   assert.equal(save.drafts[task.id],undefined,'the draft is cleared on completion');
@@ -100,7 +108,7 @@ try{
   assert.equal(await p.locator('.run-record').isDisabled(),false,'the on-screen buttons reach the summit');
   await p.locator('.run-record').tap();await phase(p,'compare');
   assert.equal(await p.locator('.run-prediction-note').textContent(),'예상대로 봉지가 더 부풀었어요.');
-  await p.getByRole('button',{name:task.answer,exact:true}).tap();await p.locator('.discovery-result').waitFor();
+  await pick(p,seenAnswer('climate',task),'tap');await pick(p,task.answer,'tap');await p.locator('.discovery-result').waitFor();
   assert.deepEqual((await saved(p)).evidence.climate.find(e=>e.taskId===task.id).details.records,expected);
   console.log('touch run: pad, jump, respawn and record');await c.close();
  }
@@ -112,7 +120,7 @@ try{
   assert.equal(await p.locator('.run-stage').count(),0);assert.equal(await p.locator('canvas').count(),0,'the 3D canvas is released');
   await p.locator('.mountain-stations [data-station="summit"]').click();await p.locator('.mountain-record').click();
   await shot(p,'9-classic');
-  await p.getByRole('button',{name:task.answer,exact:true}).click();await p.locator('.discovery-result').waitFor();
+  await pick(p,seenAnswer('climate',task));await pick(p,task.answer);await p.locator('.discovery-result').waitFor();
   assert.deepEqual((await saved(p)).evidence.climate.find(e=>e.taskId===task.id).details.records,expected);
   await open(p);await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'predict');
   await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').click();

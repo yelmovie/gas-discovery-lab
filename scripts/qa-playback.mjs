@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
+import {calm,pick,seenAnswer} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=process.cwd(),out='.tmp/qa/playback';await fs.mkdir(out,{recursive:true});
 const b=await chromium.launch({channel:'chrome',headless:true,args:[`--disk-cache-dir=${root}/.tmp/browser/playback-cache`,'--disable-crash-reporter']});
@@ -26,18 +27,21 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    await p.locator('.direction-control').tap();
   }else{await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing cannot open the valve');}
   // 자동재생은 연결을 보여 주기만 하고, 밸브는 학생이 직접 연다(2026-11-16).
-  await p.locator('.valve-control').tap();
+  await calm(p);await p.locator('.valve-control').tap();
   // 새 장치 예측 문제도 자동재생이 대신 풀지 않는다(2026-11-30).
-  if(t.apply){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer the transfer question');assert.equal(await p.locator('.evidence-slot .choice[aria-pressed=true]').count(),0);await p.getByRole('button',{name:t.apply.answer,exact:true}).tap();await p.getByRole('button',{name:t.apply.reason,exact:true}).tap();}
+  if(t.apply){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer the transfer question');assert.equal(await p.locator('.evidence-slot .choice[aria-pressed=true]').count(),0);await pick(p,t.apply.answer,'tap');await pick(p,t.apply.reason,'tap');}
   await p.locator('.discovery-result').waitFor();
  }else{
   await play();
-  if((s.id==='weight'&&t.predict)||(s.id==='climate'&&!t.runStage)){await settled();const panel=p.locator('.weight-predict, .climate-predict');assert.equal(await panel.isVisible(),true,'Replay stops at the prediction and never picks it');assert.equal(await panel.locator('.choice[aria-pressed=true]').count(),0);await panel.locator('.choice').first().tap();await play();}
-  if(t.runStage){await settled();assert.equal(await p.locator('.discovery-result').count(),0);await p.getByRole('button',{name:'더 부풀어요',exact:true}).tap();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing the summit cannot record it');await p.locator('.mountain-record').tap();}
+  if((s.id==='weight'&&t.predict)||(s.id==='climate'&&!t.runStage)){await settled();const panel=p.locator('.weight-predict, .climate-predict');assert.equal(await panel.isVisible(),true,'Replay stops at the prediction and never picks it');assert.equal(await panel.locator('.choice[aria-pressed=true]').count(),0);await calm(p);await panel.locator('.choice').first().tap();await play();}
+  if(t.runStage){await settled();assert.equal(await p.locator('.discovery-result').count(),0);await pick(p,'더 부풀어요','tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing the summit cannot record it');await p.locator('.mountain-record').tap();}
   if(s.id==='weight'){
    // 자동재생은 준비까지만 하고, 다시 재기는 학생이 직접 누른다(2026-11-16).
    await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing cannot record the comparison');assert.equal((await evidence(t)).date,'before');
-   await p.locator('.record-button').tap();if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await p.getByRole('button',{name:t.answer,exact:true}).tap();}await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
+   await p.locator('.record-button').tap();
+   // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 묻는다. 자동재생은 고르지 않는다.
+   await p.locator('.weight-transfer .choice-group').waitFor();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers what was seen');assert.equal(await p.locator('.weight-transfer .choice[aria-pressed=true]').count(),0);await pick(p,seenAnswer(s.id,t),'tap');
+   if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await pick(p,t.answer,'tap');}await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
   }else{
    await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await evidence(t)).date,'before','Observing cannot award a correct answer');
    const after=await draft(t);
@@ -45,18 +49,20 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    if(s.id==='flow')assert.deepEqual((after?.cells||createPipePuzzle(t.pattern)).map(x=>x.rotation),(before?.cells||createPipePuzzle(t.pattern)).map(x=>x.rotation),'Replay cannot solve the pipe puzzle');
    if(s.id==='climate'){
     assert.equal(await p.locator('.transfer-slot .choice').count(),t.choices.length);assert.equal(await p.locator('.transfer-slot .choice[aria-pressed=true]').count(),0);
-    assert.ok(after.records.some(x=>x.condition===t.target));await p.getByRole('button',{name:t.answer,exact:true}).tap();await p.locator('.discovery-result').waitFor();
+    assert.ok(after.records.some(x=>x.condition===t.target));
+    // 2026-12-12: 본 것 → 새 상황 두 단계. 자동재생은 어느 쪽도 고르지 않는다.
+    await pick(p,seenAnswer(s.id,t),'tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');assert.equal(await p.locator('.transfer-slot .choice[aria-pressed=true]').count(),0);await pick(p,t.answer,'tap');await p.locator('.discovery-result').waitFor();
    }
    if(s.id==='delivery'){
     assert.equal(after.selected,null);assert.equal(after.reason,null);assert.deepEqual(after.read,[]);assert.equal(await p.locator('.is-observing').count(),0);
-    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await p.getByRole('button',{name:t.reason,exact:true}).tap();await p.locator('.discovery-result').waitFor();
+    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await pick(p,t.reason,'tap');await p.locator('.discovery-result').waitFor();
    }
   }
  }
  report.push({task:t.id,passed:true});console.log('Replay checked',t.id);
 }
 // A pause keeps the exact apparatus state; a rate change applies on resume.
-await open('climate',0);await predictFirst(p);await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('0.5');await p.locator('.autoplay-button').tap();await p.waitForTimeout(200);await p.locator('.autoplay-button').tap();
+await open('climate',0);await calm(p);await predictFirst(p);await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('0.5');await p.locator('.autoplay-button').tap();await p.waitForTimeout(200);await p.locator('.autoplay-button').tap();
 assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'paused');const held=await p.locator('.condition-slider').inputValue();await p.waitForTimeout(1000);assert.equal(await p.locator('.condition-slider').inputValue(),held);
 await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').tap();await settled();assert.equal(await p.locator('.discovery-result').count(),0);
 // Trusted user input must discard a queued observation before selecting a gas.
