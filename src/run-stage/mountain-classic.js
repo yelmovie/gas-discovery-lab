@@ -1,3 +1,4 @@
+import {CLIMATE_BASIS} from '../data.js';
 // WebGL 없이도 같은 봉지·조건·예상·관찰을 사용하는 산악 관측소.
 import {volumeFor} from '../model.js';
 import {choices,announce} from '../ui.js';
@@ -84,9 +85,9 @@ export function mountMountainClassic(host,task,ctx){
   }).join('');
   note.textContent=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
   if(slot.querySelector('.transfer-question')){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;resume();}return;}
-  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:CLIMATE_BASIS,onMiss:()=>{misses++;save();},
    seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!state.prediction;},
-   redo:resume=>{resumeAsk=resume;redoing=true;state.records=state.records.filter(r=>r.condition!==task.target);station='base';phase='observe';save();render();},
+   redo:resume=>{resumeAsk=resume;redoing=true;seenDone=false;state.records=state.records.filter(r=>r.condition!==task.target);station='base';phase='observe';save();render();},
    onCorrect:value=>{const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;completed=true;render();ctx.nextAction?.([]);sound('success');ctx.complete(task.why,evidence);}});
  }
  ctx.playback?.({steps:()=>{

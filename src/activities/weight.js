@@ -1,3 +1,4 @@
+import {WEIGHT_BASIS} from '../data.js';
 import {touchDrag,repeatPress} from '../touch.js';
 import {massFor,compareMeasurements} from '../model.js';
 import {button,message,prop,choices} from '../ui.js';
@@ -111,19 +112,19 @@ export function mountWeight(host,task,ctx){
   if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.toggle('has-transfer',applying);resume();return;}
   let misses=0;slot.hidden=false;
   ctx.guide?.('본 것 고르기','기록한 두 숫자를 보고 골라요.');
-  mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,
+  mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,basis:WEIGHT_BASIS,
    seen:{question:`공기를 ${task.direction>0?'넣자':'빼자'} 저울의 숫자는?`,options:SEEN_OPTIONS,answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 기록의 숫자를 견주어 봐요.'},
-   onSeen:()=>{const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.('생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
+   onSeen:()=>{const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.(task.transferTitle||'생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
    redo:resume=>{
     const first=records[Math.min(...selected)];
-    resumeAsk=resume;redoing=true;asking=false;records=[first];selected=[0];visibleStart=0;air=first.air;panel.classList.remove('has-transfer');
+    resumeAsk=resume;redoing=true;asking=false;applying=false;note.hidden=true;records=[first];selected=[0];visibleStart=0;air=first.air;panel.classList.remove('has-transfer');
     host.querySelectorAll('.weight-actions button').forEach(b=>b.disabled=false);host.querySelector('.scale-jar').removeAttribute('aria-disabled');update();
    },
    onCorrect:value=>{
     const [a,b]=[...selected].sort((x,y)=>x-y).map(i=>records[i]),delta=b.mass-a.mass;
     completed=true;asking=false;slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');
     const text=`공기를 ${Math.abs(b.air-a.air)}칸 ${task.direction>0?'넣은':'뺀'} 뒤 무게가 ${Math.abs(delta).toFixed(2)} g ${delta>0?'늘었어요':'줄었어요'}. 기체에도 무게가 있어요.`;
-    ctx.complete(task.transfer?`${text} ${task.transferWhy}`:text,{before:a,after:b,delta,...(prediction?{prediction,predictionMatched:prediction===(delta>0?'bigger':'smaller')}:{}),...(task.transfer?{transfer:value}:{}),attempts:misses+1,firstTry:misses===0});
+    ctx.complete(task.transferWhy?`${text} ${task.transferWhy}`:text,{before:a,after:b,delta,...(prediction?{prediction,predictionMatched:prediction===(delta>0?'bigger':'smaller')}:{}),...(task.transfer?{transfer:value}:{}),attempts:misses+1,firstTry:misses===0});
    }});
   ctx.nextAction?.('.weight-transfer .choice-group');
  }

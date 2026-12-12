@@ -2,7 +2,7 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {STAGES} from '../src/data.js';
+import {STAGES,DELIVERY_BASIS,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
 import {calm,pick,seenAnswer} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -29,6 +29,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
   // 자동재생은 연결을 보여 주기만 하고, 밸브는 학생이 직접 연다(2026-11-16).
   await calm(p);await p.locator('.valve-control').tap();
   // 새 장치 예측 문제도 자동재생이 대신 풀지 않는다(2026-11-30).
+  if(t.seen){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer what was seen');await pick(p,t.seen.answer,'tap');} // 12-12 오후부터 1·2번
   if(t.apply){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer the transfer question');assert.equal(await p.locator('.evidence-slot .choice[aria-pressed=true]').count(),0);await pick(p,t.apply.answer,'tap');await pick(p,t.apply.reason,'tap');}
   await p.locator('.discovery-result').waitFor();
  }else{
@@ -41,7 +42,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    await p.locator('.record-button').tap();
    // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 묻는다. 자동재생은 고르지 않는다.
    await p.locator('.weight-transfer .choice-group').waitFor();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers what was seen');assert.equal(await p.locator('.weight-transfer .choice[aria-pressed=true]').count(),0);await pick(p,seenAnswer(s.id,t),'tap');
-   if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await pick(p,t.answer,'tap');}await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
+   if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await pick(p,t.answer,'tap');}await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the basis');await pick(p,WEIGHT_BASIS.answer,'tap');await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
   }else{
    await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await evidence(t)).date,'before','Observing cannot award a correct answer');
    const after=await draft(t);
@@ -51,11 +52,11 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
     assert.equal(await p.locator('.transfer-slot .choice').count(),t.choices.length);assert.equal(await p.locator('.transfer-slot .choice[aria-pressed=true]').count(),0);
     assert.ok(after.records.some(x=>x.condition===t.target));
     // 2026-12-12: 본 것 → 새 상황 두 단계. 자동재생은 어느 쪽도 고르지 않는다.
-    await pick(p,seenAnswer(s.id,t),'tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');assert.equal(await p.locator('.transfer-slot .choice[aria-pressed=true]').count(),0);await pick(p,t.answer,'tap');await p.locator('.discovery-result').waitFor();
+    await pick(p,seenAnswer(s.id,t),'tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');assert.equal(await p.locator('.transfer-slot .choice[aria-pressed=true]').count(),0);await pick(p,t.answer,'tap');await pick(p,CLIMATE_BASIS.answer,'tap');await p.locator('.discovery-result').waitFor();
    }
    if(s.id==='delivery'){
     assert.equal(after.selected,null);assert.equal(after.reason,null);assert.deepEqual(after.read,[]);assert.equal(await p.locator('.is-observing').count(),0);
-    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await pick(p,t.reason,'tap');await p.locator('.discovery-result').waitFor();
+    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await pick(p,t.reason,'tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the basis');await pick(p,DELIVERY_BASIS.answer,'tap');await p.locator('.discovery-result').waitFor();
    }
   }
  }

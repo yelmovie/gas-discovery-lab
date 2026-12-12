@@ -1,3 +1,4 @@
+import {CLIMATE_BASIS} from '../data.js';
 // 「높은 산의 과자 봉지」 3D 산길. 무대·캐릭터·입력·겹침 화면을 맡고, 기록과 완료는 mountain-rules와 기존 ctx로 넘긴다.
 // 봉지 크기는 걸은 높이에 따라 보이기만 하고, 저장되는 값은 두 관측 지점의 모형 값뿐이다.
 import * as THREE from '/assets/vendor/three/three.module.min.js';
@@ -183,9 +184,9 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   const slot=root.querySelector('.transfer-slot');
   if(slot.childElementCount){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;resume();}return;}
   // 2026-12-12: 먼저 본 것을 고르고 새 상황으로 간다. 틀리면 산꼭대기 기록을 지우고 기록 버튼을 직접 다시 눌러야 질문이 열린다.
-  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],onMiss:()=>{misses++;save();},
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:CLIMATE_BASIS,onMiss:()=>{misses++;save();},
    seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!text;},
-   redo:resume=>{resumeAsk=resume;state.records=state.records.filter(r=>r.condition!==task.target);setPhase('run');atSummit=true;recordButton.disabled=false;save();ctx.nextAction?.('.run-record');},
+   redo:resume=>{resumeAsk=resume;seenDone=false;state.records=state.records.filter(r=>r.condition!==task.target);setPhase('run');atSummit=true;recordButton.disabled=false;save();ctx.nextAction?.('.run-record');},
    onCorrect:value=>{
     const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;
     completed=true;feedback.replaceChildren();root.classList.add('answered');ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');

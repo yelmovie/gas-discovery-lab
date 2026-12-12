@@ -6,7 +6,7 @@ import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
 import {tooFast} from '../tap-pace.js';
-import {lookAgain} from './transfer.js';
+import {mountTransfer} from './transfer.js';
 const PARTS=[{id:'balloon',slot:'source',name:'풍선 공급부',prop:'balloon'},{id:'pump',slot:'source',name:'손 펌프',prop:'pump'},{id:'straight',slot:'pipe',name:'일자 관'},{id:'elbow',slot:'pipe',name:'굽은 관'},{id:'cap',slot:'pipe',name:'막힌 관'},{id:'nozzle',slot:'nozzle',name:'노즐',prop:'nozzle'}];
 function pipeArt(type){return pipeArtwork(type,0,{className:'part-diagram'});}
 // 시험이 실패하면 화면에서 본 것부터 말한다. 같은 까닭으로 다시 실패하면 비교 단서, 세 번째부터는 절반을 함께 푼다(2026-12-01).
@@ -19,7 +19,7 @@ const FEEDBACK={
 };
 const AIR_STATE={pipe:'blocked',route:'miss',source:'pulse'};
 export function mountEngineering(host,task,ctx){
- let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,fails={},misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
+ let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,resumeAsk=null,fails={},wrong=0,tried=new Set(),misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
  const targetName={car:'자동차',core:'공기 코어',windmill:'풍차',fan:'팬'}[task.target];
  const illustrations={
   car:'<span class="car-stack"><img class="generated-target car-art car-body" src="/assets/visuals/air-car-body-v1.webp" alt="자동차 차체" draggable="false"><img class="car-balloon" src="/assets/prop-balloon.webp" alt="" draggable="false"></span>',
@@ -48,7 +48,7 @@ export function mountEngineering(host,task,ctx){
   </aside>
  </div>`;
  const feedback=host.querySelector('.activity-feedback'),slots=host.querySelector('.design-slots'),tray=host.querySelector('.parts-tray'),clearButton=host.querySelector('.clear-device'),valveButton=host.querySelector('.valve-control'),directionButton=host.querySelector('.direction-control');
- function save(){ctx.saveDraft({design,...(successful&&task.apply?{passed:true}:{}),...(misses?{misses}:{})});}
+ function save(){ctx.saveDraft({design,...(successful&&(task.apply||task.seen)?{passed:true}:{}),...(misses?{misses}:{})});}
  function assign(part,slot){
   if(successful||ctx.signal.aborted)return;
   if(part.slot!==slot){message(feedback,'부품과 연결 칸의 이름을 맞춰 주세요.');return;}
@@ -114,20 +114,37 @@ export function mountEngineering(host,task,ctx){
   lastResult=null;successful=true;host.querySelector('.assembly-scene').classList.add(task.target==='car'?'car-air-running':'air-running');host.querySelector('.design-target').classList.add(task.target==='car'?'car-moving':task.target==='core'?'core-active':'device-powered');
   if(task.target==='car')host.querySelector('.car-art').alt='움직이는 풍선 자동차';
   feedback.replaceChildren();render();
+  if(resumeAsk){const resume=resumeAsk;resumeAsk=null;resume();return;}
   if(task.apply){askApply();return;}
+  if(task.seen){askSeen();return;}
   ctx.complete(task.why,{design:{...design},attempts});
+ }
+ // 12-12 오후(막 눌러 통과 막기): 질문을 틀리면 장치가 풀린다(부품을 비운다). 학생이 직접 다시 조립해 밸브를 열고, 장치가 움직이는 것을 본 뒤 첫 질문부터 다시 연다.
+ function stopDevice(resume){
+  resumeAsk=resume;successful=false;applying=false;design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false};lastResult=null;
+  host.firstElementChild.classList.remove('is-applying');host.querySelector('.assembly-scene').classList.remove('air-running','car-air-running');host.querySelector('.design-target').classList.remove('car-moving','core-active','device-powered');
+  if(task.target==='car')host.querySelector('.car-art').alt='자동차 차체';
+  host.querySelector('.evidence-slot').replaceChildren();feedback.replaceChildren();render();ctx.nextAction?.('.parts-tray');
+ }
+ // 1~3번: 장치가 움직인 뒤 본 것을 하나 고른다(transfer.js의 본 것 고르기를 그대로 쓴다).
+ function askSeen(){
+  const slot=host.querySelector('.evidence-slot'),busy=()=>{applying=true;host.firstElementChild.classList.add('is-applying');};let misses=0;busy(); // 작은 화면에서 부품 칸을 접어 보기가 잘리지 않게(4번과 같은 방식)
+  ctx.guide?.('본 것 고르기','방금 본 것으로 보기를 골라요.');
+  mountTransfer(slot,task,ctx,{hints:[],seen:task.seen,onMiss:()=>misses++,redo:resume=>stopDevice(()=>{busy();resume();}),
+   onCorrect:()=>{applying=false;ctx.nextAction?.([]);sound('success');ctx.complete(task.why,{design:{...design},attempts,seenTries:misses+1});}});
+  ctx.nextAction?.('.evidence-slot .choice-group');
  }
  // +1(2026-11-30): 장치가 움직인 뒤, 기체의 성질 한 가지로 새 장치의 움직임을 예측하고 이유를 고른다. 둘 다 직접 골라야 완료된다.
  function askApply(){
-  const a=task.apply,slot=host.querySelector('.evidence-slot');let prediction=null,wrong=0;const tried=new Set();
+  const a=task.apply,slot=host.querySelector('.evidence-slot');let prediction=null;
   const steps=[a.retry,a.clue,a.half].filter(Boolean);
   applying=true;host.firstElementChild.classList.add('is-applying');
   const ask=(step,direction,title,options,answer,next)=>{
    slot.innerHTML=`<div class="transfer-question apply-question"><figure class="apply-picture${prediction?' is-pressed':''}" role="img" aria-label="공기를 가둔 주머니 위 받침에 무거운 상자를 올린 장치"><img class="apply-load" src="/assets/visuals/cargo-crate-v2.webp" alt="" draggable="false"><img class="apply-bag" src="/assets/visuals/pneumatic-bellows-v3.webp" alt="" draggable="false"></figure><h3>${escapeHTML(title)}</h3></div>`;
-   // 틀리면(2026-12-12) 보기는 쉬고, 새 장치 그림을 눌러 다시 본 뒤에 보기가 열린다.
+   // 틀리면(12-12 오후) 장치가 풀린다. 직접 다시 조립해 움직인 뒤 예측부터 다시 고른다.
    const group=choices(shuffle(options),value=>{
     if(ctx.signal.aborted)return;
-    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');lookAgain(group,[slot.querySelector('.apply-picture')],ctx,'.evidence-slot .choice-group');return;}
+    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];stopDevice(askApply);ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}
     wrong=0;
     sound();next(value);
    },{terms:ctx.terms});slot.append(group);
@@ -145,5 +162,5 @@ export function mountEngineering(host,task,ctx){
  ],onStop:()=>{host.querySelector('.assembly-scene')?.removeAttribute('data-playback');if(!ctx.signal.aborted)guideNext();}});
  render();
  // 예측 문제 도중에 새로고침했으면, 이미 움직인 장치를 다시 조립하지 않고 문제로 돌아온다.
- if(task.apply&&ctx.draft?.passed===true&&validateDevice(design,task).ok)test();
+ if((task.apply||task.seen)&&ctx.draft?.passed===true&&validateDevice(design,task).ok)test();
 }

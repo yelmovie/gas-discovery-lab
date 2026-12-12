@@ -1,6 +1,7 @@
 import {emphasizeConcept} from '../concept-focus.js';
 import {touchDrag} from '../touch.js';
-import {GASES} from '../data.js';
+import {GASES,DELIVERY_BASIS} from '../data.js';
+import {mountTransfer} from './transfer.js';
 import {validateDelivery} from '../model.js';
 import {button,choices,escapeHTML,announce,shuffle} from '../ui.js';
 import {icon} from '../icons.js';
@@ -15,10 +16,11 @@ const USE_VISUALS={
 const FACILITY_ART={'delivery-1':'/assets/visuals/facility-snack-v1.webp','delivery-2':'/assets/visuals/facility-breathing-v1.webp','delivery-3':'/assets/visuals/facility-soda-v1.webp','delivery-4':'/assets/visuals/facility-safety-v1.webp'};
 const useVisual=(gas,task)=>USE_VISUALS[gas==='carbon'&&task.id==='delivery-4'?'extinguisher':gas];
 export function mountDelivery(host,task,ctx){
- let selected=ctx.draft?.selected||null,reason=ctx.draft?.reason||null,read=new Set(ctx.draft?.read||[]),delivered=false,previewId=null,misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
+ let selected=ctx.draft?.selected||null,reason=ctx.draft?.reason||null,read=new Set(ctx.draft?.read||[]),delivered=false,asking=false,previewId=null,misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
  // 이유 보기는 고른 기체 카드에 적힌 성질 두 가지다(2026-12-01). 같은 기체라도 시설마다 쓰이는 성질이 달라, 카드와 부탁을 견주어야 고를 수 있다.
  // 보기와 기체 카드 순서는 화면을 열 때마다 섞는다(2026-11-21: 정답이 늘 첫 자리여서 첫 칸만 눌러도 통과하던 문제).
- const reasonOrder=Object.fromEntries(GASES.map(gas=>[gas.id,shuffle(gas.facts)]));
+ // 12-12 오후: 보기에 다른 기체 카드의 성질 하나를 더한다(이 시설의 답은 빼고). 카드를 읽었는지 견주는 보기라 정답을 알려 주지 않는다.
+ const reasonOrder=Object.fromEntries(GASES.map(gas=>[gas.id,shuffle([...gas.facts,shuffle(GASES.filter(g=>g.id!==gas.id).flatMap(g=>g.facts).filter(f=>f!==task.reason))[0]])]));
  let gasMisses=0,prediction=GASES.some(g=>g.id===ctx.draft?.prediction)?ctx.draft.prediction:null;
  // 1번 의뢰(2026-12-01, L1): 카드를 살펴보기 전에 어떤 기체일지 먼저 예상한다. 막지는 않는다(바로 카드를 눌러도 진행되고, 그때는 예상 칸이 사라진다).
  const predicting=()=>task.predict&&!prediction&&!selected&&!previewId&&!delivered;
@@ -49,10 +51,10 @@ export function mountDelivery(host,task,ctx){
  const dropZone=host.querySelector('.facility-request');
  if(mustDrag){dropZone.tabIndex=0;dropZone.setAttribute('role','button');dropZone.addEventListener('click',()=>{if(previewId)chooseGas(previewId);},{signal:ctx.signal});dropZone.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(previewId)chooseGas(previewId);},{signal:ctx.signal});}
  function save(){ctx.saveDraft({selected,reason,read:[...read],...(misses?{misses}:{}),...(prediction?{prediction}:{})});}
- function chooseGas(id){if(delivered||ctx.signal.aborted)return;previewId=null;
+ function chooseGas(id){if(delivered||asking||ctx.signal.aborted)return;previewId=null;
   if(selected!==id)reason=null;
   selected=id;read.add(id);sound('connect');showReasons();render();port.classList.remove('just-loaded');void port.offsetWidth;port.classList.add('just-loaded');}
- function inspectGas(id){if(delivered||ctx.signal.aborted)return;previewId=id;read.add(id);sound();render();}
+ function inspectGas(id){if(delivered||asking||ctx.signal.aborted)return;previewId=id;read.add(id);sound();render();}
  for(const gas of shuffle(GASES)){
   const b=button(`<span class="gas-orb gas-tank" style="--gas-color:${gas.color}" aria-hidden="true"><img src="/assets/visuals/gas-${gas.id}-v1.webp" alt="" draggable="false"><b>${escapeHTML(gas.symbol)}</b></span><strong>${gas.name}</strong>`,()=>mustDrag?inspectGas(gas.id):chooseGas(gas.id),'gas-card');
   b.dataset.gas=gas.id;b.setAttribute('aria-label',`${gas.name} 조사`);
@@ -76,7 +78,7 @@ export function mountDelivery(host,task,ctx){
   ctx.nextAction?.(placing?'.facility-request':choosingReason?'.reason-slot .choice-group':'.gas-cards');
  }
  function render(){
-  for(const b of cards.children){const active=b.dataset.gas===selected;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));b.disabled=delivered||b.classList.contains('is-ruled-out');}
+  for(const b of cards.children){const active=b.dataset.gas===selected;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));b.disabled=delivered||asking||b.classList.contains('is-ruled-out');}
   reasonSlot.hidden=!selected||Boolean(mustDrag&&previewId);
   predictSlot.hidden=!predicting();
   guideSelection();
@@ -104,13 +106,28 @@ export function mountDelivery(host,task,ctx){
     if(byLearner)gasMisses++;
     hint=`${GASES.find(g=>g.id===selected).name} 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?`;
     if(gasMisses===2&&task.clue)hint=task.clue;
-    else if(gasMisses>=3){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}는 이 부탁과 맞지 않았어요. 남은 기체의 성질을 견주어 봐요.`;}
+    // 12-12 오후: 「둘만 견준다」는 뜻대로 한 장만 뺀다(전에는 틀릴 때마다 빼 정답 한 장만 남았다).
+    else if(gasMisses>=3&&!cards.querySelector('.is-ruled-out')){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}는 이 부탁과 맞지 않았어요. 남은 기체의 성질을 견주어 봐요.`;}
+    else if(gasMisses>=3&&task.clue)hint=task.clue;
    }
    // 2026-12-12: 틀리면 실은 기체를 내린다. 기체 통을 직접 다시 눌러 성질을 읽어야 보기가 다시 열린다.
    selected=null;reason=null;save();showReasons();render();
    ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.('.gas-cards');announce(hint);if(byLearner)sound('retry');
    return;
   }
+  askBasis();
+ }
+ // 12-12 오후(막 눌러 통과 막기, 11번 근거 고르기와 같은 방식): 맞게 보낸 뒤 「어떻게 알았나요?」를 하나 더 고른다.
+ // 틀리면 실은 기체를 내린다. 기체 통부터 직접 다시 골라야 한다(점수·시간 대가 없음).
+ function askBasis(){
+  asking=true;render();const slot=document.createElement('div');slot.className='basis-slot';reasonSlot.replaceChildren(slot);
+  ctx.guide?.('어떻게 알았나요?','고른 까닭을 하나 골라요.');
+  mountTransfer(slot,task,ctx,{hints:[],seen:DELIVERY_BASIS,onMiss:()=>{misses++;save();},
+   redo:()=>{asking=false;selected=null;reason=null;save();showReasons();render();ctx.nextAction?.('.gas-cards');},
+   onCorrect:()=>{asking=false;finish();}});
+  ctx.nextAction?.('.basis-slot .choice-group');
+ }
+ function finish(){
   delivered=true;
   previewId=null;ctx.nextAction?.([]);
   cards.querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -126,6 +143,6 @@ export function mountDelivery(host,task,ctx){
  host.querySelector('.facility-request').addEventListener('dragover',event=>{if(delivered)return;event.preventDefault();port.classList.add('drag-over');},{signal:ctx.signal});
  host.querySelector('.facility-request').addEventListener('dragleave',()=>port.classList.remove('drag-over'),{signal:ctx.signal});
  host.querySelector('.facility-request').addEventListener('drop',event=>{event.preventDefault();port.classList.remove('drag-over');const id=event.dataTransfer.getData('text/plain');if(GASES.some(gas=>gas.id===id))chooseGas(id);},{signal:ctx.signal});
- ctx.playback?.({steps:()=>GASES.map(gas=>({label:`${gas.name}의 성질을 살펴봐요.`,target:`.gas-card[data-gas="${gas.id}"]`,run:()=>{if(delivered||ctx.signal.aborted)return;previewId=gas.id;showInformation();},wait:1800})),onStop:()=>{previewId=null;showInformation();if(!delivered&&!ctx.signal.aborted)guideSelection();}});
+ ctx.playback?.({steps:()=>GASES.map(gas=>({label:`${gas.name}의 성질을 살펴봐요.`,target:`.gas-card[data-gas="${gas.id}"]`,run:()=>{if(delivered||asking||ctx.signal.aborted)return;previewId=gas.id;showInformation();},wait:1800})),onStop:()=>{previewId=null;showInformation();if(!delivered&&!ctx.signal.aborted)guideSelection();}});
  render();
 }

@@ -1,3 +1,4 @@
+import {CLIMATE_BASIS} from '../data.js';
 import {volumeFor,validVolumePair} from '../model.js';
 import {supportsRun,observedChange} from '../run-stage/mountain-rules.js';
 import {mountMountainClassic} from '../run-stage/mountain-classic.js';
@@ -38,7 +39,7 @@ const PREDICT={
 function mountClassic(host,task,ctx){
  const draft=ctx.draft||{},baseline=task.baseline??1,predict=PREDICT[task.mode];
  let condition=Number.isInteger(draft.condition)&&draft.condition>=0&&draft.condition<=2?draft.condition:baseline,records=Array.isArray(draft.records)?draft.records.filter(r=>[0,1,2].includes(r.condition)):[],completed=false,pistonPointer=null,misses=Number.isFinite(draft.misses)?Math.max(0,draft.misses):0;
- // 2026-12-12: 질문을 틀리면 기록을 지우고 학생이 직접 다시 실험한다(redoing 동안 자동재생은 쉰다). 기록이 다시 모이면 같은 질문이 열린다.
+ // 2026-12-12: 질문을 틀리면 기록을 지우고 학생이 직접 다시 실험한다(redoing 동안 자동재생은 쉰다). 기록이 다시 모이면 첫 질문(본 것)부터 다시 열린다(12-12 오후).
  let redoing=false,resumeAsk=null,noteOn=false;
  // 예상을 고르기 전에는 조건을 바꿀 수 없다. 예전 저장(예상 없이 기록만 있는 초안)은 기록을 살려 그대로 이어 간다.
  let prediction=predict.options.some(o=>o.value===draft.prediction)?draft.prediction:null;
@@ -112,11 +113,11 @@ function mountClassic(host,task,ctx){
   }).join('');
   if(!validVolumePair(records,task))return;
   const panel=host.querySelector('.comparison-panel');
-  if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.add('has-transfer');note.hidden=!noteOn;resume();return;}
+  if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;noteOn=false;panel.classList.add('has-transfer');note.hidden=true;resume();return;} // 본 것부터 다시 묻는다: 견준 한 줄은 본 것을 고른 뒤에
   if(!host.querySelector('.transfer-question')){
    const text=predictionNote(predict.options,prediction,observedChange(task),predict.seen);note.textContent=text;
    const slot=host.querySelector('.transfer-slot');slot.hidden=false;panel.classList.add('has-transfer');
-   mountTransfer(slot,task,ctx,{hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],
+   mountTransfer(slot,task,ctx,{hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],basis:CLIMATE_BASIS,
     // 먼저 막대에서 본 것을 고르고(예상과 견준 한 줄은 그 뒤에 보인다), 이어서 생활 속 새 상황을 고른다.
     seen:{question:predict.seenQuestion(labels[task.target]),options:predict.seenOptions,answer:observedChange(task)},onSeen:()=>{noteOn=Boolean(text);note.hidden=!noteOn;},
     // 다시 하는 동안에는 예상과 견준 한 줄을 접어 화면 글을 줄인다(질문이 다시 열리면 돌아온다).

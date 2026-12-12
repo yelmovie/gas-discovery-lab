@@ -9,25 +9,29 @@ export function predictionNote(options,prediction,observed,seen){
 }
 /** 틀리면 정답을 말하지 않고 hints를 차례로 보여 준다: 다시 볼 곳 → 비교 단서 → 절반 풀이. 처음 고른 오답 보기마다 그 보기에 맞춘 안내(task.wrongHints)가 있으면 그것을 쓴다.
  * 2026-12-12(막 눌러 통과 막기): 두 단계로 묻는다. seen({question,options,answer})이 있으면 먼저 「본 것」을 고르고, task.transfer가 있으면 이어서 새 상황을 고른다.
- * 틀리면 redo(resume)로 실험을 학생이 직접 다시 하게 하고(자동재생은 활동 쪽에서 쉰다), 기록이 다시 모이면 resume()으로 같은 질문을 다시 연다.
+ * 틀리면 redo(resume)로 실험을 학생이 직접 다시 하게 하고(자동재생은 활동 쪽에서 쉰다), 기록이 다시 모이면 resume()으로 첫 질문부터 다시 연다.
  * redo가 없는 화면은 evidence(관찰한 곳 선택자)를 눌러 다시 본 뒤에 보기가 열린다. 점수·시간 대가는 없다. */
-export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evidence='',seen=null,onSeen=()=>{},redo=null}){
- const steps=hints.filter(Boolean),tried=new Set(),reopen=`.${slot.classList[0]} .choice-group`;let level=0,done=false,stage=seen?'seen':'apply';
+export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evidence='',seen=null,onSeen=()=>{},redo=null,basis=null}){
+ const steps=hints.filter(Boolean),tried=new Set(),reopen=`.${slot.classList[0]} .choice-group`;let level=0,done=false,stage=seen?'seen':'apply',picked;
  function ask(){
-  const apply=stage==='apply',picture=apply&&task.example;
+  // 12-12 오후: 결론 뒤에 basis({question,options,answer,retry})가 있으면 「어떻게 알았나요?」를 하나 더 묻는다(11번 근거 고르기 방식).
+  const apply=stage==='apply',q=stage==='basis'?basis:apply?null:seen,picture=apply&&task.example;
+  if(stage==='basis')ctx.guide?.('근거 고르기','실험에서 본 것으로 골라요.');
   slot.hidden=false;
-  slot.innerHTML=`<div class="transfer-question${picture?' has-example':''}">${picture?`<img class="transfer-example" src="${task.example}" alt="${escapeHTML(task.exampleAlt||'')}" draggable="false">`:''}<h3>${escapeHTML(apply?task.transfer:seen.question)}</h3></div>`;
-  const group=choices(shuffle(apply?task.choices:seen.options),value=>{
+  slot.innerHTML=`<div class="transfer-question${picture?' has-example':''}">${picture?`<img class="transfer-example" src="${task.example}" alt="${escapeHTML(task.exampleAlt||'')}" draggable="false">`:''}<h3>${escapeHTML(apply?task.transfer:q.question)}</h3></div>`;
+  const group=choices(shuffle(apply?task.choices:q.options),value=>{
    if(done||ctx.signal.aborted)return;
-   if(value===(apply?task.answer:seen.answer)){
-    if(!apply){onSeen();if(task.transfer){sound();stage='apply';ask();ctx.nextAction?.(reopen);return;}}
-    done=true;onCorrect(apply?value:undefined);return;
+   if(value===(apply?task.answer:q.answer)){
+    if(stage==='seen'){onSeen();if(task.transfer||basis){sound();stage=task.transfer?'apply':'basis';ask();ctx.nextAction?.(reopen);return;}}
+    if(apply){picked=value;if(basis){sound();stage='basis';ask();ctx.nextAction?.(reopen);return;}}
+    done=true;onCorrect(picked);return;
    }
    onMiss();
    // 본 것을 틀리면 다시 볼 곳, 새 상황은 처음 고른 오답 보기에 맞춘 안내 → 같은 보기를 다시 고르면 단계 안내(비교 단서 → 절반 풀이).
    const own=apply&&!tried.has(value)&&task.wrongHints?.[value];if(apply)tried.add(value);
-   const hint=own||(!apply&&seen.retry)||steps[Math.min(apply?++level:1,steps.length)-1];
-   if(redo){slot.hidden=true;redo(()=>{if(done||ctx.signal.aborted)return;ask();ctx.nextAction?.(reopen);});}
+   const hint=own||(!apply&&q.retry)||steps[Math.min(apply?++level:1,steps.length)-1];
+   // 12-12 오후: 다시 한 뒤에는 첫 질문(본 것)부터 다시 묻는다. 뒤 질문만 찍어 넘어가지 않게.
+   if(redo){slot.hidden=true;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();ctx.nextAction?.(reopen);});}
    ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');
    if(!redo&&evidence)lookAgain(group,[...(slot.closest('.activity-host')||document).querySelectorAll(evidence)],ctx,reopen);
   },{terms:apply?ctx.terms:[]}); // 본 것 보기에는 낱말 강조를 넣지 않는다(강조된 보기 하나가 답으로 읽히지 않게)

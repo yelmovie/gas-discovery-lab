@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {STAGES} from '../src/data.js';
+import {STAGES,DELIVERY_BASIS,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import {calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -39,7 +39,7 @@ async function mountain(){
  await checkpoint('mountain-summit');await page.reload();await page.locator('.run-stage[data-checkpoint="3"]').waitFor();assert.equal(await page.locator('.run-record').isDisabled(),false);assert.equal((await save()).drafts['climate-4'].records.length,1);assert.equal((await save()).evidence.climate.length,3);await shot('mountain-summit-restored');mark('mountain summit restored before record, no award');
  // 2026-12-12: 먼저 본 것을 묻고, 틀리면 산꼭대기 기록이 지워져 다시 기록해야 한다.
  await tap(page.locator('.run-record'));await tap(button(SEEN_SAME));assert.equal(await page.locator('.discovery-result').count(),0);await page.locator('.run-stage[data-phase=run]').waitFor();await checkpoint('mountain-compare');await page.reload();await page.locator('.run-stage[data-phase=run]').waitFor();assert.equal((await save()).drafts['climate-4'].misses,1);assert.equal((await save()).drafts['climate-4'].records.length,1);
- await page.locator('.run-record:enabled').waitFor();await tap(page.locator('.run-record'));await tap(button(seenAnswer('climate',STAGES[2].tasks[3])));await tap(button(STAGES[2].tasks[3].answer));
+ await page.locator('.run-record:enabled').waitFor();await tap(page.locator('.run-record'));await tap(button(seenAnswer('climate',STAGES[2].tasks[3])));await tap(button(STAGES[2].tasks[3].answer));await tap(button(CLIMATE_BASIS.answer));
 }
 async function solve(stage,task,index){
  if(stage.id==='flow'){
@@ -54,20 +54,21 @@ async function solve(stage,task,index){
   else await predictFirst(page,stage.id,task);
   for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
   await page.locator('.weight-transfer .choice-group').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);await tap(button(seenAnswer(stage.id,task))); // 12-12부터 저울에서 본 것 고르기
-  if(task.transfer)await tap(button(task.answer)); // 무게 4번 생활 속 예
+  if(task.transfer)await tap(button(task.answer)); // 결론(1~3번)·생활 속 예(4번)
+  await tap(button(WEIGHT_BASIS.answer)); // 12-12 오후 근거
  }else if(stage.id==='climate'){
   if(task.runStage){await checkpoint('before-mountain');await mountain();}
   else{await predictFirst(page,stage.id,task);const scene=page.locator('.climate-scene');const move=async()=>{const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
    // 12-12부터: 본 것 → 새 상황. 틀리면 기록이 지워져 직접 다시 바꿔야 보기가 열린다(1번에서 두 단계 모두 틀려 본다).
    const seen=seenAnswer(stage.id,task),redo=async()=>{assert.equal(await page.locator('.discovery-result').count(),0);await page.locator('.transfer-slot').waitFor({state:'hidden'});await move();};
    await move();await button(seen).waitFor();if(index===0){await tap(button(SEEN_SAME));await redo();}await tap(button(seen));
-   if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));await redo();}await tap(button(task.answer));}
+   if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));await redo();await tap(button(seen));}await tap(button(task.answer));await tap(button(CLIMATE_BASIS.answer));} // 12-12 오후: 다시 한 뒤에는 본 것부터, 결론 뒤 근거
  }else if(stage.id==='delivery'){
   if(index===0){await predictFirst(page,stage.id,task);await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);} // 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
   if(index===3)await drag(page.locator(`[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
   // 12-12부터: 틀리면 실은 기체가 내려져 기체 통을 다시 눌러야 보기가 열린다.
   if(index===0){await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.gas-card.selected').count(),0);await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));}
-  await tap(button(task.reason));
+  await tap(button(task.reason));await tap(button(DELIVERY_BASIS.answer)); // 12-12 오후 근거
  }else{
   const part=id=>page.locator(`.part-card[data-part=${id}]`);
   await tap(part(index===0||index===3?'balloon':'pump'));await tap(part(index===0?'cap':'straight'));await tap(part('nozzle'));await tap(page.locator('.valve-control'));
@@ -75,6 +76,7 @@ async function solve(stage,task,index){
   if(index===0)await tap(part('elbow'));
   if(index===1)await tap(part('elbow'));
   if(index===2){await tap(part('balloon'));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.direction-control'));}
+  if(task.seen)await tap(button(task.seen.answer)); // 12-12 오후부터 1·2번은 장치가 움직인 뒤 본 것 고르기
   if(task.apply){await tap(button(task.apply.answer));await tap(button(task.apply.reason));}
  }
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');

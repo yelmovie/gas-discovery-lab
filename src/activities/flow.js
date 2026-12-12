@@ -8,7 +8,7 @@ import {mountTransfer} from './transfer.js';
 export function mountFlow(host,task,ctx){
  const draft=ctx.draft||{},initial=createPipePuzzle(task.pattern);
  const cells=Array.isArray(draft.cells)&&draft.cells.length===9&&draft.cells.every((c,i)=>c?.type===initial[i].type&&Number.isInteger(c.rotation))?draft.cells.map(c=>({...c,rotation:((c.rotation%4)+4)%4})):initial;
- let solved=false,testing=true,attempts=Number.isFinite(draft.attempts)?Math.max(0,draft.attempts):0,turns=Number.isFinite(draft.turns)?Math.max(0,draft.turns):0,completionTimer=0;
+ let resumeAsk=null,solved=false,testing=true,attempts=Number.isFinite(draft.attempts)?Math.max(0,draft.attempts):0,turns=Number.isFinite(draft.turns)?Math.max(0,draft.turns):0,completionTimer=0;
  host.innerHTML=`<div class="flow-layout">
   <section class="pipe-panel" aria-label="관을 눌러 연결하는 바람길">
    <div class="pipe-station">
@@ -69,14 +69,23 @@ export function mountFlow(host,task,ctx){
   if(spot){leak.dataset.side=String(spot.side);grid.children[spot.cell].append(leak);}else leak.remove();
   if(!result.ok)return;
   solved=true;ctx.nextAction?.([]);status.textContent='팬까지 바람이 도착했어요.';host.querySelector('.fan-target').classList.add('device-powered');cue('fan');cue('success',{delay:.35});
-  completionTimer=setTimeout(()=>{if(ctx.signal.aborted)return;const details={path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})};
+  completionTimer=setTimeout(()=>{if(ctx.signal.aborted)return;if(resumeAsk){const resume=resumeAsk;resumeAsk=null;resume();return;}const details={path:result.path,rotations:cells.map(c=>c.rotation),attempts,turns,firstTry:attempts===1,...(prediction!==null?{prediction,stopAt,predictionMatched:prediction===stopAt}:{})};
    if(!task.transfer&&!task.seen){ctx.complete(task.why,details);return;}
    // 4번(2026-12-01, L5): 팬을 돌린 뒤 생활 속 새 상황(부채 바람과 바람개비)에 써 본다. 틀리면 다시 볼 곳 → 비교 단서 → 절반 풀이.
    // 1~3번(2026-12-12): 팬이 돈 뒤 바람길에서 본 것을 하나 고른다. 틀리면 팬을 눌러 다시 본 뒤에 보기가 열린다.
    const slot=host.querySelector('.evidence-slot');let misses=0;ctx.guide?.(task.transfer?'생활 속 예':'본 것 고르기','방금 본 것으로 보기를 골라요.');
-   mountTransfer(slot,task,ctx,{evidence:'.target-end',hints:task.transferHints||[],seen:task.seen||null,onMiss:()=>misses++,onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(task.transfer?`${task.why} ${task.transferWhy}`:task.why,{...details,...(task.transfer?{transfer:value}:{}),transferTries:misses+1});}});
+   mountTransfer(slot,task,ctx,{evidence:'.target-end',hints:task.transferHints||[],seen:task.seen||null,onMiss:()=>misses++,redo:resume=>{resumeAsk=resume;breakPath(result.path);},onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(task.transfer?`${task.why} ${task.transferWhy}`:task.why,{...details,...(task.transfer?{transfer:value}:{}),transferTries:misses+1});}});
    ctx.nextAction?.('.evidence-slot .choice-group');
   },650/(ctx.getPlaybackSpeed?.()||1));
+ }
+ // 12-12 오후: 질문을 틀리면 팬 가까운 관 한 칸이 다시 돌아가 바람이 끊긴다. 학생이 직접 다시 이어 팬이 도는 것을 본 뒤 첫 질문부터 다시 연다.
+ function breakPath(path){
+  for(const i of [...path].reverse()){for(let turn=1;turn<4;turn++){
+   cells[i].rotation=(cells[i].rotation+1)%4;
+   if(!tracePipe(cells).ok){solved=false;host.querySelector('.fan-target').classList.remove('device-powered');status.textContent='관 한 칸이 돌아가 바람이 끊겼어요.';paintCell(grid.children[i],cells[i]);save();ctx.nextAction?.(task.guided?`.pipe-cell:nth-child(${i+1})`:'.pipe-grid');updateFlow();return;}
+  }
+  cells[i].rotation=(cells[i].rotation+1)%4; // 네 번 돌면 제자리
+  }
  }
  ctx.playback?.({steps:()=>{
   if(solved)return [];

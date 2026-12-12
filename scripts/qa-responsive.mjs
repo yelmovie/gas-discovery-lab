@@ -2,7 +2,7 @@ import {createRequire} from 'node:module';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {STAGES} from '../src/data.js';
+import {STAGES,DELIVERY_BASIS,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import {calm,pick,predictFirst,seenAnswer} from './qa-pace.mjs';
 
@@ -170,19 +170,21 @@ for(const [width,height] of viewports){
           // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 고르고, 4번은 이어서 생활 속 예를 고른다.
           await page.locator('.weight-transfer .choice-group').waitFor();await check(null,'seen-question',true);await pick(page,seenAnswer(stage.id,task));
           if(task.transfer){await check(null,'transfer-question',true);await pick(page,task.answer);}
+          await check(null,'basis-question',true);await pick(page,WEIGHT_BASIS.answer); // 12-12 오후 근거
         }else if(stage.id==='climate'){
           await pick(page,seenAnswer(stage.id,task));await check(null,'transfer-question',true);
-          await pick(page,task.answer);
+          await pick(page,task.answer);await check(null,'basis-question',true);await pick(page,CLIMATE_BASIS.answer);
         }else if(stage.id==='delivery'){
           await page.locator(`.gas-card[data-gas=${task.gas}]`).click();
           if(task.id==='delivery-4')await page.locator('.facility-request').click(); // 4번은 살펴본 뒤 공급관에 넣어야 실린다(2026-11-21부터)
-          await pick(page,task.reason);
+          await pick(page,task.reason);await check(null,'basis-question',true);await pick(page,DELIVERY_BASIS.answer); // 12-12 오후 근거
         }else{
           for(const part of [task.requireSource==='balloon'?'balloon':'pump',task.requireElbow?'elbow':'straight','nozzle'])await page.locator(`[data-part=${part}]`).click();
           if(task.nozzle==='backward')await page.locator('.direction-control').click();
           await check(null,'assembled',i===0);
           // 밸브를 여는 순간 시험된다(2026-11-16).
           await calm(page);await page.locator('.valve-control').click();
+          if(task.seen){await check(null,'seen-question',true);await pick(page,task.seen.answer);} // 12-12 오후부터 1·2번
           if(task.apply){await check(null,'apply-question',true);await pick(page,task.apply.answer);await pick(page,task.apply.reason);}
         }
         await page.locator('.discovery-result').waitFor();
