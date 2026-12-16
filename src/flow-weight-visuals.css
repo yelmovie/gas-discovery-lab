@@ -335,3 +335,40 @@
 @keyframes readout-tick{0%{box-shadow:0 0 0 0 #ffe29a00}30%{box-shadow:0 0 0 4px #ffe29acc,0 0 18px 6px #ffd36e99;color:#fff6cf}100%{box-shadow:0 0 0 0 #ffe29a00}}
 .reduce-motion .weight-layout .scale-readout.readout-tick{animation:none}
 @media (prefers-reduced-motion:reduce){.weight-layout .scale-readout.readout-tick{animation:none}}
+
+/* 2026-12-16: 실험 장면을 배경 실험대 가운데에 둔다.
+   측정 기록이 아직 없을 때는 오른쪽 기록 칸이 비어 있으므로 실험 장면을 두 칸에 걸쳐 놓고,
+   저울을 실험대 가운데(화면 가운데)에, 용기를 그 왼쪽 실험대 위에 둔다. */
+.weight-layout:has(>.records-panel[hidden])>.scale-panel{grid-column:1/-1}
+.weight-layout:has(>.records-panel[hidden]) .scale-scene{--scale-size:min(40cqw,78cqh)}
+.weight-layout:has(>.records-panel[hidden]) :is(.scale-art,.scale-jar:not(.off-scale)){left:50%}
+.weight-layout:has(>.records-panel[hidden]) .scale-readout{left:calc(50% - var(--scale-size) * .08)}
+.weight-layout:has(>.records-panel[hidden]) .scale-jar.off-scale{left:max(calc(var(--scale-size) * .33),calc(50% - var(--scale-size) * .9))}
+/* 넓은 화면에서는 기록이 생긴 뒤에도 저울을 가운데에 두고, 기록·예상 카드는 오른쪽 좁은 칸에 겹쳐 놓는다.
+   의뢰를 끝낸 화면과 좁은·낮은 화면은 원래 두 칸 배치 그대로다. */
+@media (min-width:1200px) and (min-height:521px){
+ .activity-screen:not(.activity-complete) .activity-host>.weight-layout{grid-template-columns:minmax(0,1fr) minmax(300px,30%)}
+ .activity-screen:not(.activity-complete) .weight-layout>.scale-panel{grid-column:1/-1;grid-row:1}
+ .activity-screen:not(.activity-complete) .weight-layout>.records-panel{grid-column:2;grid-row:1;z-index:5}
+ .activity-screen:not(.activity-complete) .weight-layout .scale-scene{--scale-size:min(36cqw,78cqh)}
+ .activity-screen:not(.activity-complete) .weight-layout :is(.scale-art,.scale-jar:not(.off-scale)){left:50%}
+ .activity-screen:not(.activity-complete) .weight-layout .scale-readout{left:calc(50% - var(--scale-size) * .08)}
+ .activity-screen:not(.activity-complete) .weight-layout .scale-jar.off-scale{left:max(calc(var(--scale-size) * .33),calc(50% - var(--scale-size) * .9))}
+}
+/* 조작 띠: 내용 폭만큼만 차지하는 반투명 띠로 줄여 실험대를 가리지 않게 하고 저울 아래 가운데에 둔다(낮은 화면의 옆 배치는 그대로). */
+@media (min-height:521px){
+ .weight-layout .scale-panel>.weight-actions{justify-self:center;width:auto;min-width:min(300px,80vw);max-width:min(100%,max(36vw,520px));padding:8px 14px;background:var(--glass-surface);border-color:var(--glass-line);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+ .weight-layout .scale-panel>.weight-actions>*{flex:0 1 auto}
+ .weight-layout .scale-panel>.weight-actions>.pump-row{flex:1 1 auto;min-width:min(480px,80vw)}
+}
+/* 저울과 용기가 실험대에 닿아 보이도록 바닥 그림자를 깔고, 떠 보이게 하던 그림자는 약하게 줄인다. */
+.weight-layout .scale-scene{background:none}
+.weight-layout .scale-scene::before{content:"";position:absolute;z-index:0;left:50%;bottom:calc(4% + var(--scale-size) * .045);width:calc(var(--scale-size) * .86);height:calc(var(--scale-size) * .13);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#0b2f3680,#0b2f3633 60%,transparent);pointer-events:none}
+.weight-layout:not(:has(>.records-panel[hidden])) .scale-scene::before{left:64%}
+@media (min-width:1200px) and (min-height:521px){.activity-screen:not(.activity-complete) .weight-layout .scale-scene::before{left:50%}}
+.weight-layout .scale-jar.off-scale::before{content:"";position:absolute;z-index:-1;left:50%;bottom:3%;width:62%;height:11%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#0b2f3673,#0b2f362e 60%,transparent);pointer-events:none}
+.weight-layout .scale-jar,.weight-layout .scale-art{filter:drop-shadow(0 3px 3px #092f3666)}
+/* 숫자판 글자가 작은 화면에서 저울 화면 틀보다 넓어지지 않게 저울 크기에 맞춘다(최소 18px 유지). */
+.weight-layout .scale-readout{font-size:clamp(18px,calc(var(--scale-size) * .085),34px)!important}
+/* 견주기·적용 질문: 글이 배경 그림 위에 바로 놓여 읽기 어렵지 않게 읽기용 카드에 담는다. */
+.weight-layout .weight-transfer{padding:10px 12px;border:1px solid var(--glass-line);border-radius:14px;background:var(--glass-reading);box-shadow:var(--shadow)}
