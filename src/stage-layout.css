@@ -239,7 +239,6 @@
 }
 @media(min-width:1500px) and (min-height:850px){
  .story-layout{inset:120px 6% 64px;gap:40px;grid-template-columns:42% minmax(0,1fr)}
- .story-layout>.npc-art-frame{max-width:min(100%,66dvh)}
  .story-card{padding:48px 56px;min-height:60vh}
  .story-card h1{font-size:52px}
  .story-card p{font-size:32px}

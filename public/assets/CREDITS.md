@@ -208,3 +208,4 @@ earshot 소리 검사에서 대사 114줄 중앙값(-13.45 LUFS)보다 2 LU 넘�
 
 - `public/assets/audio/sfx/act-wrong.mp3`: 다시 살펴보기 안내가 뜰 때(오답). 녹음·샘플 없이 코드로 합성한 「부-붐」 내려가는 두 음이다(220 → 165 Hz 톱니파, 700 Hz 저역 통과). 만든 코드 `assets/generated/sfx-wrong-20261206.py`. 외부 소재가 없어 권리 제한 없음. SHA-256 앞자리 507c8da4a5bc80c5.
 - 예전 `act-retry.mp3`(Kenney question_002, CC0)는 earshot에서 「success chime」 z 3.14가 「wrong answer」 z 2.99보다 높아 정답음처럼 들렸다. 파일은 지우지 않고 남겼다.
+- 말하는 인물 전신 그림(`npc-dialogue/` 에어·루미·포포, 2026-12-17): ChatGPT의 GPT 이미지(Codex 경유, `gpt-imagegen`). 기존 인물 그림을 참고로 붙였다. 몸은 한 장을 같이 쓰고 입 둘레만 바꿔 붙였다(`scripts/prepare-npc-dialogue.mjs`).

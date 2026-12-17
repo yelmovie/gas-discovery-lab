@@ -1,8 +1,9 @@
-/* An atlas paints one complete pose at a time. Frame changes never affect layout. */
+/* An atlas paints one complete pose at a time. Frame changes never affect layout.
+   12-17: 머리부터 발끝까지 전신 두 장(다문 입·벌린 입), 한 장 840×1200. scripts/prepare-npc-dialogue.mjs */
 .npc-art-frame {
   display: block;
   width: 100%;
-  aspect-ratio: var(--npc-frame-ratio, 1);
+  aspect-ratio: 7 / 10;
   background: var(--npc-sprite) 0 0 / 200% 100% no-repeat;
   filter: drop-shadow(0 9px 10px #163b2e24);
 }
@@ -14,7 +15,7 @@
   align-items: end;
 }
 .npc-dialogue-grid > .npc-art-frame {
-  max-width: min(280px, 41dvh);
+  max-width: min(264px, 36dvh);
   justify-self: center;
   align-self: end;
 }
@@ -69,9 +70,11 @@ html:is(.reduced-motion,.reduce-motion) .npc-art-frame { animation: none !import
 .dialog.npc-hub-dialog { width: min(740px,calc(100vw - 24px)); }
 .npc-hub-dialog .dialog-body { padding: clamp(10px, 2vw, 22px); }
 .npc-hub-dialog .npc-dialogue-copy { background: linear-gradient(135deg,#fffaf0,#eaf6f0); border-color:#b9ccc6; }
-.npc-hub-dialog .npc-dialogue-grid > .npc-art-frame { max-width: min(335px, 44dvh); }
-.story-layout > .npc-art-frame { max-width: min(100%, 56dvh); justify-self: center; align-self: end; }
-.stage-intro .stage-character .npc-art-frame { max-width: min(100%, 54dvh); align-self: center; margin: 0 auto; }
+.story-layout > .npc-art-frame { max-width: min(100%, 46dvh); justify-self: center; align-self: end; }
+/* 시설 입구: 칸 높이와 너비 안에서 가장 크게, 발은 칸 바닥에 두고 그림자로 바닥에 세운다. */
+.stage-intro .stage-character { container-type: size; }
+.stage-intro .stage-character .npc-art-frame { position: relative; width: min(100cqw, 70cqh); margin: 0 auto; }
+.stage-intro .stage-character::before { content: ""; position: absolute; left: 50%; bottom: -1.5cqh; width: min(74cqw, 52cqh); height: 6cqh; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, #0b2a3170, #0b2a3100); }
 .npc-hub-dialog .dialog-foot { display: none; }
 .dialog.npc-hub-dialog .npc-dialogue-copy { margin-top:0; padding:var(--space-3); box-shadow:none; }
 .npc-hub-dialog .npc-dialogue-copy > p {margin-top:0;}
