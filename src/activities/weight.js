@@ -5,7 +5,7 @@ import {button,message,prop,choices} from '../ui.js';
 import {predictionNote,mountTransfer} from './transfer.js';
 import {icon} from '../icons.js';
 import {sound} from '../audio.js';
-// 재기 전에 고르는 예상(1·2번 의뢰). 틀려도 불이익은 없고, 결과에서 본 것과 견준다.
+// 재기 전에 고르는 예상. 틀려도 불이익은 없고, 결과에서 본 것과 견준다. 의뢰는 넣기·빼기 한 번씩(2026-12-18, 같은 실험이 되풀이돼 지루하다는 의견).
 const PREDICTIONS=[{value:'bigger',label:'늘어나요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'줄어들어요'}],SEEN={bigger:'저울의 숫자가 늘었어요',smaller:'저울의 숫자가 줄었어요'};
 // 다시 잰 뒤 먼저 묻는 「본 것」(2026-12-12). 틀리면 나중 기록을 지우고 학생이 직접 공기를 바꿔 다시 잰다(그동안 자동재생은 쉰다).
 const SEEN_OPTIONS=[{value:'bigger',label:'늘었어요'},{value:'same',label:'그대로였어요'},{value:'smaller',label:'줄었어요'}];
@@ -104,16 +104,16 @@ export function mountWeight(host,task,ctx){
    const seen=!same?result.message:cells<0?`공기를 ${task.direction>0?'빼니 무게가 줄었어요':'넣으니 무게가 늘었어요'}. 이번에는 처음보다 공기를 ${more} 다시 재요.`:cells>0?`공기를 ${cells}칸 바꿨어요. ${task.minDelta}칸 이상 바꾸면 차이가 더 잘 보여요.`:result.message;
    message(feedback,seen);sound('retry');return;
   }
-  // 2026-12-12(막 눌러 통과 막기): 비교가 되면 바로 끝내지 않고 저울에서 본 것을 먼저 묻는다(4번은 이어서 생활 속 예).
+  // 2026-12-12(막 눌러 통과 막기): 비교가 되면 바로 끝내지 않고 저울에서 본 것을 먼저 묻는다(2번은 이어서 생활 속 예).
   asking=true;renderRecords();ctx.nextAction?.([]);feedback.replaceChildren();
   host.querySelectorAll('.weight-actions button').forEach(b=>b.disabled=true);host.querySelector('.scale-jar').setAttribute('aria-disabled','true');
   const slot=host.querySelector('.weight-transfer'),panel=host.querySelector('.records-panel'),note=host.querySelector('.weight-prediction-note');
-  // 본 것을 고를 때는 두 기록이 보여야 한다. 기록 목록은 생활 속 예(4번)로 넘어간 뒤에 접는다.
+  // 본 것을 고를 때는 두 기록이 보여야 한다. 기록 목록은 생활 속 예(2번)로 넘어간 뒤에 접는다.
   if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.toggle('has-transfer',applying);resume();return;}
   let misses=0;slot.hidden=false;
   ctx.guide?.('본 것 고르기','기록한 두 숫자를 보고 골라요.');
   mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,basis:WEIGHT_BASIS,
-   seen:{question:`공기를 ${task.direction>0?'넣자':'빼자'} 저울의 숫자는?`,options:SEEN_OPTIONS,answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 기록의 숫자를 견주어 봐요.'},
+   seen:{question:`공기를 ${task.direction>0?'넣자':'빼자'} 저울의 숫자는?`,options:SEEN_OPTIONS,answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 기록의 숫자를 비교해 봐요.'},
    onSeen:()=>{const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.(task.transferTitle||'생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
    redo:resume=>{
     const first=records[Math.min(...selected)];

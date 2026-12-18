@@ -107,7 +107,7 @@ export function mountDelivery(host,task,ctx){
     hint=`${GASES.find(g=>g.id===selected).name} 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?`;
     if(gasMisses===2&&task.clue)hint=task.clue;
     // 12-12 오후: 「둘만 견준다」는 뜻대로 한 장만 뺀다(전에는 틀릴 때마다 빼 정답 한 장만 남았다).
-    else if(gasMisses>=3&&!cards.querySelector('.is-ruled-out')){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}는 이 부탁과 맞지 않았어요. 남은 기체의 성질을 견주어 봐요.`;}
+    else if(gasMisses>=3&&!cards.querySelector('.is-ruled-out')){const wrong=cards.querySelector(`[data-gas="${selected}"]`),name=GASES.find(g=>g.id===selected).name;wrong.classList.add('is-ruled-out');hint=`${name}의 성질은 이 쓰임에 알맞지 않았어요. 남은 기체의 성질을 비교해 봐요.`;}
     else if(gasMisses>=3&&task.clue)hint=task.clue;
    }
    // 2026-12-12: 틀리면 실은 기체를 내린다. 기체 통을 직접 다시 눌러 성질을 읽어야 보기가 다시 열린다.
