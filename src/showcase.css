@@ -162,6 +162,8 @@
 .map-screen.grabbing .map-canvas { cursor: grabbing; }
 
 .map-controls, .map-next-card { position: absolute; z-index: 3; }
+/* 악당 표시 층(z-index 5)보다 위. 낮은 화면에서 ●●● 표시가 「…로 가기」 글자를 가렸다(2026-12-18). */
+.map-next-card { z-index: 6; }
 .map-controls .map-dpad { position: static; }
 .map-tool {
   display: grid;
