@@ -195,3 +195,11 @@
 | `public/assets/visuals/thermal-bath-warm-v1.webp`, `thermal-bath-cold-v1.webp` | 같은 도구, 그림마다 1회 생성(따뜻한 물 수조, 얼음물 수조). 참고 그림은 위 병 그림과 따뜻한 물 수조 그림. 글자 없음, 투명 배경 | 2026-12-18. 원본 `asset-bank/original/generated-20261218/thermal/gen/bath-warm-a.png`, `bath-cold-a.png`(Git 제외). 프롬프트·쓰는 곳은 위 줄과 같음. 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨(위 줄과 같음) |
 
 - 예전 `empty-bottle-v1.webp`, `climate-cold-v1.webp`, `climate-warm-v1.webp`는 지우지 않았다. 이번 변경 뒤 `src`에서 부르는 곳은 0곳이고, `public/`에 남아 배포본에는 같이 올라간다.
+
+## 2026-12-18 지도 중앙광장 분수 추가
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/map-airship/fountain.webp` | Codex 기본 imagegen(GPT 이미지, `gpt-imagegen` 스킬), 1회 생성. 참고 그림은 이 프로젝트의 지도 배경(`village.webp` 광장 부분)과 `map-airship/` 소품 모음. 글자 없음, 투명 배경. 분수 위에서 도는 바람개비는 기존 `map-airship/pinwheel.webp`를 그대로 쓴다(새 그림 아님) | 2026-12-18. 프롬프트·원본 해시·가공 `assets/generated/PROMPT-15-map-fountain-20261218.txt`, 원본 `asset-bank/original/generated-20261218/map-fountain-a.png`(1536×1024, Git 제외). 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
+
+- 걷는 길에 놓이는 그림이라 `public/assets/world-map.json`의 `fountain`(바닥 타원)으로 그 자리를 막았다. 지도 배경 `village.webp`는 바꾸지 않았다.

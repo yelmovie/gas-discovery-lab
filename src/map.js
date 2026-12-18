@@ -3,7 +3,7 @@ import { mountMapEncounters } from './map-encounters.js';
 import { encounterLook,encounterStage,loadEncounterActor,drawEncounterActor } from './map-encounter-theme.js';
 import { buildingReveal, paintRestoredBuildings, restorationZones } from './building-restoration.js';
 import { drawMapSprite } from './map-sprite.js';
-import {loadAirshipArt,createFlight,stepFlight,drawFlight,drawPad,createTubes,createSpinners,drawRestoreSparkles,mountVillainBase,mountVehicles} from './map-airship.js';
+import {loadAirshipArt,createFlight,stepFlight,drawFlight,drawPad,createTubes,createSpinners,drawRestoreSparkles,drawFountain,onFountain,mountVillainBase,mountVehicles} from './map-airship.js';
 import { narration, voiceForText } from './game-voices.js';
 import { voiceLines } from './voice-lines.js';
 import {mountRepair} from './map-repair.js';
@@ -157,7 +157,10 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  window.addEventListener('keydown',onKey,{signal:ctx.signal});window.addEventListener('keyup',onKey,{signal:ctx.signal});
  window.addEventListener('blur',()=>{held.clear();cancelRoute();},{signal:ctx.signal});document.addEventListener('visibilitychange',()=>{held.clear();cancelRoute();lastTime=0;},{signal:ctx.signal});
  function walkTo(e){
-  if(flight)return;cancelRoute();const rect=canvas.getBoundingClientRect(),target=camera.world({x:e.clientX-rect.left,y:e.clientY-rect.top});const result=findPath(map,position,target);
+  if(flight)return;cancelRoute();const rect=canvas.getBoundingClientRect(),target=camera.world({x:e.clientX-rect.left,y:e.clientY-rect.top});
+  // A tap on the fountain itself walks to its front edge, where the walker stays in view.
+  if(map.fountain&&onFountain(map.fountain,target))target.y=map.fountain.y+map.fountain.ry+2;
+  const result=findPath(map,position,target);
   if(result){path=result;goal=null;held.clear();hideHint();narration.stop();follow();if(reduced){position=result.at(-1);path=[];}}
   else hint('그곳은 걸을 수 없어요. 밝은 흙길이나 시설 이름을 눌러 주세요.');
   canvas.focus({preventScroll:true});
@@ -186,6 +189,8 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   const x=p.x*scale-cam.x-f.pivotX*factor*scale,y=p.y*scale-cam.y-f.pivotY*factor*scale;
   drawMapSprite(g,student,f.left,f.top,f.width,f.height,x,y,f.width*factor*scale,f.height*factor*scale);
  }
+ // The plaza fountain's pinwheel turns faster with every restored facility (still when motion is reduced).
+ const fountain=map.fountain,fountainWind=.7*completed();let fountainTurn=0;
  let lastLabelView='',lastGuard=0;
  function draw(now){if(ctx.signal.aborted)return;const dt=lastTime?Math.min((now-lastTime)/1000,.04):0;lastTime=now;time+=dt;
   const paused=Boolean(document.querySelector('dialog[open]')||host.querySelector('.map-repair[open]')||host.closest('[inert]'))||document.hidden;
@@ -217,8 +222,12 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   const riding=Boolean(flight);
   if(companion.hidden!==riding)companion.hidden=riding;
   const reactions=encounters.update({hero:riding?null:position,ally:riding?null:follower,project,scale,now});
-  if(riding&&drawFlight(g,airship,{flight,lift,project,position,scale,time,still:reduced})){}
-  else if(position.y<=follower.y){drawStudent(position,reactions.hero);drawSoli(follower,reactions.ally);}else{drawSoli(follower,reactions.ally);drawStudent(position,reactions.hero);}
+  // Whoever stands lower on the map is drawn later: walkers pass behind the fountain or in front of it. The balloon flies over it.
+  if(!paused&&!reduced)fountainTurn+=dt*fountainWind;
+  const layers=[[position.y,()=>drawStudent(position,reactions.hero)],[follower.y,()=>drawSoli(follower,reactions.ally)]];
+  const plaza=()=>fountain&&drawFountain(g,airship,fountain,{project,scale,angle:fountainTurn});
+  if(riding)plaza();else if(fountain)layers.push([fountain.y,plaza]);
+  if(!(riding&&drawFlight(g,airship,{flight,lift,project,position,scale,time,still:reduced})))layers.sort((a,b)=>a[0]-b[0]).forEach(layer=>layer[1]());
   const labelView=`${width},${height},${scale},${cam.x},${cam.y}`;
   // Villains patrol while the view stands still, so the label check also runs twice a second.
   if(lastLabelView!==labelView||now-lastGuard>500){lastLabelView=labelView;lastGuard=now;guardLabels();}

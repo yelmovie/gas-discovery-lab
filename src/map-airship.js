@@ -2,7 +2,7 @@
 // Nothing here changes learning progress. It reads stage completion and the existing villain hit record (mapHits).
 // Everything visible is pixel art from /assets/map-airship/; the canvas only places, moves, fades and lights it.
 const art='/assets/map-airship/';
-const NAMES=['balloon','flame','base','base-sag','base-deflated','puff-a','puff-b','plug','sparkle','tube','joint','capsule','pinwheel','pole','pad','dot'];
+const NAMES=['balloon','flame','base','base-sag','base-deflated','puff-a','puff-b','plug','sparkle','tube','joint','capsule','pinwheel','pole','pad','dot','fountain'];
 const ready=image=>image?.complete&&image.naturalWidth>0;
 const canFilter=g=>'filter' in g;
 const clamp01=v=>Math.min(1,Math.max(0,v));
@@ -127,6 +127,21 @@ export function createSpinners(){
    plug(g,images,top,scale,on,a,time,still,x,30);
   }
  };
+}
+// The pinwheel fountain in the middle of the plaza. `at` is its ground ellipse from world-map.json ("fountain"), which the
+// walk rule keeps closed. The art sits on that ellipse (GROUND of its height from the top) and the pinwheel turns on its pole.
+const FOUNTAIN_H=99,FOUNTAIN_GROUND=.805,FOUNTAIN_WHEEL=27;
+export function drawFountain(g,images,at,{project,scale,angle}){
+ if(!ready(images.fountain))return;
+ const p=project(at);
+ shadow(g,p.x+4*scale,p.y+3*scale,62*scale,22*scale,.2);
+ sprite(g,images.fountain,p.x,p.y,FOUNTAIN_H*scale,{ay:FOUNTAIN_GROUND});
+ sprite(g,images.pinwheel,p.x,p.y-FOUNTAIN_H*FOUNTAIN_GROUND*scale,FOUNTAIN_WHEEL*scale,{ay:.5,rot:angle});
+}
+// True where a map point lies on the fountain picture: the basin, or the globe and pinwheel standing above it.
+export function onFountain(at,p){
+ const dx=Math.abs(p.x-at.x),up=at.y-p.y,top=FOUNTAIN_H*FOUNTAIN_GROUND+FOUNTAIN_WHEEL/2;
+ return up>-at.ry&&(up<40&&dx<58||up<top&&dx<20);
 }
 // Sparkles ride the golden ripple while a district gets its colour back (zones come from building-restoration.js).
 export function drawRestoreSparkles(g,images,{zones,amount,project,scale,time}){
