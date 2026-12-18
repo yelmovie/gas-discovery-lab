@@ -209,3 +209,14 @@ earshot 소리 검사에서 대사 114줄 중앙값(-13.45 LUFS)보다 2 LU 넘�
 - `public/assets/audio/sfx/act-wrong.mp3`: 다시 살펴보기 안내가 뜰 때(오답). 녹음·샘플 없이 코드로 합성한 「부-붐」 내려가는 두 음이다(220 → 165 Hz 톱니파, 700 Hz 저역 통과). 만든 코드 `assets/generated/sfx-wrong-20261206.py`. 외부 소재가 없어 권리 제한 없음. SHA-256 앞자리 507c8da4a5bc80c5.
 - 예전 `act-retry.mp3`(Kenney question_002, CC0)는 earshot에서 「success chime」 z 3.14가 「wrong answer」 z 2.99보다 높아 정답음처럼 들렸다. 파일은 지우지 않고 남겼다.
 - 말하는 인물 전신 그림(`npc-dialogue/` 에어·루미·포포, 2026-12-17): ChatGPT의 GPT 이미지(Codex 경유, `gpt-imagegen`). 기존 인물 그림을 참고로 붙였다. 몸은 한 장을 같이 쓰고 입 둘레만 바꿔 붙였다(`scripts/prepare-npc-dialogue.mjs`).
+
+## 환경 관측소 온도 실험 그림 4장 · 2026-12-18
+
+환경 관측소 1·2번(온도) 실험을 교실 실험처럼 보이게 하려고 Codex 기본 imagegen(GPT 이미지)으로 3회 생성했다(풍선을 입구에 씌운 병, 따뜻한 물 수조, 얼음물 수조). 참고 그림은 이 프로젝트의 기존 병·풍선 그림이고 글자는 없다. 프롬프트·원본 해시·가공은 `assets/generated/PROMPT-15-thermal-20261218.txt`, 원본은 `asset-bank/original/generated-20261218/thermal/`(Git 제외). 예전 `empty-bottle-v1.webp`, `climate-cold-v1.webp`, `climate-warm-v1.webp`는 지우지 않았고 온도 실험에서는 더 쓰지 않는다.
+
+| 파일 | 쓰는 곳 | 가공·크기 | SHA-256 앞 16자 |
+|---|---|---|---|
+| `public/assets/visuals/thermal-balloon-v1.webp` | 환경 관측소 1·2번 풍선(온도에 따라 이 그림만 커지고 작아진다)과 「처음 크기」 그림자 | 병 그림에서 풍선만 자르고 목을 곧은 관으로 늘림, 544×640 | `797e56ea1275742c` |
+| `public/assets/visuals/thermal-bottle-v1.webp` | 환경 관측소 1·2번 유리병과 입구에 씌운 풍선 주둥이 | 병 몸통을 낮추고 유리 투명도를 줄임, 544×666 | `e8adfabbac2e5872` |
+| `public/assets/visuals/thermal-bath-cold-v1.webp` | 환경 관측소 1·2번 차가운 곳(얼음물 수조) | 자르고 너비 904(904×539) | `f0c13c4caf562d1c` |
+| `public/assets/visuals/thermal-bath-warm-v1.webp` | 환경 관측소 1·2번 따뜻한 곳(따뜻한 물 수조) | 자르고 좌우 뒤집음, 너비 904(904×539) | `13da453482ccc6e7` |

@@ -186,3 +186,12 @@
 - **Higgsfield 2장**(`pneumatic-bellows-v1.webp`, `cargo-crate-v1.webp`): Higgsfield 요금제 기록은 없다.
   - 화면에서는 쓰지 않는다. 12-02에 GPT로 다시 그린 `pneumatic-bellows-v3`·`cargo-crate-v2`로 바꿨고, `src`에서 v1을 부르는 곳은 0곳이다. 그래서 화면 기준으로는 **해당 없음**이다.
   - 다만 두 파일은 `public/assets/visuals/`에 남아 있어 빌드·운영 배포에 같이 올라간다(운영 주소로 직접 열 수 있음). 지우거나 빌드에서 빼는 것은 사용자 결정으로 남긴다.
+
+## 2026-12-18 환경 관측소 온도 실험 그림 추가
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/visuals/thermal-balloon-v1.webp`, `thermal-bottle-v1.webp` | Codex 기본 imagegen(GPT 이미지, `gpt-imagegen`), 1회 생성한 한 장(풍선을 입구에 씌운 유리병)을 풍선과 병으로 나눔. 참고 그림은 이 프로젝트의 `empty-bottle-v1.webp`, `prop-balloon.webp`. 글자 없음, 투명 배경 | 2026-12-18. 원본 `asset-bank/original/generated-20261218/thermal/gen/bottle-balloon-a.png`(Git 제외), 프롬프트·원본 해시·가공 `assets/generated/PROMPT-15-thermal-20261218.txt`, 쓰는 곳 `public/assets/CREDITS.md` 「환경 관측소 온도 실험 그림 4장」. 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨(요금제 화면 증빙은 2026-12-06 것이고, 12-18 화면은 따로 없음) |
+| `public/assets/visuals/thermal-bath-warm-v1.webp`, `thermal-bath-cold-v1.webp` | 같은 도구, 그림마다 1회 생성(따뜻한 물 수조, 얼음물 수조). 참고 그림은 위 병 그림과 따뜻한 물 수조 그림. 글자 없음, 투명 배경 | 2026-12-18. 원본 `asset-bank/original/generated-20261218/thermal/gen/bath-warm-a.png`, `bath-cold-a.png`(Git 제외). 프롬프트·쓰는 곳은 위 줄과 같음. 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨(위 줄과 같음) |
+
+- 예전 `empty-bottle-v1.webp`, `climate-cold-v1.webp`, `climate-warm-v1.webp`는 지우지 않았다. 이번 변경 뒤 `src`에서 부르는 곳은 0곳이고, `public/`에 남아 배포본에는 같이 올라간다.

@@ -2,12 +2,13 @@ import {CLIMATE_BASIS} from '../data.js';
 import {volumeFor,validVolumePair} from '../model.js';
 import {supportsRun,observedChange} from '../run-stage/mountain-rules.js';
 import {mountMountainClassic} from '../run-stage/mountain-classic.js';
-import {prop,choices,escapeHTML,announce} from '../ui.js';
+import {choices,escapeHTML,announce} from '../ui.js';
 import {predictionNote,mountTransfer} from './transfer.js';
 import {sound} from '../audio.js';
 // 「높은 산의 과자 봉지」는 3D 산길을 먼저 열고, 쓸 수 없으면 같은 봉지를 비교하는 2D 화면으로 진행한다.
+const reducedMotion=()=>document.documentElement.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function canRun3D(){
- if(document.documentElement.classList.contains('reduce-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
+ if(reducedMotion())return false;
  try{const probe=document.createElement('canvas');return Boolean(probe.getContext('webgl2')||probe.getContext('webgl'));}catch{return false;}
 }
 export function mountClimate(host,task,ctx){
@@ -40,7 +41,7 @@ function mountClassic(host,task,ctx){
  const draft=ctx.draft||{},baseline=task.baseline??1,predict=PREDICT[task.mode];
  let condition=Number.isInteger(draft.condition)&&draft.condition>=0&&draft.condition<=2?draft.condition:baseline,records=Array.isArray(draft.records)?draft.records.filter(r=>[0,1,2].includes(r.condition)):[],completed=false,pistonPointer=null,misses=Number.isFinite(draft.misses)?Math.max(0,draft.misses):0;
  // 2026-12-12: 질문을 틀리면 기록을 지우고 학생이 직접 다시 실험한다(redoing 동안 자동재생은 쉰다). 기록이 다시 모이면 첫 질문(본 것)부터 다시 열린다(12-12 오후).
- let redoing=false,resumeAsk=null,noteOn=false;
+ let redoing=false,resumeAsk=null,noteOn=false,carry=null;
  // 예상을 고르기 전에는 조건을 바꿀 수 없다. 예전 저장(예상 없이 기록만 있는 초안)은 기록을 살려 그대로 이어 간다.
  let prediction=predict.options.some(o=>o.value===draft.prediction)?draft.prediction:null;
  const skipPredict=prediction===null&&records.some(r=>r.condition!==baseline);
@@ -87,7 +88,10 @@ function mountClassic(host,task,ctx){
   host.querySelectorAll('.range-labels span').forEach((label,i)=>{label.classList.toggle('active',i===condition);if(i===condition)label.setAttribute('aria-current','true');else label.removeAttribute('aria-current');});
   if(temperature){
    if(!visual.querySelector('.thermal-apparatus')){
-    visual.innerHTML=`<div class="thermal-apparatus"><img class="thermal-bottle" src="/assets/visuals/empty-bottle-v1.webp" alt="풍선으로 입구를 막은 유리병" draggable="false"><div class="thermal-balloon">${prop('balloon','thermal-balloon-art','같은 공기가 차지하는 공간을 보여주는 풍선')}</div><div class="thermal-start" aria-hidden="true">${prop('balloon','thermal-balloon-art')}<span>처음 크기</span></div></div>`;
+    // 2026-12-18 교실 실험처럼: 탁자 위에 얼음물 수조·따뜻한 물 수조를 두고, 풍선을 입구에 씌운 병을 옮겨 담근다.
+    // 수조 그림은 뒤(.thermal-bath)와 앞(.thermal-bath-front: 앞 테두리와 물 아래)으로 나눠 병을 그 사이에 둔다. 풍선은 주둥이(병 그림 쪽) 뒤에서 커지고 작아진다.
+    const bath=(kind,alt)=>`<img class="thermal-bath thermal-bath-${kind}" src="/assets/visuals/thermal-bath-${kind}-v1.webp" alt="${alt}" draggable="false">`,front=kind=>`<img class="thermal-bath thermal-bath-${kind} thermal-bath-front" src="/assets/visuals/thermal-bath-${kind}-v1.webp" alt="" draggable="false">`,balloon=alt=>`<img class="thermal-balloon-art" src="/assets/visuals/thermal-balloon-v1.webp" alt="${alt}" draggable="false">`;
+    visual.innerHTML=`<div class="thermal-stage"><div class="thermal-apparatus">${bath('cold','얼음물이 담긴 수조')}${bath('warm','김이 나는 따뜻한 물이 담긴 수조')}<div class="thermal-rig"><div class="thermal-balloon">${balloon('같은 공기가 차지하는 공간을 보여주는 풍선')}</div><div class="thermal-start" aria-hidden="true">${balloon('')}<span>처음 크기</span></div><img class="thermal-bottle" src="/assets/visuals/thermal-bottle-v1.webp" alt="풍선을 입구에 씌워 막은 유리병" draggable="false"></div>${front('cold')}${front('warm')}</div></div>`;
    }
    // 화면에서 한눈에 구분되도록 모형 부피 비율을 그대로 크기에 쓴다(막대와 같은 값).
    visual.querySelector('.thermal-balloon').style.setProperty('--thermal-scale',String(ratio));
@@ -121,7 +125,7 @@ function mountClassic(host,task,ctx){
     // 먼저 막대에서 본 것을 고르고(예상과 견준 한 줄은 그 뒤에 보인다), 이어서 생활 속 새 상황을 고른다.
     seen:{question:predict.seenQuestion(labels[task.target]),options:predict.seenOptions,answer:observedChange(task)},onSeen:()=>{noteOn=Boolean(text);note.hidden=!noteOn;},
     // 다시 하는 동안에는 예상과 견준 한 줄을 접어 화면 글을 줄인다(질문이 다시 열리면 돌아온다).
-    redo:resume=>{resumeAsk=resume;redoing=true;note.hidden=true;records=records.filter(r=>r.condition===baseline);condition=baseline;slider.value=condition;panel.classList.remove('has-transfer');update();},
+    redo:resume=>{resumeAsk=resume;redoing=true;note.hidden=true;records=records.filter(r=>r.condition===baseline);condition=baseline;slider.value=condition;panel.classList.remove('has-transfer');update();lift();},
     onMiss:()=>{misses++;saveDraft();},
     onCorrect:value=>{completed=true;slider.disabled=true;scene.setAttribute('aria-disabled','true');host.querySelector('.comparison-panel').classList.add('answered');feedback.replaceChildren();ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');ctx.complete(task.why,{mode:task.mode,records,transfer:value,attempts:misses+1,firstTry:misses===0,...(prediction?{prediction,predictionMatched:prediction===observedChange(task)}:{})});}});
   }
@@ -129,7 +133,13 @@ function mountClassic(host,task,ctx){
  function move(next){
   if(completed||predicting())return;
   const value=Math.max(0,Math.min(2,next));if(condition===value)return;
-  condition=value;slider.value=condition;sound(temperature?'tap':'pump');update();
+  condition=value;slider.value=condition;sound(temperature?'tap':'pump');update();lift();
+ }
+ // 병을 들어 올려 옆 자리로 옮긴 뒤 내려놓는다. 옆으로 가는 동안(가운데 40%, CSS translate)은 수조 테두리보다 높이 떠 있어 유리벽을 뚫고 지나가지 않는다.
+ function lift(){
+  const rig=visual.querySelector('.thermal-rig');if(!rig?.animate||reducedMotion())return;
+  const y=new DOMMatrix(getComputedStyle(rig).transform).m42;carry?.cancel();
+  carry=rig.animate([{transform:`translateY(${y}px)`,easing:'ease-out'},{transform:'translateY(-45%)',offset:.3},{transform:'translateY(-45%)',offset:.7,easing:'ease-in'},{transform:'translateY(0)'}],{duration:595/(ctx.getPlaybackSpeed?.()||1)});
  }
  function recordCondition(){
   if(completed||predicting()||ctx.signal.aborted||records.some(r=>r.condition===condition))return;
