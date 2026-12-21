@@ -1,8 +1,5 @@
 /* Flow is drawn on the pipes. The stage illustration stays visible around the rig. */
-.activity-screen[data-stage=flow] .activity-host > .flow-layout:has(.evidence-slot:empty) {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-}
+/* 12-22 2차: 질문 칸 자리를 처음부터 비워 둔다. 질문이 떠도 관 격자가 옆으로 밀리지 않는다. */
 
 .flow-layout .pipe-panel {
   display: grid;

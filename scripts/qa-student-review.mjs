@@ -3,11 +3,11 @@ import {createRequire} from 'node:module';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {STAGES,DELIVERY_BASIS,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
+import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import {calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
-const URL=process.env.QA_URL||'http://127.0.0.1:4176',OUT='.tmp/review-fix-20261123',KEY='gas-city-adventure-v1';
+const URL=process.env.QA_URL||'http://127.0.0.1:4176',OUT=process.env.QA_OUT||'.tmp/review-fix-20261123',KEY='gas-city-adventure-v1';
 await fs.mkdir(OUT,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
 const context=await browser.newContext({viewport:{width:1024,height:768},hasTouch:true,locale:'ko-KR',storageState:process.env.QA_RESUME||{cookies:[],origins:[]}});
@@ -39,7 +39,7 @@ async function mountain(){
  await checkpoint('mountain-summit');await page.reload();await page.locator('.run-stage[data-checkpoint="3"]').waitFor();assert.equal(await page.locator('.run-record').isDisabled(),false);assert.equal((await save()).drafts['climate-4'].records.length,1);assert.equal((await save()).evidence.climate.length,3);await shot('mountain-summit-restored');mark('mountain summit restored before record, no award');
  // 2026-12-12: 먼저 본 것을 묻고, 틀리면 산꼭대기 기록이 지워져 다시 기록해야 한다.
  await tap(page.locator('.run-record'));await tap(button(SEEN_SAME));assert.equal(await page.locator('.discovery-result').count(),0);await page.locator('.run-stage[data-phase=run]').waitFor();await checkpoint('mountain-compare');await page.reload();await page.locator('.run-stage[data-phase=run]').waitFor();assert.equal((await save()).drafts['climate-4'].misses,1);assert.equal((await save()).drafts['climate-4'].records.length,1);
- await page.locator('.run-record:enabled').waitFor();await tap(page.locator('.run-record'));await tap(button(seenAnswer('climate',STAGES[2].tasks[3])));await tap(button(STAGES[2].tasks[3].answer));await tap(button(CLIMATE_BASIS.answer));
+ await page.locator('.run-record:enabled').waitFor();await tap(page.locator('.run-record'));await tap(button(seenAnswer('climate',STAGES[2].tasks[3])));await tap(button(STAGES[2].tasks[3].answer));if(STAGES[2].tasks[3].askBasis)await tap(button(CLIMATE_BASIS.answer));
 }
 async function solve(stage,task,index){
  if(stage.id==='flow'){
@@ -55,20 +55,24 @@ async function solve(stage,task,index){
   for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
   await page.locator('.weight-transfer .choice-group').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);await tap(button(seenAnswer(stage.id,task))); // 12-12부터 저울에서 본 것 고르기
   if(task.transfer)await tap(button(task.answer)); // 결론(1~3번)·생활 속 예(4번)
-  await tap(button(WEIGHT_BASIS.answer)); // 12-12 오후 근거
+  if(task.askBasis)await tap(button(WEIGHT_BASIS.answer)); // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='climate'){
   if(task.runStage){await checkpoint('before-mountain');await mountain();}
   else{await predictFirst(page,stage.id,task);const scene=page.locator('.climate-scene');const move=async()=>{const a=await center(scene);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});const b=task.mode==='temperature'?{x:a.x+(task.target===2?120:-120),y:a.y}:{x:a.x,y:a.y+85};await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...b,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
    // 12-12부터: 본 것 → 새 상황. 틀리면 기록이 지워져 직접 다시 바꿔야 보기가 열린다(1번에서 두 단계 모두 틀려 본다).
-   const seen=seenAnswer(stage.id,task),redo=async()=>{assert.equal(await page.locator('.discovery-result').count(),0);await page.locator('.transfer-slot').waitFor({state:'hidden'});await move();};
+   const seen=seenAnswer(stage.id,task),redo=async()=>{assert.equal(await page.locator('.discovery-result').count(),0);await page.locator('.transfer-slot').waitFor({state:'hidden'});await page.waitForFunction(()=>!document.querySelector('.is-reviewing'));await page.waitForTimeout(150);await move();};
    await move();await button(seen).waitFor();if(index===0){await tap(button(SEEN_SAME));await redo();}await tap(button(seen));
-   if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));await redo();await tap(button(seen));}await tap(button(task.answer));await tap(button(CLIMATE_BASIS.answer));} // 12-12 오후: 다시 한 뒤에는 본 것부터, 결론 뒤 근거
+   if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));await redo();await tap(button(seen));}await tap(button(task.answer));if(task.askBasis)await tap(button(CLIMATE_BASIS.answer));} // 12-12 오후: 다시 한 뒤에는 본 것부터, 결론 뒤 근거
  }else if(stage.id==='delivery'){
   if(index===0){await predictFirst(page,stage.id,task);await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);} // 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
   if(index===3)await drag(page.locator(`[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
   // 12-12부터: 틀리면 실은 기체가 내려져 기체 통을 다시 눌러야 보기가 열린다.
   if(index===0){await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.gas-card.selected').count(),0);await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));}
-  await tap(button(task.reason));await tap(button(DELIVERY_BASIS.answer)); // 12-12 오후 근거
+  await tap(button(task.reason));
+  // 12-22 2차: 근거 고르기 대신 직접 시험(기체 통을 시험대로 끌고, 꾹 누르거나 흔든다).
+  if(task.test){const rig=page.locator('.gas-test-rig');await drag(page.locator('.gas-test-tank'),rig);await page.locator('.gas-test-rig[data-stage=loaded]').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);
+   if(task.test.gesture==='hold')await hold(rig,1400);else{const a=await center(rig);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});for(let i=0;i<16;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(i%2?60:-60),y:a.y,id:1}]});await page.waitForTimeout(30);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+   await page.locator('.gas-test-rig[data-stage=done]').waitFor();await shot(task.id+'-test');}
  }else{
   const part=id=>page.locator(`.part-card[data-part=${id}]`);
   await tap(part(index===0||index===3?'balloon':'pump'));await tap(part(index===0?'cap':'straight'));await tap(part('nozzle'));await tap(page.locator('.valve-control'));
@@ -77,6 +81,7 @@ async function solve(stage,task,index){
   if(index===1)await tap(part('elbow'));
   if(index===2){await tap(part('balloon'));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.direction-control'));}
   if(task.seen)await tap(button(task.seen.answer)); // 12-12 오후부터 1·2번은 장치가 움직인 뒤 본 것 고르기
+  if(task.freeDesign){await page.locator('.design-log').waitFor();await tap(page.getByRole('button',{name:/다른 설계 시험/}));await tap(part('elbow'));await tap(page.locator('.valve-control'));await page.locator('.design-log h3',{hasText:'2가지'}).waitFor();await shot('engineering-4-designs');await tap(page.getByRole('button',{name:/코어에 연결/}));}
   if(task.apply){await tap(button(task.apply.answer));await tap(button(task.apply.reason));}
  }
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
@@ -95,7 +100,7 @@ try{
  if(!process.env.QA_RESUME){assert.equal(await page.evaluate(()=>localStorage.length),0);await tap(button('전체 소리 끄기'));await tap(button('시작하기'));await page.locator('.story-film video').waitFor();await skipMatrix('intro-skip');await page.locator('.map-canvas').waitFor({timeout:40000});mark('intro ended in muted fresh student context');}
  else{await page.goto(URL+'/#map');mark('resume from UI-earned storage',process.env.QA_RESUME);}
  for(const stage of STAGES){const initial=await save();if(initial.evidence[stage.id].length===stage.tasks.length)continue;await arrive(stage);for(let i=initial.evidence[stage.id].length;i<stage.tasks.length;i++){await page.locator('.activity-screen').waitFor();await page.waitForTimeout(280);await solve(stage,stage.tasks[i],i);await tap(page.locator('.completed-actions .primary'));}await mapReward(stage);await checkpoint(stage.id);}
- await checkpoint('all-tasks');await optionalMissions();await page.clock.setFixedTime(new Date('2026-11-24T05:00:00.000Z'));await tap(page.locator('.map-next'));await page.locator('.begin-repair').waitFor({timeout:20000});await tap(button('내 장치 연결하기'));for(const c of DUEL_CLAIMS){await tap(page.locator(`.duel-record[data-stage="${c.stage}"]`));await tap(page.locator('.duel-next'));}await tap(button('내 장치 연결하기'));await hold(page.locator('.final-pump'),500);assert.equal(await page.locator('.repair-lever').count(),0);await hold(page.locator('.final-pump'),1500);await page.locator('.repair-lever').waitFor();await tap(page.locator('.repair-lever'));await page.locator('.story-film video').waitFor();await skipMatrix('ending-skip');await page.locator('.cert-paper').waitFor({timeout:40000});assert.equal((await save()).finaleCompletedAt,'2026-11-24T05:00:00.000Z');assert.match(await page.locator('.cert-date').textContent(),/2026. 11. 24./);await checkpoint('final');await shot('certificate-new-date');mark('first core completion uses next-day core date');
+ await checkpoint('all-tasks');if(!process.env.QA_SKIP_OPTIONAL)await optionalMissions();await page.clock.setFixedTime(new Date('2026-11-24T05:00:00.000Z'));await tap(page.locator('.map-next'));await page.locator('.begin-repair').waitFor({timeout:20000});await tap(button('내 장치 연결하기'));for(const c of DUEL_CLAIMS){await tap(page.locator(`.duel-record[data-stage="${c.stage}"]`));await tap(page.locator('.duel-next'));}await tap(button('내 장치 연결하기'));await hold(page.locator('.final-pump'),500);assert.equal(await page.locator('.repair-lever').count(),0);await hold(page.locator('.final-pump'),1500);await page.locator('.repair-lever').waitFor();await tap(page.locator('.repair-lever'));await page.locator('.story-film video').waitFor();await skipMatrix('ending-skip');await page.locator('.cert-paper').waitFor({timeout:40000});assert.equal((await save()).finaleCompletedAt,'2026-11-24T05:00:00.000Z');assert.match(await page.locator('.cert-date').textContent(),/2026. 11. 24./);await checkpoint('final');await shot('certificate-new-date');mark('first core completion uses next-day core date');
  assert.deepEqual(errors,[]);mark('PASS journey',{browser:browser.version(),viewport:'1024×768',errors});
 }catch(error){await checkpoint('failure').catch(()=>{});await shot('failure').catch(()=>{});mark('FAIL',{message:error.message,url:page.url(),body:(await page.locator('body').innerText().catch(()=>''))});throw error;}
 finally{await fs.writeFile(OUT+'/student-journey.json',JSON.stringify({errors,log},null,2));await browser.close();}

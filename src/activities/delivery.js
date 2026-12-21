@@ -1,7 +1,7 @@
 import {emphasizeConcept} from '../concept-focus.js';
 import {touchDrag} from '../touch.js';
-import {GASES,DELIVERY_BASIS} from '../data.js';
-import {mountTransfer} from './transfer.js';
+import {GASES} from '../data.js';
+import {voiceForText} from '../game-voices.js';
 import {validateDelivery} from '../model.js';
 import {button,choices,escapeHTML,announce,shuffle} from '../ui.js';
 import {icon} from '../icons.js';
@@ -117,15 +117,28 @@ export function mountDelivery(host,task,ctx){
   }
   askBasis();
  }
- // 12-12 오후(막 눌러 통과 막기, 11번 근거 고르기와 같은 방식): 맞게 보낸 뒤 「어떻게 알았나요?」를 하나 더 고른다.
- // 틀리면 실은 기체를 내린다. 기체 통부터 직접 다시 골라야 한다(점수·시간 대가 없음).
+ // 12-22 2차: 「어떻게 알았나요?」 대신 직접 시험한다(향불·물병·석회수). 맞게 고른 기체를 시험대로 끌어 넣고, 꾹 누르거나 흔들어 결과를 눈으로 본다.
+ // 시험이 없는 의뢰(1번)는 맞게 보내면 바로 끝난다. 시험 결과는 기록에 남고 실패·대가는 없다.
  function askBasis(){
-  asking=true;render();const slot=document.createElement('div');slot.className='basis-slot';reasonSlot.replaceChildren(slot);
-  ctx.guide?.('어떻게 알았나요?','고른 까닭을 하나 골라요.');
-  mountTransfer(slot,task,ctx,{hints:[],seen:DELIVERY_BASIS,onMiss:()=>{misses++;save();},
-   redo:()=>{asking=false;selected=null;reason=null;save();showReasons();render();ctx.nextAction?.('.gas-cards');},
-   onCorrect:()=>{asking=false;finish();}});
-  ctx.nextAction?.('.basis-slot .choice-group');
+  const t=task.test;if(!t){finish();return;}
+  asking=true;render();
+  const gas=GASES.find(g=>g.id===task.gas),slot=document.createElement('div');slot.className='gas-test';
+  slot.innerHTML=`<h3 class="reason-title">${escapeHTML(t.name)}</h3><div class="gas-test-bench"><button type="button" class="gas-test-tank" aria-label="${escapeHTML(gas.name)} 통을 시험대로 옮기기"><img src="/assets/visuals/gas-${gas.id}-v1.webp" alt="" draggable="false"><b>${escapeHTML(gas.symbol)}</b></button><div class="gas-test-rig" data-art="${t.art}" data-stage="empty" role="button" tabindex="0" aria-label="${escapeHTML(t.name)} 시험대"><img class="rig-before" src="/assets/visuals/test-${t.art}-before-v1.webp" alt="" draggable="false"><img class="rig-after" src="/assets/visuals/test-${t.art}-after-v1.webp" alt="" draggable="false"><i class="rig-progress" aria-hidden="true"></i></div></div><p class="gas-test-seen" role="status" hidden></p>`;
+  reasonSlot.replaceChildren(slot);reasonSlot.hidden=false;
+  const tank=slot.querySelector('.gas-test-tank'),rig=slot.querySelector('.gas-test-rig'),seenLine=slot.querySelector('.gas-test-seen');
+  let stage='empty',progress=0,hold=0,last=null;
+  const step=()=>{ctx.guide?.(t.name,stage==='empty'?t.load:t.act);ctx.nextAction?.(stage==='empty'?'.gas-test-tank':'.gas-test-rig');};
+  const load=()=>{if(stage!=='empty'||ctx.signal.aborted)return;stage='loaded';rig.dataset.stage='loaded';tank.disabled=true;sound('connect');step();};
+  const grow=amount=>{if(stage!=='loaded')return;progress=Math.min(1,progress+amount);rig.style.setProperty('--test-progress',String(progress));if(progress>=1)done();};
+  function done(){stage='done';clearInterval(hold);rig.dataset.stage='done';rig.setAttribute('aria-label',`${t.name}: ${t.seen}`);seenLine.textContent=`${t.seen} ${t.learn}`;seenLine.hidden=false;voiceForText(seenLine,seenLine.textContent,ctx.signal);sound('success');if(t.art==='bottle')cue('fizz');ctx.nextAction?.([]);setTimeout(()=>{if(!ctx.signal.aborted){asking=false;finish();}},2600/(ctx.getPlaybackSpeed?.()||1));}
+  tank.addEventListener('click',load,{signal:ctx.signal});
+  touchDrag(tank,{signal:ctx.signal,selector:'.gas-test-rig',onDrop:load});
+  rig.addEventListener('pointerdown',e=>{if(stage!=='loaded'||e.button!==0)return;rig.setPointerCapture(e.pointerId);last=e.clientX;if(t.gesture==='hold'){clearInterval(hold);hold=setInterval(()=>grow(.1),90);}},{signal:ctx.signal});
+  rig.addEventListener('pointermove',e=>{if(last===null||t.gesture!=='shake')return;const d=Math.abs(e.clientX-last);last=e.clientX;rig.classList.add('is-shaking');grow(d/420);},{signal:ctx.signal});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])rig.addEventListener(type,()=>{last=null;clearInterval(hold);rig.classList.remove('is-shaking');},{signal:ctx.signal});
+  rig.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();if(stage==='empty')load();else grow(.34);},{signal:ctx.signal});
+  ctx.signal.addEventListener('abort',()=>clearInterval(hold),{once:true});
+  step();
  }
  function finish(){
   delivered=true;
@@ -138,7 +151,7 @@ export function mountDelivery(host,task,ctx){
   const note=guess?(guess.id===right.id?`내 예상 「${guess.name}」 그대로, 카드의 성질을 조사해 보니 ${right.name}가 알맞았어요.`:`내 예상은 「${guess.name}」. 카드의 성질을 조사해 보니 ${right.name}가 알맞았어요.`):'';
   information.hidden=false;information.innerHTML=`<img class="gas-use-image" src="${visual.src}" alt="${escapeHTML(visual.alt)}" draggable="false">${note?`<p class="prediction-note">${escapeHTML(note)}</p>`:''}`;
   port.classList.add('connected');sound('connect');if(task.prop==='soda')cue('fizz',{delay:.2});
-  ctx.complete(task.why,{gas:selected,reason,investigated:[...read],attempts:misses+1,firstTry:misses===0,...(prediction?{prediction,predictionMatched:prediction===task.gas}:{})});
+  ctx.complete(task.test?`${task.why} ${task.test.learn}`:task.why,{gas:selected,reason,investigated:[...read],...(task.test?{test:task.test.art}:{}),attempts:misses+1,firstTry:misses===0,...(prediction?{prediction,predictionMatched:prediction===task.gas}:{})});
  }
  host.querySelector('.facility-request').addEventListener('dragover',event=>{if(delivered)return;event.preventDefault();port.classList.add('drag-over');},{signal:ctx.signal});
  host.querySelector('.facility-request').addEventListener('dragleave',()=>port.classList.remove('drag-over'),{signal:ctx.signal});

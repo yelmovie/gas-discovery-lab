@@ -184,7 +184,7 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   const slot=root.querySelector('.transfer-slot');
   if(slot.childElementCount){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;resume();}return;}
   // 2026-12-12: 먼저 본 것을 고르고 새 상황으로 간다. 틀리면 산꼭대기 기록을 지우고 기록 버튼을 직접 다시 눌러야 질문이 열린다.
-  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:CLIMATE_BASIS,onMiss:()=>{misses++;save();},
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:task.askBasis?CLIMATE_BASIS:null,onMiss:()=>{misses++;save();},
    seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!text;},
    redo:resume=>{resumeAsk=resume;seenDone=false;state.records=state.records.filter(r=>r.condition!==task.target);setPhase('run');atSummit=true;recordButton.disabled=false;save();ctx.nextAction?.('.run-record');},
    onCorrect:value=>{

@@ -682,5 +682,23 @@ export const voiceLines = [
     "speaker": "바람 훼방꾼",
     "text": "피슈우! 내 장난 바람은 다 빠졌다!",
     "src": "/assets/audio/voices/el-villain-5-5.mp3"
+  },
+  {
+    "id": "test-ember",
+    "speaker": "포포",
+    "text": "불씨가 확 살아나 불꽃이 커졌어요. 산소는 다른 물질이 타는 것을 도와요.",
+    "src": "/assets/audio/voices/el-test-ember.mp3"
+  },
+  {
+    "id": "test-bottle",
+    "speaker": "포포",
+    "text": "물병이 안쪽으로 찌그러졌어요. 이산화 탄소가 물에 녹아 병 속 기체가 줄었어요.",
+    "src": "/assets/audio/voices/el-test-bottle.mp3"
+  },
+  {
+    "id": "test-lime",
+    "speaker": "포포",
+    "text": "맑던 석회수가 뿌옇게 흐려졌어요. 이산화 탄소는 석회수를 뿌옇게 만들어요.",
+    "src": "/assets/audio/voices/el-test-lime.mp3"
   }
 ];

@@ -1,7 +1,7 @@
 const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
-import {STAGES,GASES,DELIVERY_BASIS,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
+import {STAGES,GASES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {calm,pick,predictFirst,seenAnswer,SEEN_SAME} from './qa-pace.mjs';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
@@ -43,7 +43,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
   // 12-12 오후: 1~3번도 본 것 뒤에 결론·근거를 하나 더 고른다. 틀리면 다시 재고 본 것부터 다시 묻는다(4번에서 틀려 본다).
   if(task.transfer){assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');if(i===3){await pick(p,task.choices.find(x=>x!==task.answer));assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await redo();await pick(p,seenAnswer(stage.id,task));}await pick(p,task.answer);}
   // 12-12 오후: 결론 뒤 「어떻게 알았나요?」(근거). 2번에서 틀려 보면 다시 재고 본 것부터 다시 묻는다.
-  assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');if(i===1){await pick(p,WEIGHT_BASIS.options.find(x=>x!==WEIGHT_BASIS.answer));await redo();await pick(p,seenAnswer(stage.id,task));await pick(p,task.answer);}await pick(p,WEIGHT_BASIS.answer);
+  assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');if(task.askBasis){await pick(p,WEIGHT_BASIS.options.find(x=>x!==WEIGHT_BASIS.answer));await redo();await pick(p,seenAnswer(stage.id,task));await pick(p,task.answer);await pick(p,WEIGHT_BASIS.answer);} // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='climate'){
   if(task.runStage)await classicScreen(p);
   const observe=async()=>{if(task.runStage){await p.locator('.mountain-stations [data-station="summit"]').click();await p.locator('.mountain-record').click();}else{await p.locator('.condition-slider').fill(String(task.target));await p.locator('.condition-slider').dispatchEvent('change');}};
@@ -57,16 +57,14 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,seenAnswer(stage.id,task));assert.equal(await p.locator('.discovery-result').count(),0,'본 것만 골라서는 끝나지 않는다');assert.equal(await p.locator('.transfer-slot .choice').count(),3,'새 상황 보기 셋');
   if(i===2){await pick(p,task.choices.find(x=>x!==task.answer));assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await redo();await pick(p,seenAnswer(stage.id,task));} // 다시 한 뒤에는 본 것부터 다시 묻는다
   await pick(p,task.answer);
-  assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');await pick(p,CLIMATE_BASIS.answer); // 12-12 오후 근거
+  assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');if(task.askBasis)await pick(p,CLIMATE_BASIS.answer); // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='delivery'){
   const names={nitrogen:'질소',oxygen:'산소',carbon:'이산화 탄소'};const card=p.locator('.gas-card').filter({hasText:names[task.gas]});if(task.id==='delivery-4'){await card.click();assert.equal(await p.locator('.reason-slot .choice[aria-pressed=true]').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'4번은 눌러서는 실리지 않고 살펴보기만');await drag(`.gas-card[data-gas="${task.gas}"]`,'.facility-request');await p.locator('.gas-card.selected').waitFor();}else await card.click();
   // 2026-12-12: 틀리면 실은 기체가 내려지고, 기체 통을 다시 눌러야 보기가 열린다(2번에서 틀려 본다).
   if(i===1){await pick(p,GASES.find(g=>g.id===task.gas).facts.find(f=>f!==task.reason));assert.equal(await p.locator('.discovery-result').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'틀리면 기체가 내려진다');assert.equal(await p.locator('.mission-direction [data-voice-id="retry-delivery-reason"]').count(),1,'예전 녹음 안내가 그대로 나온다');assert.equal(await p.locator('.reason-slot:not(.delivery-predict)').isHidden(),true);await card.click();}
   await pick(p,task.reason);
-  // 12-12 오후: 맞게 보낸 뒤 「어떻게 알았나요?」(근거). 3번에서 틀려 보면 기체가 내려지고 처음부터 다시 고른다.
-  await p.locator('.basis-slot .choice-group').waitFor();assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');
-  if(i===2){await pick(p,DELIVERY_BASIS.options.find(x=>x!==DELIVERY_BASIS.answer));assert.equal(await p.locator('.discovery-result').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'근거를 틀리면 기체가 내려진다');await calm(p);await card.click();await pick(p,task.reason);}
-  await pick(p,DELIVERY_BASIS.answer);
+  // 12-22 2차: 근거 고르기 대신 2~4번은 직접 시험(키보드로 시험대 조작).
+  if(task.test){await p.locator('.gas-test-tank').click({force:true});for(let n=0;n<4;n++)await p.locator('.gas-test-rig').press('Enter');}
  }else{
   const build=async()=>{for(const part of [task.requireSource==='balloon'?'풍선 공급부':'손 펌프',task.requireElbow?'굽은 관':'일자 관','노즐'])await p.locator('.part-card').filter({hasText:part}).click();
   if(task.nozzle==='backward')await p.locator('.direction-control').click();};await build();

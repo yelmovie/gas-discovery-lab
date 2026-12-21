@@ -203,3 +203,13 @@
 | `public/assets/map-airship/fountain.webp` | Codex 기본 imagegen(GPT 이미지, `gpt-imagegen` 스킬), 1회 생성. 참고 그림은 이 프로젝트의 지도 배경(`village.webp` 광장 부분)과 `map-airship/` 소품 모음. 글자 없음, 투명 배경. 분수 위에서 도는 바람개비는 기존 `map-airship/pinwheel.webp`를 그대로 쓴다(새 그림 아님) | 2026-12-18. 프롬프트·원본 해시·가공 `assets/generated/PROMPT-15-map-fountain-20261218.txt`, 원본 `asset-bank/original/generated-20261218/map-fountain-a.png`(1536×1024, Git 제외). 내장 임시 원본은 적용 확인 뒤 삭제 | 생성 기록 확인됨(요금제 화면 증빙은 기존 대기 항목과 같음) |
 
 - 걷는 길에 놓이는 그림이라 `public/assets/world-map.json`의 `fountain`(바닥 타원)으로 그 자리를 막았다. 지도 배경 `village.webp`는 바꾸지 않았다.
+
+## 2026-12-22 2차: 배송소 성질 시험 그림 6장
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/visuals/test-ember-before-v1.webp`, `test-ember-after-v1.webp` | Codex 기본 imagegen(GPT 이미지, `gpt-imagegen` 스킬), 장당 1회 생성. 참고 그림 `facility-soda-v1.webp`(그림체만) | 원본 PNG `.tmp/r2-img/`(Git 제외), 512px WebP로 줄임 | 자체 생성, 글자 없음 |
+| `test-bottle-before-v1.webp`, `test-bottle-after-v1.webp` | 같음 | 같음 | 자체 생성, 글자 없음 |
+| `test-lime-before-v1.webp`, `test-lime-after-v1.webp` | 같음 | 같음 | 자체 생성, 글자 없음 |
+
+- 음성 3줄(`el-test-ember/bottle/lime.mp3`)은 포포의 기존 ElevenLabs 목소리(eleven_v4)로 만들고 `docs/VOICE-FILL-20261118.json`에 적었다.

@@ -19,7 +19,7 @@ const FEEDBACK={
 };
 const AIR_STATE={pipe:'blocked',route:'miss',source:'pulse'};
 export function mountEngineering(host,task,ctx){
- let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,resumeAsk=null,fails={},wrong=0,tried=new Set(),misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0;
+ let design={source:null,pipe:null,nozzle:false,direction:'forward',valve:false,...ctx.draft?.design},attempts=0,successful=false,lastResult=null,applying=false,resumeAsk=null,fails={},wrong=0,tried=new Set(),misses=Number.isFinite(ctx.draft?.misses)?Math.max(0,ctx.draft.misses):0,found=new Set(Array.isArray(ctx.draft?.found)?ctx.draft.found.filter(k=>/^(balloon|pump)-(straight|elbow)$/.test(k)):[]),exploring=false;
  const targetName={car:'자동차',core:'공기 코어',windmill:'풍차',fan:'팬'}[task.target];
  const illustrations={
   car:'<span class="car-stack"><img class="generated-target car-art car-body" src="/assets/visuals/air-car-body-v1.webp" alt="자동차 차체" draggable="false"><img class="car-balloon" src="/assets/prop-balloon.webp" alt="" draggable="false"></span>',
@@ -48,7 +48,7 @@ export function mountEngineering(host,task,ctx){
   </aside>
  </div>`;
  const feedback=host.querySelector('.activity-feedback'),slots=host.querySelector('.design-slots'),tray=host.querySelector('.parts-tray'),clearButton=host.querySelector('.clear-device'),valveButton=host.querySelector('.valve-control'),directionButton=host.querySelector('.direction-control');
- function save(){ctx.saveDraft({design,...(successful&&(task.apply||task.seen)?{passed:true}:{}),...(misses?{misses}:{})});}
+ function save(){ctx.saveDraft({design,...(successful&&(task.apply||task.seen)?{passed:true}:{}),...(misses?{misses}:{}),...(found.size?{found:[...found]}:{})});}
  function assign(part,slot){
   if(successful||ctx.signal.aborted)return;
   if(part.slot!==slot){message(feedback,'부품과 연결 칸의 이름을 맞춰 주세요.');return;}
@@ -115,6 +115,8 @@ export function mountEngineering(host,task,ctx){
   if(task.target==='car')host.querySelector('.car-art').alt='움직이는 풍선 자동차';
   feedback.replaceChildren();render();
   if(resumeAsk){const resume=resumeAsk;resumeAsk=null;resume();return;}
+  if(task.freeDesign){found.add(`${design.source}-${design.pipe}`);save();if(found.size<4&&!exploring){showDesigns();return;}}
+  exploring=false;
   if(task.apply){askApply();return;}
   if(task.seen){askSeen();return;}
   ctx.complete(task.why,{design:{...design},attempts});
@@ -133,6 +135,17 @@ export function mountEngineering(host,task,ctx){
   mountTransfer(slot,task,ctx,{hints:[],seen:task.seen,onMiss:()=>misses++,redo:resume=>stopDevice(()=>{busy();resume();}),
    onCorrect:()=>{applying=false;ctx.nextAction?.([]);sound('success');ctx.complete(task.why,{design:{...design},attempts,seenTries:misses+1});}});
   ctx.nextAction?.('.evidence-slot .choice-group');
+ }
+ // 12-22 2차(자유 설계): 코어를 움직이는 설계는 여러 가지다. 작동한 설계를 모으고, 더 해 보거나 바로 코어에 연결한다.
+ function showDesigns(){
+  const slot=host.querySelector('.evidence-slot'),names={balloon:'풍선',pump:'손 펌프',straight:'일자 관',elbow:'굽은 관'};
+  applying=true;host.firstElementChild.classList.add('is-applying');
+  slot.innerHTML=`<div class="design-log"><h3>작동한 설계 ${found.size}가지 <span class="design-stars" aria-hidden="true">${'★'.repeat(found.size)}${'☆'.repeat(4-found.size)}</span></h3><ul>${[...found].map(k=>{const [a,b]=k.split('-');return `<li>${names[a]} + ${names[b]} + 노즐</li>`;}).join('')}</ul><p>다른 공급부나 관으로도 코어가 돌까요?</p></div>`;
+  const row=document.createElement('div');row.className='design-log-actions';
+  row.append(button(`${icon('rotate')} 다른 설계 시험`,()=>{if(ctx.signal.aborted)return;successful=false;applying=false;design.valve=false;host.firstElementChild.classList.remove('is-applying');host.querySelector('.assembly-scene').classList.remove('air-running');host.querySelector('.design-target').classList.remove('core-active');slot.replaceChildren();sound();render();ctx.guide?.('다른 설계','공급부나 관을 바꿔 끼우고 밸브를 열어요.');ctx.nextAction?.('.parts-tray');},'button secondary'),
+   button(`${icon('arrow')} 코어에 연결`,()=>{if(ctx.signal.aborted)return;exploring=true;sound();slot.replaceChildren();if(task.apply)askApply();else ctx.complete(task.why,{design:{...design},attempts,found:[...found]});},'button primary'));
+  slot.querySelector('.design-log').append(row);
+  ctx.guide?.('설계 기록',`작동한 설계 ${found.size}가지를 찾았어요.`);ctx.nextAction?.('.design-log-actions');
  }
  // +1(2026-11-30): 장치가 움직인 뒤, 기체의 성질 한 가지로 새 장치의 움직임을 예측하고 이유를 고른다. 둘 다 직접 골라야 완료된다.
  function askApply(){
@@ -153,7 +166,7 @@ export function mountEngineering(host,task,ctx){
   };
   ask('새 장치 예측','실험에서 본 것으로 보기를 골라요.',a.question,a.choices,a.answer,value=>{
    prediction=value;
-   ask('이유 고르기','실험에서 본 것으로 까닭을 골라요.',a.reasonQuestion,a.reasons,a.reason,reason=>{applying=false;ctx.nextAction?.([]);ctx.complete(task.why,{design:{...design},attempts,apply:{prediction,reason,misses}});});
+   ask('이유 고르기','실험에서 본 것으로 까닭을 골라요.',a.reasonQuestion,a.reasons,a.reason,reason=>{applying=false;ctx.nextAction?.([]);ctx.complete(task.why,{design:{...design},attempts,apply:{prediction,reason,misses},...(found.size?{designsFound:found.size}:{})});});
   });
  }
  ctx.playback?.({steps:()=>[

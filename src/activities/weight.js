@@ -112,7 +112,7 @@ export function mountWeight(host,task,ctx){
   if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.toggle('has-transfer',applying);resume();return;}
   let misses=0;slot.hidden=false;
   ctx.guide?.('본 것 고르기','기록한 두 숫자를 보고 골라요.');
-  mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,basis:WEIGHT_BASIS,
+  mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,basis:task.askBasis?WEIGHT_BASIS:null,
    seen:{question:`공기를 ${task.direction>0?'넣자':'빼자'} 저울의 숫자는?`,options:SEEN_OPTIONS,answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 기록의 숫자를 비교해 봐요.'},
    onSeen:()=>{const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.(task.transferTitle||'생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
    redo:resume=>{

@@ -85,7 +85,7 @@ export function mountMountainClassic(host,task,ctx){
   }).join('');
   note.textContent=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
   if(slot.querySelector('.transfer-question')){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;resume();}return;}
-  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:CLIMATE_BASIS,onMiss:()=>{misses++;save();},
+  mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:task.askBasis?CLIMATE_BASIS:null,onMiss:()=>{misses++;save();},
    seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!state.prediction;},
    redo:resume=>{resumeAsk=resume;redoing=true;seenDone=false;state.records=state.records.filter(r=>r.condition!==task.target);station='base';phase='observe';save();render();},
    onCorrect:value=>{const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;completed=true;render();ctx.nextAction?.([]);sound('success');ctx.complete(task.why,evidence);}});

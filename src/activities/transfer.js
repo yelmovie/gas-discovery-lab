@@ -31,7 +31,9 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    const own=apply&&!tried.has(value)&&task.wrongHints?.[value];if(apply)tried.add(value);
    const hint=own||(!apply&&q.retry)||steps[Math.min(apply?++level:1,steps.length)-1];
    // 12-12 오후: 다시 한 뒤에는 첫 질문(본 것)부터 다시 묻는다. 뒤 질문만 찍어 넘어가지 않게.
-   if(redo){slot.hidden=true;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();ctx.nextAction?.(reopen);});}
+   // 12-22 2차: 지우기 전에 방금 기록을 1.3초 보여 준다(무엇을 다시 하는지 보이게). 그동안 보기는 숨긴다.
+   if(redo){slot.hidden=true;const view=slot.closest('.activity-host')||slot.parentElement;view?.classList.add('is-reviewing');ctx.nextAction?.([]);
+    setTimeout(()=>{view?.classList.remove('is-reviewing');if(done||ctx.signal.aborted)return;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();ctx.nextAction?.(reopen);});},1300);}
    ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');
    if(!redo&&evidence)lookAgain(group,[...(slot.closest('.activity-host')||document).querySelectorAll(evidence)],ctx,reopen);
   },{terms:apply?ctx.terms:[]}); // 본 것 보기에는 낱말 강조를 넣지 않는다(강조된 보기 하나가 답으로 읽히지 않게)

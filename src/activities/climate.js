@@ -122,7 +122,7 @@ function mountClassic(host,task,ctx){
   if(!host.querySelector('.transfer-question')){
    const text=predictionNote(predict.options,prediction,observedChange(task),predict.seen);note.textContent=text;
    const slot=host.querySelector('.transfer-slot');slot.hidden=false;panel.classList.add('has-transfer');
-   mountTransfer(slot,task,ctx,{hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],basis:CLIMATE_BASIS,
+   mountTransfer(slot,task,ctx,{hints:[task.retry||'바꾸기 전과 뒤의 부피 막대를 다시 비교해요.',task.clue,task.half],basis:task.askBasis?CLIMATE_BASIS:null,
     // 먼저 막대에서 본 것을 고르고(예상과 견준 한 줄은 그 뒤에 보인다), 이어서 생활 속 새 상황을 고른다.
     seen:{question:predict.seenQuestion(labels[task.target]),options:predict.seenOptions,answer:observedChange(task)},onSeen:()=>{noteOn=Boolean(text);note.hidden=!noteOn;},
     // 다시 하는 동안에는 예상과 견준 한 줄을 접어 화면 글을 줄인다(질문이 다시 열리면 돌아온다).
