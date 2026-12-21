@@ -4,11 +4,11 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
-import {calm,pick,seenAnswer} from './qa-pace.mjs';
+import {calm,pick,seenAnswer,classicDash} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=process.cwd(),out='.tmp/qa/playback';await fs.mkdir(out,{recursive:true});
 const b=await chromium.launch({channel:'chrome',headless:true,args:[`--disk-cache-dir=${root}/.tmp/browser/playback-cache`,'--disable-crash-reporter']});
-const c=await b.newContext({viewport:{width:1024,height:600},storageState:{cookies:[],origins:[]},hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),errors=[],report=[];
+const c=await b.newContext({viewport:{width:1024,height:600},storageState:{cookies:[],origins:[]},hasTouch:true,reducedMotion:'reduce'}),p=await classicDash(c).then(()=>c.newPage()),errors=[],report=[];
 p.on('pageerror',e=>errors.push(e.message));
 await c.addInitScript(evidence=>{if(!localStorage.getItem('gas-city-adventure-v1'))localStorage.setItem('gas-city-adventure-v1',JSON.stringify({version:1,introSeen:true,evidence,drafts:{},settings:{music:false,sfx:false}}));},Object.fromEntries(STAGES.map(s=>[s.id,s.tasks.map(t=>({taskId:t.id,summary:'격리된 자동재생 검증',details:{},date:'before'}))])));
 async function open(stage,i){await p.goto(`${QA}/#stage/${stage}/${i}`);await p.locator('.activity-screen').waitFor();}

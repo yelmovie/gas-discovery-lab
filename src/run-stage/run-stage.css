@@ -71,3 +71,13 @@
 }
 
 #app .activity-screen .activity-host .run-stage .transfer-slot .choice { font-size: var(--text-small); min-height: 44px; }
+/* 12-22 2차 공기 대시: 활동 화면 전체를 덮는 옆 달리기. 버튼은 산길 것을 그대로 쓴다. */
+/* 활동 칸 대신 #app 바로 아래에 붙여 머리말 아래(top은 스크립트가 맞춤)부터 화면 끝까지 덮는다. */
+#app>.run-stage.air-dash{position:fixed;left:0;right:0;bottom:0;top:0;z-index:30;display:block;overflow:hidden;border-radius:20px 20px 0 0;background:#bfe4f3;isolation:isolate;--run-key:clamp(56px,6.2vw,84px);--run-edge:clamp(10px,1.6vw,22px)}
+#app>.run-stage.air-dash .run-classic{margin-left:auto;min-height:48px;font-size:clamp(18px,1.3vw,24px);padding:8px 14px}
+.run-stage.air-dash .air-dash-pad{grid-template:var(--run-key)/repeat(2,calc(var(--run-key)*1.25));gap:10px}
+.run-stage.air-dash .air-dash-pad [data-run-dir=left]{grid-area:1/1}.run-stage.air-dash .air-dash-pad [data-run-dir=right]{grid-area:1/2}
+.run-stage.air-dash .air-dash-meter{padding:6px 12px;border-radius:10px;background:#fffef7e6;color:#2c524d;font:600 clamp(18px,1.4vw,24px)/1.3 var(--font-body);white-space:nowrap}
+.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 64px)}
+.run-stage.air-dash .air-dash-act:disabled{opacity:.55}
+@media (max-height:460px){.run-stage.air-dash{--run-key:52px}.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 52px);font-size:18px;padding:6px 12px;max-width:70%}}

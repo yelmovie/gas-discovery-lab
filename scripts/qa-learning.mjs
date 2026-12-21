@@ -2,7 +2,7 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES,GASES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
-import {calm,pick,predictFirst,seenAnswer,SEEN_SAME} from './qa-pace.mjs';
+import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,classicDash} from './qa-pace.mjs';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 // 3D 산길로 먼저 열리는 의뢰는 「기존 방식으로 하기」로 바꿔 기존 조작을 검사한다(3D 경로는 qa-run-stage.mjs).
 const classicScreen=async page=>{await page.locator('.run-classic,.condition-slider,.mountain-classic').first().waitFor();if(await page.locator('.run-classic').count())await page.locator('.run-classic').click();};
-const b=await chromium.launch({channel:'chrome',headless:true}),isolated=await b.newContext({storageState:{cookies:[],origins:[]},viewport:{width:Number(process.env.QA_WIDTH)||1280,height:Number(process.env.QA_HEIGHT)||800}}),p=await isolated.newPage(),errors=[],report=[];
+const b=await chromium.launch({channel:'chrome',headless:true}),isolated=await b.newContext({storageState:{cookies:[],origins:[]},viewport:{width:Number(process.env.QA_WIDTH)||1280,height:Number(process.env.QA_HEIGHT)||800}}),p=await classicDash(isolated).then(()=>isolated.newPage()),errors=[],report=[];
 await fs.mkdir('.tmp/qa',{recursive:true});
 p.on('pageerror',e=>errors.push(e.message));
 await p.goto(QA);assert.equal(await p.evaluate(()=>localStorage.length),0,'QA must use a new isolated empty browser context');await p.evaluate(async()=>{const {store}=await import('/src/state.js');store.save.introSeen=true;store.save.settings.music=false;store.save.settings.sfx=false;localStorage.setItem('gas-city-adventure-v1',JSON.stringify(store.save));});await p.reload();

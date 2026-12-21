@@ -12,8 +12,17 @@ export function predictionNote(options,prediction,observed,seen){
  * 틀리면 redo(resume)로 실험을 학생이 직접 다시 하게 하고(자동재생은 활동 쪽에서 쉰다), 기록이 다시 모이면 resume()으로 첫 질문부터 다시 연다.
  * redo가 없는 화면은 evidence(관찰한 곳 선택자)를 눌러 다시 본 뒤에 보기가 열린다. 점수·시간 대가는 없다. */
 export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evidence='',seen=null,onSeen=()=>{},redo=null,basis=null}){
- const steps=hints.filter(Boolean),tried=new Set(),reopen=`.${slot.classList[0]} .choice-group`;let level=0,done=false,stage=seen?'seen':'apply',picked;
+ const steps=hints.filter(Boolean),tried=new Set(),reopen=`.${slot.classList[0]} .choice-group`;let level=0,done=false,stage=seen?'seen':'apply',picked,arcadeOff=false;
  function ask(){
+  // 12-22 2차: task.arcade가 있으면 생활 속 예를 보기 대신 직접 달려 확인한다(공기 대시). 끝까지 가면 정답을 고른 것과 같이 이어지고, 「보기로 답하기」나 불러오기 실패면 보기로 돌아온다.
+  if(stage==='apply'&&task.arcade&&!arcadeOff){
+   const host=slot.closest('.activity-host');if(host){
+    slot.hidden=false;slot.innerHTML=`<div class="transfer-question"><h3>${escapeHTML(task.transfer)}</h3><p>직접 달려서 확인해요.</p></div>`;ctx.nextAction?.([]);
+    const back=()=>{arcadeOff=true;if(!done&&!ctx.signal.aborted){ask();ctx.nextAction?.(reopen);}};
+    import('../run-stage/air-dash.js').then(m=>m.mountAirDash(host,task.arcade,ctx,{onClassic:back,onDone:()=>{if(done||ctx.signal.aborted)return;picked=task.answer;if(basis){sound();stage='basis';ask();ctx.nextAction?.(reopen);return;}done=true;onCorrect(picked);}})).catch(back);
+    return;
+   }
+  }
   // 12-12 오후: 결론 뒤에 basis({question,options,answer,retry})가 있으면 「어떻게 알았나요?」를 하나 더 묻는다(11번 근거 고르기 방식).
   const apply=stage==='apply',q=stage==='basis'?basis:apply?null:seen,picture=apply&&task.example;
   if(stage==='basis')ctx.guide?.('근거 고르기','실험에서 본 것으로 골라요.');

@@ -18,3 +18,5 @@ export const SEEN_SAME='그대로였어요';
 /** 예상이 있는 의뢰인지는 자료에서 읽는다. 있으면 예상 칸이 뜰 때까지 기다렸다가 첫 보기를 고른다(시간 어림으로 건너뛰지 않는다). */
 export const hasPrediction=(stageId,task)=>(stageId==='weight'&&task.predict===true)||(stageId==='climate'&&!task.runStage)||(stageId==='delivery'&&task.predict===true);
 export async function predictFirst(page,stageId,task,how='click'){if(hasPrediction(stageId,task))await paced(page,page.locator('.weight-predict .choice, .climate-predict .choice, .delivery-predict .choice').first(),how);}
+/** 12-22 2차: 공기 대시(생활 속 예를 달려서 확인)는 qa-student-review가 직접 달린다. 다른 점검은 「보기로 답하기」로 예전 보기를 연다. */
+export const classicDash=context=>context.addInitScript(()=>{new MutationObserver(()=>document.querySelector('.air-dash .run-classic')?.click()).observe(document,{childList:true,subtree:true});});

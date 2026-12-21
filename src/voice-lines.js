@@ -700,5 +700,17 @@ export const voiceLines = [
     "speaker": "포포",
     "text": "맑던 석회수가 뿌옇게 흐려졌어요. 이산화 탄소는 석회수를 뿌옇게 만들어요.",
     "src": "/assets/audio/voices/el-test-lime.mp3"
+  },
+  {
+    "id": "dash-weight",
+    "speaker": "루미",
+    "text": "공기를 더 넣은 공이 조금 무거워졌어요. 공기에도 무게가 있어요.",
+    "src": "/assets/audio/voices/el-dash-weight.mp3"
+  },
+  {
+    "id": "dash-wind",
+    "speaker": "에어",
+    "text": "바람에 밀려 바람개비가 돌아갔어요. 공기는 이동하며 물체를 밀 수 있어요.",
+    "src": "/assets/audio/voices/el-dash-wind.mp3"
   }
 ];

@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,pick,predictFirst,seenAnswer} from './qa-pace.mjs';
+import {calm,pick,predictFirst,seenAnswer,classicDash} from './qa-pace.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 // 3D 산길로 먼저 열리는 의뢰는 「기존 방식으로 하기」로 바꿔 기존 조작을 검사한다(3D 경로는 qa-run-stage.mjs).
@@ -99,7 +99,7 @@ function audit(){
 
 try{
 for(const [width,height] of viewports){
-  const context=await browser.newContext({viewport:{width,height},storageState:{cookies:[],origins:[]},reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport:{width,height},storageState:{cookies:[],origins:[]},reducedMotion:'reduce'});await classicDash(context);
   // Seed before any app module loads, so the normal persistence guard is intact.
   const save={version:1,introSeen:true,evidence:Object.fromEntries(STAGES.map(s=>[s.id,s.tasks.map(t=>({taskId:t.id,summary:'격리된 반응형 검증',details:{}}))])),drafts:{},settings:{music:false,sfx:false,musicVolume:0,adminUnlockAll:false}};
   await context.addInitScript(value=>{if(!localStorage.getItem('gas-city-adventure-v1'))localStorage.setItem('gas-city-adventure-v1',JSON.stringify(value));},save);
