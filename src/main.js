@@ -325,6 +325,7 @@ function showStage(host,stage){
  const actions=host.querySelector('.stage-start');
  actions.append(button(`${finished?'다시 탐구하기':'의뢰 시작'} ${icon('arrow')}`,()=>enter(Math.max(0,nextIndex))));
  if(['flow','engineering'].includes(stage.id))actions.append(missionEntry());
+ if(['flow','engineering'].includes(stage.id))for(const kind of ['straight','elbow','blocked'])new Image().src=`/assets/visuals/pipe-${kind}-v1.webp`; // 12-21: 첫 의뢰에서 관 칸이 빈 채로 뜨지 않게 미리 받는다
  const list=host.querySelector('.stage-tasks');
  for(const [index,task] of stage.tasks.entries()){
   const recorded=isRecorded(task),current=index===nextIndex;

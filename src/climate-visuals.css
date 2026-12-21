@@ -301,3 +301,6 @@
 .reduce-motion .climate-layout :is(.thermal-stage,.thermal-rig,.thermal-balloon,.thermal-start){transition:none}
 @media (max-height:600px){.thermal-stage{--thermal-top:34px}.climate-simulation .climate-scene.temperature .drag-cue[data-toward=right]{left:66%}.climate-simulation .climate-scene.temperature .drag-cue[data-toward=left]{left:34%}}
 @media (prefers-reduced-motion:reduce){.climate-layout :is(.thermal-stage,.thermal-rig,.thermal-balloon){transition:none}}
+
+/* 12-21 태블릿 플레이: 막대가 장면의 무엇인지 한 줄로 알려 준다. */
+.climate-layout .volume-records-key { grid-column: 1 / -1; margin: 0; color: var(--teal-800, #1f5a52); font: 700 var(--text-small, 18px) / 1.25 var(--font-display); }

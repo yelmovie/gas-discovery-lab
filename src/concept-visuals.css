@@ -21,3 +21,5 @@
 .core-apparatus.core-active{animation:core-power-glow 2.2s ease-in-out infinite}
 @keyframes core-power-glow{50%{filter:drop-shadow(0 10px 32px #a5efcfbb)}}
 @media(prefers-reduced-motion:reduce){.has-flow .pipe-flow-overlay .pipe-water,.core-apparatus.core-active,.device-powered .fan-rotor-art,.target-windmill.device-powered{animation:none}.core-apparatus.core-active{filter:drop-shadow(0 0 20px #a5efcf99)}}
+/* 12-21 태블릿 플레이: 막힌 관의 막힌 끝(그림 오른쪽 금색 마개)이 작은 카드에서 일자 관과 구분되지 않아, 막힌 끝에 「진입 금지」 표시를 얹는다. 관과 함께 돈다. */
+.pipe-rotation:has(.pipe-material-blocked)::after{content:"";position:absolute;right:1%;top:50%;width:26%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:linear-gradient(#fff,#fff) center/62% 22% no-repeat,#d8452f;box-shadow:0 0 0 2px #fff,0 2px 4px #0005}

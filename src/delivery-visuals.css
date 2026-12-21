@@ -262,3 +262,6 @@
 
 /* 2026-12-07 고른 기체 통이 반투명 카드 사이에서 묻혀 보여서, 고른 카드는 테두리와 들림으로 분명히 보인다. */
 #app .delivery-layout .gas-card.selected { outline: 4px solid var(--teal-600); outline-offset: -4px; transform: translateY(-3px); }
+
+/* 12-21 태블릿 플레이: 배송을 마친 뒤 예상과 견준 한 줄이 배경 그림 위에 글자만 떠서 읽히지 않던 것을 메모 칸으로. */
+.delivery-layout .delivery-complete .gas-information .prediction-note { margin: var(--space-2, 8px) 0 0; padding: 8px 12px; border-radius: var(--radius-small); background: #fff6d8; color: #4c3a12; box-shadow: var(--shadow); font: var(--text-small, 18px) / 1.35 var(--font-display); word-break: keep-all; }
