@@ -177,6 +177,10 @@ h1,h2,h3{ text-wrap:balance }
 .sound-row{margin-bottom:12px}
 .volume-row input{height:48px}
 .research-book summary,.research-book p{font-size:20px}
+/* 2026-12-22: 회차별 증거(1회차·2회차)를 한 줄씩 보여 준다. */
+.research-book .evidence-rounds{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none;font-size:20px}
+.research-book .evidence-rounds li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:6px 10px;border:1px solid var(--line);border-radius:10px}
+.research-book .evidence-rounds b{padding:0 8px;border-radius:999px;background:#fdf0cf;color:#7a5418;white-space:nowrap}
 .certificate-options .choice,.nickname-label{font-size:20px}
 .certificate>p{font-size:22px}
 .certificate-badges>span,.certificate-sign,.certificate-top{font-size:18px}

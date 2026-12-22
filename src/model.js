@@ -39,6 +39,25 @@ export function tracePipe(cells){
  }
  return {ok:false,path:visited,stop:cell};
 }
+/** 이어진 칸마다 공기가 나가는 쪽(0 위·1 오른쪽·2 아래·3 왼쪽). 바람 방향 화살표에 쓴다(2026-12-22). */
+export function flowExits(cells,path){const exits=new Map();let enter=3;for(const cell of path){const exit=ports(cells[cell].type,cells[cell].rotation).find(d=>d!==enter);exits.set(cell,exit);enter=(exit+2)%4;}return exits;}
+// 회차별 증거(2026-12-22): 무게는 넣기(빼기) 전·후, 부피는 처음 조건·바꾼 조건을 잰 순서대로 1회차·2회차…로 읽는다.
+// 옛 저장의 증거도 같은 모양(before/after, records)이라 고치지 않고 그대로 읽힌다.
+const CONDITION_LABELS={temperature:['차가운 곳','보통 온도','따뜻한 곳'],pressure:['낮은 압력','보통 압력','높은 압력']};
+export function evidenceRounds(task,details){
+ if(!task||!details||typeof details!=='object')return [];
+ const {before,after}=details;
+ if(Number.isFinite(before?.mass)&&Number.isFinite(after?.mass)){
+  const round=(record,fallback)=>Number.isInteger(record.round)&&record.round>0?record.round:fallback,value=record=>`${record.mass.toFixed(2)} g · 공기 ${record.air}칸`;
+  return [{round:round(before,1),label:`공기 ${task.direction>0?'넣기':'빼기'} 전`,value:value(before)},{round:round(after,2),label:`공기 ${task.direction>0?'넣은':'뺀'} 뒤`,value:value(after)}];
+ }
+ const labels=CONDITION_LABELS[task.mode],baseline=task.baseline??1;
+ if(!labels||!Array.isArray(details.records))return [];
+ const at=condition=>details.records.findIndex(r=>r?.condition===condition),first=at(baseline),changed=at(task.target);
+ if(first<0||changed<0)return [];
+ const ratio=Math.round(volumeFor(task.mode,task.target)/volumeFor(task.mode,baseline)*100)/100,place=task.runStage?['산 아래 · ','산꼭대기 · ']:['',''];
+ return [{round:first+1,label:place[0]+labels[baseline],value:'처음 부피'},{round:changed+1,label:place[1]+labels[task.target],value:`처음의 ${ratio}배로 ${ratio>1?'커졌어요':'작아졌어요'}`}];
+}
 export function massFor(air,offset=0){return Math.round((150+air*.08+offset)*100)/100;}
 export function compareMeasurements(a,b,task){
  if(!a||!b)return {ok:false,message:'비교할 기록을 두 개 골라 주세요.'};

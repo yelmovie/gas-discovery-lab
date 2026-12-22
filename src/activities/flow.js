@@ -1,4 +1,4 @@
-import { createPipePuzzle, tracePipe, ports, PIPE_PATTERNS } from '../model.js';
+import { createPipePuzzle, tracePipe, ports, flowExits, PIPE_PATTERNS } from '../model.js';
 import { button, prop } from '../ui.js';
 import {icon} from '../icons.js';
 import {sound,cue} from '../audio.js';
@@ -31,16 +31,17 @@ export function mountFlow(host,task,ctx){
  const route=tracePipe(pattern.types.map((type,i)=>({type,rotation:pattern.solved[i]}))).path;
  const sameEnds=(a,b)=>a.length===b.length&&a.every(p=>b.includes(p));
  const guidedCell=()=>route.find(i=>!sameEnds(ports(cells[i].type,cells[i].rotation),ports(cells[i].type,pattern.solved[i])));
+ // 2026-12-22: 힌트 첫 줄은 「연결이 끊긴 첫 칸」을 알려 준다. 길이 바뀔 때마다 updateFlow가 이 줄을 바꾸고, 힌트 창이 열려 있는 동안 그 칸에 점선 테두리를 두른다.
+ const hints=['','흰 바람 그림이 보이는 곳에서 공기가 새고 있어요.','서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.','펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.'];
+ const breakHint=result=>result.ok?'펌프부터 팬까지 바람길이 이어졌어요.':!result.path.length?`바람길이 ${where(0)}에서 끊겼어요. 관 끝이 왼쪽 펌프를 보게 돌려요.`:result.path.includes(result.stop)?`바람길이 ${where(result.stop)}에서 끊겼어요. 그 칸의 관 끝이 벽 쪽을 보고 있어요.`:`바람길이 ${where(result.stop)}에서 끊겼어요. 그 칸과 바로 앞 칸의 관 끝이 마주 보는지 살펴봐요.`;
+ const hintBubble=()=>document.querySelector('.buddy-speech:not([hidden]) p');
+ hints[0]=breakHint(tracePipe(cells));
  const guide=()=>{
   const cell=task.guided&&!predicting()?guidedCell():undefined;
   ctx.nextAction?.(cell===undefined?'.pipe-grid':`.pipe-cell:nth-child(${cell+1})`);
   if(predicting()){ctx.guide?.('막힌 곳 예측','공기가 더 가지 못할 것 같은 관 한 칸을 눌러 예측해요.',['입구에서 들어온 공기가 어느 쪽으로 나갈지 관 끝을 따라가 봐요.','관 끝이 서로 마주 보지 않으면 공기가 더 가지 못해요.']);return;}
-  if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,['흰 바람 그림이 보이는 곳에서 공기가 새고 있어요.','서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.','펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.']);return;}
-  ctx.guide?.('바람길 연결','관을 눌러 돌려 펌프와 팬을 이어요.',[
-   '흰 바람 그림이 보이는 곳에서 공기가 새고 있어요.',
-   '서로 마주 보는 관 끝이 연결되면 그쪽으로 공기가 흘러요.',
-   '펌프부터 팬까지 끊김 없이 이어지는지 살펴봐요.'
-  ]);
+  if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,hints);return;}
+  ctx.guide?.('바람길 연결','관을 눌러 돌려 펌프와 팬을 이어요.',hints);
  };
  function save(){ctx.saveDraft({cells,testing,attempts,turns,...(prediction!==null?{prediction,stopAt}:{})});}
  function paintCell(b,cell){b.innerHTML=pipeArtwork(cell.type,cell.rotation,{flow:true});}
@@ -57,12 +58,17 @@ export function mountFlow(host,task,ctx){
  function updateFlow(){
   if(!testing||solved||ctx.signal.aborted)return;
   const result=tracePipe(cells);
-  const flow=new Set(predicting()?[]:result.path);
+  const flow=new Set(predicting()?[]:result.path),exits=flowExits(cells,result.path),leaking=result.ok?-1:result.path.at(-1);
+  // 예측을 고르기 전에는 끊긴 칸을 알려 주지 않는다(답이 보이므로). 열려 있는 힌트 글은 길이 바뀌면 따라 바꾼다.
+  {const old=hints[0];hints[0]=breakHint(result);const p=hintBubble();if(p&&old&&p.textContent===old)p.textContent=hints[0];}
+  const hinted=!predicting()&&!result.ok&&hintBubble()?result.stop:-1;
   [...grid.children].forEach((b,i)=>{
    const cell=cells[i];
    const directions=ports(cell.type,cell.rotation).map(p=>['위','오른쪽','아래','왼쪽'][p]).join('·');
-   b.classList.toggle('has-flow',flow.has(i));b.classList.toggle('is-predicted',prediction===i);
-   b.setAttribute('aria-label',`${where(i)} ${cell.type==='elbow'?'굽은 관':'일자 관'}, ${directions} 연결${flow.has(i)?', 공기가 지나가요':''}${prediction===i?', 내가 예측한 칸':''}, ${predicting()?'눌러 예측하기':'눌러 돌리기'}`);
+   b.classList.toggle('has-flow',flow.has(i));b.classList.toggle('is-predicted',prediction===i);b.classList.toggle('is-break',hinted===i);
+   // 이어진 칸은 색만이 아니라 굵은 테두리와 바람 방향 화살표로도 보인다. 바람이 새는 마지막 칸은 새는 그림이 방향을 보여 준다.
+   b.querySelector('.pipe-flow-arrow')?.remove();if(flow.has(i)&&i!==leaking)b.insertAdjacentHTML('beforeend',`<span class="pipe-flow-arrow" data-side="${exits.get(i)}" aria-hidden="true">${icon('arrow')}</span>`);
+   b.setAttribute('aria-label',`${where(i)} ${cell.type==='elbow'?'굽은 관':'일자 관'}, ${directions} 연결${flow.has(i)?', 공기가 지나가요':''}${hinted===i?', 바람길이 끊긴 칸':''}${prediction===i?', 내가 예측한 칸':''}, ${predicting()?'눌러 예측하기':'눌러 돌리기'}`);
    b.disabled=result.ok;
   });
   const spot=predicting()?null:leakSpot(result);
@@ -97,6 +103,7 @@ export function mountFlow(host,task,ctx){
   if(!result.ok)steps.push({label:'관을 직접 돌려 끊긴 바람길을 이어요.',target:'.pipe-grid',run:()=>false,wait:900});
   return steps;
  },onStop:()=>{grid.querySelectorAll('.playback-observed').forEach(el=>el.classList.remove('playback-observed'));if(!solved)guide();}});
+ document.addEventListener('click',e=>{if(e.target.closest?.('.buddy'))setTimeout(()=>{if(!ctx.signal.aborted)updateFlow();},0);},{signal:ctx.signal});
  ctx.signal.addEventListener('abort' ,()=>clearTimeout(completionTimer),{once:true});
  guide();
  updateFlow();

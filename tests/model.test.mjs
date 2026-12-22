@@ -56,3 +56,33 @@ test('every wrong option of a 3-option question has its own first hint that neve
  assert.ok(asks.length>=3);
  for(const [id,options,answer,hints] of asks){const wrong=options.filter(o=>o!==answer);assert.deepEqual(Object.keys(hints||{}).sort(),wrong.sort(),id);assert.equal(new Set(Object.values(hints)).size,wrong.length,id);for(const h of Object.values(hints))assert.ok(!h.includes(answer),id);}
 });
+// 2026-12-22: 이어진 칸의 바람 방향 화살표, 끊긴 첫 칸, 회차별 증거
+import {flowExits,evidenceRounds} from '../src/model.js';
+test('flowExits gives each connected cell the side the air leaves from; the stop cell is the first broken cell',()=>{
+ const solved=PIPE_PATTERNS[0].types.map((type,i)=>({type,rotation:PIPE_PATTERNS[0].solved[i]})),done=tracePipe(solved);
+ assert.equal(done.ok,true);const exits=flowExits(solved,done.path);
+ assert.deepEqual([...exits.keys()],done.path);assert.equal(exits.get(8),1); // 마지막 칸은 오른쪽(팬)으로 나간다
+ for(const [n,cell] of done.path.entries()){if(n===done.path.length-1)break;const [dr,dc]=[[-1,0],[0,1],[1,0],[0,-1]][exits.get(cell)];assert.equal(done.path[n+1],cell+dr*3+dc);}
+ const broken=createPipePuzzle(0),result=tracePipe(broken);assert.equal(result.ok,false);
+ assert.ok(Number.isInteger(result.stop)&&result.stop>=0&&result.stop<9);assert.equal(flowExits(broken,result.path).size,result.path.length);
+});
+test('evidenceRounds reads weight and volume evidence as separate numbered rounds, old saves included',()=>{
+ const [w1,w2]=STAGES[1].tasks,[c1,,c3,c4]=STAGES[2].tasks;
+ // 옛 저장: before/after만 있다 → 1·2회차
+ assert.deepEqual(evidenceRounds(w1,{before:{mass:150.24,air:3},after:{mass:150.32,air:4},delta:.08}),[{round:1,label:'공기 넣기 전',value:'150.24 g · 공기 3칸'},{round:2,label:'공기 넣은 뒤',value:'150.32 g · 공기 4칸'}]);
+ // 새 저장: 실제로 잰 순서(중간에 한 번 더 쟀으면 3회차)
+ assert.deepEqual(evidenceRounds(w2,{before:{mass:150.48,air:6,round:1},after:{mass:150.4,air:5,round:3}}).map(r=>[r.round,r.label]),[[1,'공기 빼기 전'],[3,'공기 뺀 뒤']]);
+ assert.deepEqual(evidenceRounds(c1,{mode:'temperature',records:[{condition:1,ratio:1},{condition:2,ratio:1.3}]}),[{round:1,label:'보통 온도',value:'처음 부피'},{round:2,label:'따뜻한 곳',value:'처음의 1.3배로 커졌어요'}]);
+ assert.deepEqual(evidenceRounds(c3,{mode:'pressure',records:[{condition:1},{condition:0},{condition:2}]}).map(r=>[r.round,r.label,r.value]),[[1,'보통 압력','처음 부피'],[3,'높은 압력','처음의 0.66배로 작아졌어요']]);
+ assert.deepEqual(evidenceRounds(c4,{mode:'pressure',records:[{condition:1},{condition:0}]}).map(r=>r.label),['산 아래 · 보통 압력','산꼭대기 · 낮은 압력']);
+ for(const bad of [null,{},{records:[{condition:1}]},{before:{mass:'x'},after:{}}])assert.deepEqual(evidenceRounds(c1,bad),[]);
+ assert.deepEqual(evidenceRounds(STAGES[0].tasks[0],{path:[0,1],records:[]}),[]);
+});
+test('an old save without rounds loads unchanged, and evidence that carries rounds survives validation',()=>{
+ const save=freshSave(),details={before:{mass:150.24,air:3},after:{mass:150.32,air:4},delta:.08};
+ save.evidence.weight=[{taskId:'weight-1',summary:'공기를 1칸 넣은 뒤 무게가 0.08 g 늘었어요.',details,date:'2026-12-01T00:00:00.000Z'}];
+ assert.deepEqual(validateSave(JSON.parse(JSON.stringify(save))).evidence.weight[0].details,details);
+ save.evidence.weight[0].details={...details,rounds:evidenceRounds(STAGES[1].tasks[0],details)};
+ assert.deepEqual(validateSave(JSON.parse(JSON.stringify(save))).evidence.weight[0].details.rounds.map(r=>[r.round,r.label]),[[1,'공기 넣기 전'],[2,'공기 넣은 뒤']]);
+ assert.equal(APP.saveKey,'gas-city-adventure-v1');assert.equal(freshSave().version,1);
+});

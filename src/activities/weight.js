@@ -48,9 +48,11 @@ export function mountWeight(host,task,ctx){
  const predicting=()=>task.predict===true&&prediction===null&&!completed;
  const busy=()=>completed||asking;
  host.querySelector('.weight-predict-choices').append(choices(PREDICTIONS,value=>{if(!predicting())return;prediction=value;sound();update();},{group:'예상 고르기'}));
+ // 회차(2026-12-22): 잰 순서를 기록에 붙여 둔다. 기록이 8개를 넘어 앞쪽이 정리돼도 번호가 밀리지 않는다. 옛 임시 저장은 자리 순서로 읽는다.
+ const roundOf=i=>records[i].round??i+1,nextRound=()=>records.length?roundOf(records.length-1)+1:1;
  function autoBaseline(){
   if(completed||level!==0||!zero||!onScale||records.some(r=>r.valid&&r.tare===tare))return false;
-  if(records.length>=8)records=records.slice(-6);records.push({mass:massFor(air,0),air,valid:true,jar:'rigid-jar',tare});selected=[records.length-1];visibleStart=Math.max(0,records.length-2);return true;
+  const round=nextRound();if(records.length>=8)records=records.slice(-6);records.push({mass:massFor(air,0),air,valid:true,jar:'rigid-jar',tare,round});selected=[records.length-1];visibleStart=Math.max(0,records.length-2);return true;
  }
  function update(){
   autoBaseline();
@@ -85,7 +87,8 @@ export function mountWeight(host,task,ctx){
   list.replaceChildren();
   visibleStart=Math.max(0,Math.min(visibleStart,Math.max(0,records.length-2)));
   const shown=busy()?[...selected].sort((a,b)=>a-b):Array.from({length:Math.min(2,records.length-visibleStart)},(_,n)=>visibleStart+n);
-  const order=[...selected].sort((x,y)=>x-y);for(const i of shown){const record=records[i],tag=order.length===2?(order[0]===i?'처음':order[1]===i?'나중':''):(order[0]===i?'처음':''),b=button(`${tag?`<em class="record-tag">${tag}</em>`:''}<strong>${record.mass.toFixed(2)} g</strong><span>공기 ${record.air}칸${record.valid?'':' · 조건 재확인'}</span>`,()=>{if(busy())return;if(selected.includes(i))selected=selected.filter(x=>x!==i);else selected=[...selected.slice(-1),i];renderRecords(i);if(selected.length===2)compareSelected();},`measurement-card ${selected.includes(i)?'selected':''} ${record.valid?'':'needs-check'}`);b.dataset.record=String(i);b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=busy();list.append(b);}
+  // 2026-12-22: 카드마다 잰 순서(1회차·2회차…)를 적고, 비교하는 두 기록에는 넣기(빼기) 전·후를 덧붙인다.
+  const order=[...selected].sort((x,y)=>x-y),[beforeTag,afterTag]=task.direction>0?['넣기 전','넣은 뒤']:['빼기 전','뺀 뒤'];for(const i of shown){const record=records[i],role=order[0]===i?beforeTag:order.length===2&&order[1]===i?afterTag:'',tag=`${roundOf(i)}회차${role?` · ${role}`:''}`,b=button(`<em class="record-tag">${tag}</em><strong>${record.mass.toFixed(2)} g</strong><span>공기 ${record.air}칸${record.valid?'':' · 조건 재확인'}</span>`,()=>{if(busy())return;if(selected.includes(i))selected=selected.filter(x=>x!==i);else selected=[...selected.slice(-1),i];renderRecords(i);if(selected.length===2)compareSelected();},`measurement-card ${selected.includes(i)?'selected':''} ${record.valid?'':'needs-check'}`);b.dataset.record=String(i);b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=busy();list.append(b);}
   host.querySelector('.records-panel').hidden=!records.length;
   host.querySelector('.record-pagination').hidden=records.length<=2||busy();
   host.querySelector('.record-page-count').textContent=`${visibleStart+1}–${Math.min(visibleStart+2,records.length)} / ${records.length}`;
@@ -121,7 +124,7 @@ export function mountWeight(host,task,ctx){
     host.querySelectorAll('.weight-actions button').forEach(b=>b.disabled=false);host.querySelector('.scale-jar').removeAttribute('aria-disabled');update();
    },
    onCorrect:value=>{
-    const [a,b]=[...selected].sort((x,y)=>x-y).map(i=>records[i]),delta=b.mass-a.mass;
+    const [a,b]=[...selected].sort((x,y)=>x-y).map(i=>({...records[i],round:roundOf(i)})),delta=b.mass-a.mass; // round: 잰 순서(증거의 회차)
     completed=true;asking=false;slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');
     const text=`공기를 ${Math.abs(b.air-a.air)}칸 ${task.direction>0?'넣은':'뺀'} 뒤 무게가 ${Math.abs(delta).toFixed(2)} g ${delta>0?'늘었어요':'줄었어요'}. 기체에도 무게가 있어요.`;
     ctx.complete(task.transferWhy?`${text} ${task.transferWhy}`:text,{before:a,after:b,delta,...(prediction?{prediction,predictionMatched:prediction===(delta>0?'bigger':'smaller')}:{}),...(task.transfer?{transfer:value}:{}),attempts:misses+1,firstTry:misses===0});
@@ -136,7 +139,7 @@ export function mountWeight(host,task,ctx){
   if(busy())return;if(!onScale){message(feedback,'용기를 올린 뒤 무게를 기록해요.');return;}
   const record={mass:massFor(air,zero?0:.64),air,valid:level===0&&zero,jar:'rigid-jar',tare},last=records.at(-1);
   if(last&&last.air===record.air&&last.valid===record.valid&&last.tare===record.tare){message(feedback,'같은 무게는 이미 기록했어요. 공기의 양을 바꿔 보아요.');return;}
-  if(records.length>=8)records=records.slice(-6);records.push(record);
+  record.round=nextRound();if(records.length>=8)records=records.slice(-6);records.push(record);
   const latest=records.length-1;let previous=latest-1;
   for(let i=latest-1;i>=0;i--)if(compareMeasurements(records[i],record,task).ok){previous=i;break;}
   selected=previous>=0?[previous,latest]:[latest];visibleStart=Math.max(0,records.length-2);sound('measure');update();

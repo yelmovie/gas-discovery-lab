@@ -173,8 +173,8 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  function renderCompare(){
   const initial=volumeFor(task.mode,baseline);
   root.querySelector('.volume-records').innerHTML=[['처음',baseline],['바꾼 뒤',task.target]].map(([title,condition])=>{
-   const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,record.condition):0;
-   return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${title}</div>`
+   const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,record.condition):0,round=record?state.records.indexOf(record)+1:state.records.length+1;
+   return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${round}회차 · ${title}</div>`
     +`<strong class="record-condition">${record?LABELS[record.condition]:'기록 전'}</strong>`
     +`<div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}">`
     +`<span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;

@@ -87,6 +87,8 @@ dialog.play-mission{font-size:16px}.pm-head{position:sticky;top:0;z-index:2;back
 .gas-pipe:not(:disabled):hover{border-color:#7fb8a6}
 .gas-pipe:not(:disabled):active{transform:scale(.95)}
 .gas-pipe.has-flow{border-color:#7cc7c9;background:#ecfbfb}
+/* 2026-12-22: 이어진 칸은 색만이 아니라 굵은 안쪽 테두리로도 보인다. */
+.gas-pipe.has-flow{box-shadow:inset 0 0 0 3px #2f8f96}
 .gas-pipe.flowing{background:#dff6ff;border-color:#4fb3d6}
 .gas-pipe .pipe-figure{width:100%;height:100%}
 .gas-pipe .pipe-rotation{position:absolute;inset:0;transition:transform .18s ease}

@@ -304,3 +304,7 @@
 
 /* 12-21 태블릿 플레이: 막대가 장면의 무엇인지 한 줄로 알려 준다. */
 .climate-layout .volume-records-key { grid-column: 1 / -1; margin: 0; color: var(--teal-800, #1f5a52); font: 700 var(--text-small, 18px) / 1.25 var(--font-display); }
+
+/* 2026-12-22: 조건 이름표를 눌러도 실험이 된다(끌기 대신). 배치는 그대로 두고 누르는 영역만 위아래로 넓힌다(글 높이 29px → 45px 이상). */
+.climate-layout .range-labels span { position: relative; cursor: pointer; touch-action: manipulation; }
+.climate-layout .range-labels span::after { content: ""; position: absolute; inset: -9px 0; }

@@ -6,7 +6,7 @@ import {storyScreens,rememberStoryReturn} from './story-screens.js';
 import {TEACHER_SCREENS,teacherControls} from './teacher-dock.js';
 import {store,persist,award,allComplete,completeFinale,resetProgress} from './state.js';
 import {noteHint} from './achievement.js';
-import {completeStage,isStageOpen} from './model.js';
+import {completeStage,isStageOpen,evidenceRounds} from './model.js';
 import {html,button,openDialog,prop,buddy,escapeHTML,announce,holdButton,SOLI_IMAGE} from './ui.js';
 import {icon} from './icons.js';
 import {sound,cue,syncAudio,unlockAudio,quietAudio,setScreenMusic} from './audio.js';
@@ -367,7 +367,7 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
   playback:spec=>player.configure(spec),nextAction,getPlaybackSpeed:()=>player.speed,
   saveDraft:draft=>{if(completing||context.signal.aborted)return;store.save.drafts[task.id]=draft;persist();},
   guide:(step,text,newHints)=>{host.dataset.step=step;if(player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},
-  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id);award(stage,task,summary,details);cue('award',{delay:.95});
+  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id),rounds=evidenceRounds(task,details);award(stage,task,summary,rounds.length?{...details,rounds}:details); // 12-22: 무게·부피 증거는 회차별로도 남긴다cue('award',{delay:.95});
    const finished=completeStage(store.save,stage.id);
    if(finished&&!alreadyComplete&&!store.demo)pendingRestoration.add(stage.id);
    const nextIndex=index<stage.tasks.length-1?index+1:stage.tasks.findIndex(t=>!store.save.evidence[stage.id].some(e=>e.taskId===t.id));
@@ -423,7 +423,7 @@ function showResearch(){
    <details><summary>${stage.tasks.find(task=>task.id===entry.taskId).title}</summary>
     <p>${emphasizeConcept(entry.summary,stage.keyTerms)}</p>
     ${entry.firstObservation&&entry.firstObservation.date!==entry.date?`<p>첫 탐구: ${escapeHTML(entry.firstObservation.summary)}</p>`:''}
-    ${entry.details.before?`<p>처음 ${Number(entry.details.before.mass).toFixed(2)} g → 바꾼 뒤 ${Number(entry.details.after.mass).toFixed(2)} g</p>`:''}
+    ${(rounds=>rounds.length?`<ul class="evidence-rounds" aria-label="회차별 증거">${rounds.map(r=>`<li><b>${r.round}회차</b><span>${escapeHTML(r.label)}</span><span>${escapeHTML(r.value)}</span></li>`).join('')}</ul>`:'')(evidenceRounds(stage.tasks.find(task=>task.id===entry.taskId),entry.details))}
    </details>`).join('')}</section>`).join(''):'<p>탐구를 마치면 이 가방에 기록이 남아요.</p>'}</div>`);
  const footer=html('<div></div>');
  footer.append(button('기록 내려받기',async()=>{

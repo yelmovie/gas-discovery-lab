@@ -80,8 +80,8 @@ export function mountMountainClassic(host,task,ctx){
  function renderCompare(){
   const initial=volumeFor(task.mode,baseline);
   records.innerHTML=[['처음',baseline],['바꾼 뒤',task.target]].map(([title,condition])=>{
-   const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,condition):0;
-   return `<div class="volume-record ${record?'recorded':'awaiting'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?PRESSURE_LABELS[condition]:'기록 전'}</strong><div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}"><span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
+   const record=state.records.find(r=>r.condition===condition),ratio=record?volumeFor(task.mode,condition):0,round=record?state.records.indexOf(record)+1:state.records.length+1;
+   return `<div class="volume-record ${record?'recorded':'awaiting'}"><div class="record-stage">${round}회차 · ${title}</div><strong class="record-condition">${record?PRESSURE_LABELS[condition]:'기록 전'}</strong><div class="comparison-track" role="img" aria-label="${record?`처음 부피가 1일 때 모형 부피 ${ratio}`:'기록 전'}"><span class="comparison-baseline" style="left:${initial/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
   note.textContent=predictionNote(PREDICTIONS,state.prediction,observedChange(task),PREDICTION_SEEN);
   if(slot.querySelector('.transfer-question')){if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;resume();}return;}

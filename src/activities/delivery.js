@@ -137,6 +137,8 @@ export function mountDelivery(host,task,ctx){
   rig.addEventListener('pointermove',e=>{if(last===null||t.gesture!=='shake')return;const d=Math.abs(e.clientX-last);last=e.clientX;rig.classList.add('is-shaking');grow(d/420);},{signal:ctx.signal});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])rig.addEventListener(type,()=>{last=null;clearInterval(hold);rig.classList.remove('is-shaking');},{signal:ctx.signal});
   rig.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();if(stage==='empty')load();else grow(.34);},{signal:ctx.signal});
+  // 2026-12-22 끌기·꾹 누르기 대신: 시험대를 톡톡 눌러도 키보드와 같은 만큼 진행된다(세 번이면 끝).
+  rig.addEventListener('click',()=>grow(.34),{signal:ctx.signal});
   ctx.signal.addEventListener('abort',()=>clearInterval(hold),{once:true});
   step();
  }

@@ -112,7 +112,7 @@ function mountClassic(host,task,ctx){
  function renderRecords(){
   const area=host.querySelector('.volume-records'),before=records.find(r=>r.condition===baseline),after=records.find(r=>r.condition===task.target);
   // 12-21 태블릿 플레이: 막대가 무엇을 나타내는지 장면(풍선·피스톤)과 이어 준다.
-  area.innerHTML=`<p class="volume-records-key">막대 = ${temperature?'풍선 속 공기의 부피':'공기가 차지한 공간'}</p>`+[{title:'처음',record:before},{title:'바꾼 뒤',record:after}].map(({title,record})=>{
+  area.innerHTML=`<p class="volume-records-key">막대 = ${temperature?'풍선 속 공기의 부피':'공기가 차지한 공간'}</p>`+[{title:`${records.indexOf(before)+1}회차 · 처음`,record:before},{title:`${after?records.indexOf(after)+1:records.length+1}회차 · 바꾼 뒤`,record:after}].map(({title,record})=>{
    const ratio=record?volumeFor(task.mode,record.condition):0,initialRatio=volumeFor(task.mode,baseline);
    return `<div class="volume-record ${record?'recorded':'awaiting'}" data-condition="${record?.condition??'pending'}"><div class="record-stage">${title}</div><strong class="record-condition">${record?labels[record.condition]:'기록 전'}</strong><div class="comparison-track" aria-hidden="true"><span class="comparison-baseline" style="left:${initialRatio/1.35*100}%"></span><i style="width:${ratio/1.35*100}%"></i></div></div>`;
   }).join('');
@@ -149,6 +149,8 @@ function mountClassic(host,task,ctx){
   else announce(`${labels[condition]}의 모습을 기록했어요. 이번에는 ${labels[task.target]}으로 바꿔 보아요.`);
  }
  slider.oninput=e=>{scene.classList.add('was-dragged');move(Number(e.target.value));};slider.onchange=recordCondition;
+ // 2026-12-22 끌기 대신: 조건 이름표(차가운 곳·보통 온도·따뜻한 곳)를 눌러도 그 조건으로 옮기고 기록한다.
+ host.querySelectorAll('.range-labels span').forEach((label,i)=>label.addEventListener('click',()=>{if(completed||predicting())return;scene.classList.add('was-dragged');move(i);recordCondition();},{signal:ctx.signal}));
  scene.setAttribute('role','slider');scene.tabIndex=0;scene.setAttribute('aria-label',temperature?'좌우로 밀어 온도 바꾸기':'피스톤을 위아래로 밀어 압력 바꾸기');scene.setAttribute('aria-valuemin','0');scene.setAttribute('aria-valuemax','2');scene.setAttribute('aria-orientation',temperature?'horizontal':'vertical');
  scene.addEventListener('pointerdown',e=>{if(completed||predicting()||pistonPointer||e.button!==0)return;scene.classList.add('was-dragged');pistonPointer={x:e.clientX,y:e.clientY,initial:condition,id:e.pointerId};scene.setPointerCapture(e.pointerId);},{signal:ctx.signal});
  scene.addEventListener('pointermove',e=>{if(!pistonPointer||pistonPointer.id!==e.pointerId)return;const delta=temperature?(e.clientX-pistonPointer.x)/85:(e.clientY-pistonPointer.y)/65;move(pistonPointer.initial+Math.round(delta));},{signal:ctx.signal});
