@@ -91,6 +91,18 @@ function parseHash(){
 // 뒤로 가기는 활동 → 지도 → 시작 화면 순서로 앱 안에서 움직이고, 시작 화면에서 한 번 더 누르면 평소처럼 나간다.
 const historyDepth=route=>route.screen==='home'?0:['map','story'].includes(route.screen)?1:2;
 let pendingRoute=null;
+// 2026-12-22: 창(설정·연구 가방·개념 영상·공기 장치 미션 등)이 열린 채 뒤로 가기를 누르면 맨 위 창만 닫고 화면은 그대로 둔다.
+// 기록 층은 건드리지 않는다. 이미 움직인 기록을 제자리(here)로 되돌리고, 되돌리는 이동의 popstate는 한 번 건너뛴다.
+// shortcut: 시작 화면(층 0)에서는 뒤로 가기가 앱 밖으로 나가 막지 못한다, 필요해지면 창을 열 때 기록을 하나 쌓는 방식으로 바꾼다.
+let here=0,undoingBack=false;
+function onHistoryMove(){
+ if(undoingBack){undoingBack=false;return;}
+ const dialogs=[...document.querySelectorAll('dialog[open]')],to=history.state?.depth;
+ if(!pendingRoute&&dialogs.length&&Number.isInteger(to)&&to!==here){dialogs.at(-1).close();undoingBack=true;history.go(here-to);return;}
+ for(const dialog of dialogs.reverse())dialog.close(); // 화면이 바뀌면 열린 창도 닫는다(2026-11-21, 3-2a A)
+ if(pendingRoute){const route=pendingRoute;pendingRoute=null;navigate(route,{replace:true});return;}
+ navigate(parseHash(),{fromHistory:true});
+}
 function navigate(route,{replace=false,fromHistory=false}={}){
  narration.stop();
  if(route.stageId){
@@ -106,6 +118,7 @@ function navigate(route,{replace=false,fromHistory=false}={}){
  abort.abort();abort=new AbortController();current={...route};const hash=routeHash(current);
  if(!fromHistory){if(depth>at){if(at===0&&depth===2)history.pushState({screen:'map',depth:1},'','#map');history.pushState({...current,depth},'',hash);}else if(location.hash!==hash||history.state?.depth!==depth)history.replaceState({...current,depth},'',hash);}
  else if(location.hash!==hash)history.replaceState({...current,depth:at},'',hash);
+ here=Number.isInteger(history.state?.depth)?history.state.depth:0;
  if(['activity','stage','map'].includes(current.screen)){store.save.last={...current};persist();}
  document.body.classList.toggle('title-font',current.screen==='home');
  app.replaceChildren();const screen=html(`<section class="screen ${current.screen}-screen" aria-label="${APP.name}"></section>`);app.append(screen,controls());updateControls();document.title=current.stageId?`${stageById(current.stageId).name} · ${APP.name}`:APP.name;
@@ -497,7 +510,7 @@ function showFinale(host){
 }
 function showCertificate(){if(!store.save.finaleCompleted)return;navigate({screen:'certificate'});}
 function renderCertificate(host){certificateScreen(host,navigate);}
-window.addEventListener('popstate',()=>{if(pendingRoute){const route=pendingRoute;pendingRoute=null;navigate(route,{replace:true});return;}navigate(parseHash(),{fromHistory:true});});
+window.addEventListener('popstate',onHistoryMove);
 document.addEventListener('pointerdown',()=>unlockAudio(store.save.settings),{once:true});
 document.addEventListener('keydown',()=>unlockAudio(store.save.settings),{once:true});
 window.addEventListener('error',()=>announce('화면이 멈추었다면 새로고침해 주세요. 저장한 탐구 기록은 남아 있어요.'));

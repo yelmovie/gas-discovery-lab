@@ -18,9 +18,8 @@ export function openDialog(title,body,{wide=false,footer,close=true,onClose}={})
  const end=()=>d.close();if(close)d.querySelector('.close-dialog').onclick=end;
  // 같은 일을 하는 닫기 버튼을 두 곳에 두지 않는다: 오른쪽 위 X가 있으면 아래 '닫기'는 만들지 않는다(2026-11-18).
  if(footer)d.querySelector('.dialog-foot').append(footer);else if(!close)d.querySelector('.dialog-foot').append(button('닫기',end,'button secondary'));
- // 브라우저 뒤로 가기로 화면이 바뀌면 열린 창도 닫는다(2026-11-21, 3-2a A).
- const pop=()=>{if(d.open)d.close();};addEventListener('popstate',pop);
- d.addEventListener('close',()=>{removeEventListener('popstate',pop);d.remove();focus?.isConnected&&focus.focus();onClose?.();},{once:true});
+ // 브라우저 뒤로 가기 때 창을 닫는 일은 main.js의 popstate 한 곳에서 한다(2026-12-22: 맨 위 창만 닫고 화면은 그대로).
+ d.addEventListener('close',()=>{d.remove();focus?.isConnected&&focus.focus();onClose?.();},{once:true});
  d.addEventListener('click',e=>{if(e.target===d&&close){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
  document.body.append(d);d.showModal();return d;
 }
