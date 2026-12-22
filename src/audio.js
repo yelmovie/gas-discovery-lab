@@ -46,7 +46,7 @@ export function setFinaleOverlay(value){
  setTrack(screenTrack,Boolean(value));
 }
 export function syncAudio(settings){config={...settings};effects.sync();syncMusic();if(ctx&&(!config.sfx||quiet))stopNotes(active);}
-export function unlockAudio(settings){started=true;init();effects.unlock();ctx?.resume().catch(()=>{});syncAudio(settings);preloadFootsteps();if(ctx)for(const kind of ['tap','rotate','connect','pump','success','retry','award'])cueBuffer(kind);}
+export function unlockAudio(settings){started=true;init();effects.unlock();ctx?.resume().catch(()=>{});syncAudio(settings);preloadFootsteps();if(ctx)for(const kind of ['tap','rotate','connect','pump','success','retry','award','hint'])cueBuffer(kind);}
 // Activity sounds (2026-12-01): each kind of handling has its own CC0 sample or ElevenLabs effect (assets/CREDITS.md).
 // A kind without a file, or a file that fails to load, keeps the themed tone.
 export function sound(kind='tap'){ if(!ctx)return; if(cueFiles[kind])cue(kind); else effects.play(kind); }
@@ -70,10 +70,11 @@ Object.assign(cueLevel,{tap:0.62,rotate:1.02,connect:0.53,pump:0.72,success:0.84
 Object.assign(cueFallback,{tap:'tap',rotate:'rotate',connect:'connect',pump:'pump',success:'success',retry:'retry',award:'award',hint:'hint',air:'pump',fizz:'success',measure:'tap',fan:'success',balloon:'pump'});
 const buffers=new Map(),lastOf={},lengths={};
 // 성공·보상·카드 소리: 대사 중이면 절반으로, 울리는 동안 새로 시작할 대사는 끝난 뒤로 미룬다(rewardWaitMs).
-const REWARD=new Set(['success','award','card-reveal','card-epic','card-complete','stage-open','stage-twinkle']);let rewardEnd=0;
+// 12-22: 오답음·힌트음도 같은 규칙. 오답 대사 첫 0.5초가 오답음(대사보다 3~6 dB 아래)에 묻히고 합친 피크가 0 dBFS를 넘었다.
+const REWARD=new Set(['success','award','card-reveal','card-epic','card-complete','stage-open','stage-twinkle','retry','hint']);let rewardEnd=0;
 export function rewardWaitMs(){return ctx?Math.max(0,(rewardEnd-ctx.currentTime)*1000):0;}
 const cueAllowed=()=>Boolean(ctx)&&config.sfx!==false&&!quiet&&!document.hidden;
-function cueBuffer(kind){if(!buffers.has(kind))buffers.set(kind,fetch(`/assets/audio/sfx/${cueFiles[kind]}`).then(r=>{if(!r.ok)throw Error(kind);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).catch(()=>{buffers.delete(kind);return null;}));return buffers.get(kind);}
+function cueBuffer(kind){if(!buffers.has(kind))buffers.set(kind,fetch(`/assets/audio/sfx/${cueFiles[kind]}`).then(r=>{if(!r.ok)throw Error(kind);return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{lengths[kind]=b.duration;return b;}).catch(()=>{buffers.delete(kind);return null;}));return buffers.get(kind);}
 export function preloadCues(){if(ctx)for(const kind of Object.keys(cueFiles))cueBuffer(kind);}
 export async function cue(kind,{delay=0,rate=1}={}){
  if(!cueFiles[kind]){sound(kind);return;}

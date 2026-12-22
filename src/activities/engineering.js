@@ -145,7 +145,7 @@ export function mountEngineering(host,task,ctx){
   row.append(button(`${icon('rotate')} 다른 설계 시험`,()=>{if(ctx.signal.aborted)return;successful=false;applying=false;design.valve=false;host.firstElementChild.classList.remove('is-applying');host.querySelector('.assembly-scene').classList.remove('air-running');host.querySelector('.design-target').classList.remove('core-active');slot.replaceChildren();sound();render();ctx.guide?.('다른 설계','공급부나 관을 바꿔 끼우고 밸브를 열어요.');ctx.nextAction?.('.parts-tray');},'button secondary'),
    button(`${icon('arrow')} 코어에 연결`,()=>{if(ctx.signal.aborted)return;exploring=true;sound();slot.replaceChildren();if(task.apply)askApply();else ctx.complete(task.why,{design:{...design},attempts,found:[...found]});},'button primary'));
   slot.querySelector('.design-log').append(row);
-  ctx.guide?.('설계 기록',`작동한 설계 ${found.size}가지를 찾았어요.`);ctx.nextAction?.('.design-log-actions');
+  ctx.guide?.('설계 기록',found.size<4?'다른 조합으로 별을 더 모아요.':'네 가지 설계를 모두 찾았어요!');/* 12-22: 기록판 제목(작동한 설계 N가지)과 같은 뜻을 두 번 쓰지 않는다 */ctx.nextAction?.('.design-log-actions');
  }
  // +1(2026-11-30): 장치가 움직인 뒤, 기체의 성질 한 가지로 새 장치의 움직임을 예측하고 이유를 고른다. 둘 다 직접 골라야 완료된다.
  function askApply(){
@@ -157,7 +157,7 @@ export function mountEngineering(host,task,ctx){
    // 틀리면(12-12 오후) 장치가 풀린다. 직접 다시 조립해 움직인 뒤 예측부터 다시 고른다.
    const group=choices(shuffle(options),value=>{
     if(ctx.signal.aborted)return;
-    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];stopDevice(askApply);ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');return;}
+    if(value!==answer){misses++;save();const own=!tried.has(value)&&a.wrongHints?.[value];tried.add(value);const hint=own||steps[Math.min(++wrong,steps.length)-1];stopDevice(askApply);sound('retry');ctx.guide?.('다시 생각해요',hint);announce(hint);return;} // 12-22: 오답음 먼저, 대사는 그 뒤
     wrong=0;
     sound();next(value);
    },{terms:ctx.terms});slot.append(group);

@@ -116,6 +116,9 @@ test('12-06: music volume goes through a GainNode (iPad ignores el.volume), and 
  audio.syncAudio({music:true,sfx:true,musicVolume:70});await settle();assert.ok(Math.abs(gain.value-1)<1e-9,'slider 70 % reaches 1');
  assert.equal(sources.filter(s=>s.el===main).length,1,'connected once per element');
  await audio.cue('retry');assert.deepEqual(started.at(-1),{file:'act-wrong.mp3',gain:1},'wrong answer plays the falling two-note file');
+ // 12-22: 오답 대사와 같은 순간에 나는 오답음은 절반으로 줄고, 새 대사는 그 소리(0.5초)가 끝난 뒤에 시작한다.
+ assert.ok(audio.rewardWaitMs()>0&&audio.rewardWaitMs()<=500,`a new line waits only as long as the cue (${audio.rewardWaitMs()} ms)`);
+ audio.duckNarration(true);await audio.cue('retry');assert.equal(started.at(-1).gain,.5,'under a voice the wrong-answer cue drops to half');audio.duckNarration(false);
  assert.match(await fs.readFile(new URL('public/assets/CREDITS.md',root),'utf8'),/audio\/sfx\/act-wrong\.mp3/);
  for(const key of ['AudioContext','fetch','Audio','document','location'])delete globalThis[key];
 });

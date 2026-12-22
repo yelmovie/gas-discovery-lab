@@ -19,7 +19,7 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    const host=slot.closest('.activity-host');if(host){
     slot.hidden=false;slot.innerHTML=`<div class="transfer-question"><h3>${escapeHTML(task.transfer)}</h3><p>직접 달려서 확인해요.</p></div>`;ctx.nextAction?.([]);
     const back=()=>{arcadeOff=true;if(!done&&!ctx.signal.aborted){ask();ctx.nextAction?.(reopen);}};
-    import('../run-stage/air-dash.js').then(m=>m.mountAirDash(host,task.arcade,ctx,{onClassic:back,onDone:()=>{if(done||ctx.signal.aborted)return;picked=task.answer;if(basis){sound();stage='basis';ask();ctx.nextAction?.(reopen);return;}done=true;onCorrect(picked);}})).catch(back);
+    import('../run-stage/air-dash.js').then(m=>m.mountAirDash(host,task.arcade,ctx,{onClassic:back,onDone:()=>{if(done||ctx.signal.aborted)return;picked=task.answer;if(basis){sound();stage='basis';ask();ctx.nextAction?.(reopen);return;}done=true;slot.querySelector('.transfer-question')?.remove();onCorrect(picked);}})).catch(back); // 12-22: 달리기를 끝내면 「직접 달려서 확인해요」 카드만 내린다(결과 카드와 같은 뜻이 두 번 남지 않게). 칸은 결과가 들어갈 수 있어 숨기지 않는다
     return;
    }
   }
@@ -43,7 +43,7 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    // 12-22 2차: 지우기 전에 방금 기록을 1.3초 보여 준다(무엇을 다시 하는지 보이게). 그동안 보기는 숨긴다.
    if(redo){slot.hidden=true;const view=slot.closest('.activity-host')||slot.parentElement;view?.classList.add('is-reviewing');ctx.nextAction?.([]);
     setTimeout(()=>{view?.classList.remove('is-reviewing');if(done||ctx.signal.aborted)return;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();ctx.nextAction?.(reopen);});},1300);}
-   ctx.guide?.('다시 생각해요',hint);announce(hint);sound('retry');
+   sound('retry');ctx.guide?.('다시 생각해요',hint);announce(hint); // 12-22: 오답음 먼저, 대사는 그 뒤(겹치지 않게)
    if(!redo&&evidence)lookAgain(group,[...(slot.closest('.activity-host')||document).querySelectorAll(evidence)],ctx,reopen);
   },{terms:apply?ctx.terms:[]}); // 본 것 보기에는 낱말 강조를 넣지 않는다(강조된 보기 하나가 답으로 읽히지 않게)
   slot.append(group);

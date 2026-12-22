@@ -89,7 +89,7 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
  // The facility (or the core) that a just-finished stage opens gets one open-and-sparkle once the map settles.
  // restoredIds hold only this session's first completions and are taken once, so a redraw, reload or revisit stays quiet.
  const opened=ctx.save.settings.adminUnlockAll?[]:restoredIds.map(id=>STAGES.findIndex(s=>s.id===id)).filter(i=>i>=0&&(i+1<STAGES.length?isStageOpen(ctx.save,i+1)&&!completeStage(ctx.save,STAGES[i+1].id):allDone()&&!ctx.save.finaleCompleted));
- if(opened.length){let timer=setTimeout(function ring(){if(ctx.signal.aborted)return;if(blocked())timer=setTimeout(ring,300);else stageOpened();},900);ctx.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});}
+ if(opened.length){let timer=setTimeout(function ring(){if(ctx.signal.aborted)return;if(blocked()||narration.state.status==='playing')timer=setTimeout(ring,300);else stageOpened();},900);ctx.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});} // 12-22: 열림 소리는 대사(악당 첫마디)가 끝난 뒤에 낸다
  function hint(text,recordedText=text){speech.textContent=text;speech.hidden=false;companion.setAttribute('aria-expanded','true');guardLabels();announce(text);const free=()=>!(narration.state.status==='playing'&&isVillain(narration.state.id));afterVoice(free,()=>{if(speech.textContent===text&&!speech.hidden)voiceForText(speech,recordedText,ctx.signal);},ctx.signal);}
  function hideHint(){speech.hidden=true;companion.setAttribute('aria-expanded','false');guardLabels();}
  function guideBusy(busy){

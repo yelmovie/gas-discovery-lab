@@ -112,7 +112,7 @@ export function mountDelivery(host,task,ctx){
    }
    // 2026-12-12: 틀리면 실은 기체를 내린다. 기체 통을 직접 다시 눌러 성질을 읽어야 보기가 다시 열린다.
    selected=null;reason=null;save();showReasons();render();
-   ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.('.gas-cards');announce(hint);if(byLearner)sound('retry');
+   if(byLearner)sound('retry');ctx.guide?.('다시 살펴봐요',hint);ctx.nextAction?.('.gas-cards');announce(hint); // 12-22: 오답음 먼저, 대사는 그 뒤
    return;
   }
   askBasis();
@@ -130,7 +130,7 @@ export function mountDelivery(host,task,ctx){
   const step=()=>{ctx.guide?.(t.name,stage==='empty'?t.load:t.act);ctx.nextAction?.(stage==='empty'?'.gas-test-tank':'.gas-test-rig');};
   const load=()=>{if(stage!=='empty'||ctx.signal.aborted)return;stage='loaded';rig.dataset.stage='loaded';tank.disabled=true;sound('connect');step();};
   const grow=amount=>{if(stage!=='loaded')return;progress=Math.min(1,progress+amount);rig.style.setProperty('--test-progress',String(progress));if(progress>=1)done();};
-  function done(){stage='done';clearInterval(hold);rig.dataset.stage='done';rig.setAttribute('aria-label',`${t.name}: ${t.seen}`);seenLine.textContent=`${t.seen} ${t.learn}`;seenLine.hidden=false;voiceForText(seenLine,seenLine.textContent,ctx.signal);sound('success');if(t.art==='bottle')cue('fizz');ctx.nextAction?.([]);setTimeout(()=>{if(!ctx.signal.aborted){asking=false;finish();}},2600/(ctx.getPlaybackSpeed?.()||1));}
+  function done(){stage='done';clearInterval(hold);rig.dataset.stage='done';rig.setAttribute('aria-label',`${t.name}: ${t.seen}`);seenLine.textContent=`${t.seen} ${t.learn}`;seenLine.hidden=false;sound('success');if(t.art==='bottle')cue('fizz');voiceForText(seenLine,seenLine.textContent,ctx.signal);ctx.nextAction?.([]);/* 12-22: 정답음 먼저, 시험 대사는 그 뒤(rewardWaitMs). 셋이 한꺼번에 나면 피크가 0 dBTP까지 올랐다 */setTimeout(()=>{if(!ctx.signal.aborted){asking=false;finish();}},2600/(ctx.getPlaybackSpeed?.()||1));}
   tank.addEventListener('click',load,{signal:ctx.signal});
   touchDrag(tank,{signal:ctx.signal,selector:'.gas-test-rig',onDrop:load});
   rig.addEventListener('pointerdown',e=>{if(stage!=='loaded'||e.button!==0)return;rig.setPointerCapture(e.pointerId);last=e.clientX;if(t.gesture==='hold'){clearInterval(hold);hold=setInterval(()=>grow(.1),90);}},{signal:ctx.signal});
