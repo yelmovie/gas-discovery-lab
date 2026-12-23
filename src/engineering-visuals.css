@@ -1,195 +1,63 @@
-/* The assembly stays large; all six optional parts remain within reach. */
-.engineering-layout .workbench-panel{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(7px,1.2dvh,16px);height:100%;min-height:0;justify-content:stretch}
-.engineering-layout .assembly-scene{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:stretch;gap:clamp(6px,1vw,18px);height:min(100%,clamp(144px,44dvh,380px));align-self:center;min-height:0;min-width:0;padding:0;border:0;background:none;position:relative;isolation:isolate}
-.engineering-layout .design-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,16px);height:100%;min-height:0;min-width:0;flex:none}
-.engineering-layout .design-slot{display:grid;grid-template-rows:auto minmax(0,1fr);align-items:stretch;justify-content:stretch;position:relative;min-width:0;min-height:0;--slot-ink:var(--cream-50);gap:clamp(4px,1dvh,12px);padding:clamp(5px,.7vw,12px);background:#143f43c2;border:2px dashed #dce9da;border-radius:12px;font-size:clamp(18px,1.5vw,26px);line-height:1.2;text-align:center}
-.engineering-layout .design-slot.filled{--slot-ink:var(--teal-950);border-style:solid;border-color:#5a9081;background:#f8fff5ed;box-shadow:0 3px 0 #133a3e70}
-.engineering-layout .design-slot:not(:last-child)::after{content:'›';position:absolute;left:100%;top:48%;width:clamp(6px,1vw,16px);color:var(--cream-50);font:clamp(18px,2vw,32px)/1 var(--font-display);text-shadow:0 1px 2px var(--teal-950);text-align:center;pointer-events:none}
-.engineering-layout .slot-caption{display:block;min-width:0;min-height:0;font-size:clamp(18px,1.4vw,25px);line-height:1.2;color:var(--slot-ink)}
-.engineering-layout .slot-art{display:grid;place-items:center;height:100%;min-height:0;min-width:0;width:100%}
-.engineering-layout .slot-art>.prop,.engineering-layout .slot-art>.part-diagram{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;margin:0}
-.engineering-layout .slot-plus{display:grid;place-items:center;width:100%;height:100%;min-height:0;color:var(--slot-ink);font:clamp(28px,5vw,54px)/1 var(--font-display)}
-.engineering-layout .design-destination{display:grid;grid-template-columns:clamp(18px,1.6vw,28px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:5px;min-height:0;min-width:0}
-.engineering-layout .output-path{grid-column:1;grid-row:1;display:grid;place-items:center;color:var(--cream-100);min-height:0;min-width:0}
-.engineering-layout .output-path .icon{display:block;width:clamp(18px,1.6vw,28px);height:clamp(18px,1.6vw,28px);color:inherit}
-.engineering-layout .assembly-scene[data-direction=backward] .output-path .icon{transform:rotate(180deg)}
-.engineering-layout .assembly-scene[data-valve=closed] .output-path{color:var(--brass-200)}
-.engineering-layout .design-target{grid-column:2;grid-row:1;position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:0;min-width:0;overflow:visible;align-self:stretch;flex:none}
-.engineering-layout .design-target>.prop,.engineering-layout .design-target .generated-target{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 3px #153e4228)}
-.engineering-layout .design-target .illustrated-fan{width:100%;height:auto;max-height:100%;aspect-ratio:1}
-.engineering-layout .target-caption{grid-column:1/-1;grid-row:2;display:block;max-width:100%;text-align:center;font:clamp(18px,1.3vw,23px)/1.2 var(--font-display);color:var(--teal-950);word-break:keep-all;background:var(--cream-50);justify-self:center;border-radius:8px;padding:3px 7px}
-.engineering-layout .engineering-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,1vw,14px)}
-.engineering-layout .engineering-controls .button{display:flex;justify-content:center;align-items:center;min-width:0;min-height:44px;padding:8px;font-size:clamp(18px,1.4vw,25px)}
-.engineering-layout .control-state{font-family:var(--font-display);font-size:inherit;line-height:1.2}
-.engineering-layout .valve-control[aria-pressed=true]{background:#dfefdf;border-color:#628b6c;color:#275b3c}
-.engineering-layout .test-panel{display:grid;grid-template-rows:auto auto;justify-content:stretch;align-self:center;gap:clamp(7px,1.2dvh,16px);min-height:0}
-.engineering-layout .parts-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,clamp(72px,20dvh,166px));gap:clamp(6px,.85vw,12px);height:auto;min-height:0;min-width:0;padding:0}
-.engineering-layout .part-card{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;justify-content:stretch;gap:clamp(4px,.7dvh,10px);min-width:0;min-height:44px;padding:clamp(5px,.8vw,14px);border:2px solid #b8baa1;background:#fffdf5ef;box-shadow:0 3px 0 #163d4270;border-radius:12px;cursor:grab}
-.engineering-layout .part-card .prop,.engineering-layout .part-card .part-diagram{display:block;flex:none;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;margin:0}
-.engineering-layout .part-card>span:last-child{min-width:0;margin:0;font:clamp(18px,1.3vw,24px)/1.2 var(--font-display);word-break:keep-all;overflow-wrap:anywhere;text-align:center}
-.engineering-layout .part-card.selected{background:#e2f1e4;border-color:#47806b;box-shadow:0 3px 0 #477661}
-.engineering-layout .part-card.selected::after{content:'✓';position:absolute;right:3px;top:2px;color:#245c46;font-size:clamp(18px,1.1vw,20px);line-height:1}
-.engineering-layout .device-actions{display:flex;justify-content:end;gap:clamp(7px,1vw,14px);min-width:0}
-.engineering-layout .device-actions .button{flex:0 0 auto;min-width:0;min-height:44px;padding:8px;font-size:clamp(18px,1.3vw,24px);gap:6px}
-.engineering-layout .device-actions .icon{width:clamp(18px,1.6vw,28px);height:clamp(18px,1.6vw,28px);flex:none}
-.engineering-layout .air-running::after,.engineering-layout .car-air-running::after{display:none}
-.engineering-layout .air-running .output-path .icon,.engineering-layout .car-air-running .output-path .icon,.engineering-layout .assembly-scene[data-playback=flow] .output-path .icon{color:#127c76;filter:drop-shadow(0 0 3px #9edbbd)}
-.engineering-layout .assembly-scene[data-playback=flow] .output-path{animation:assembly-air-pulse calc(.7s / var(--playback-rate,1)) linear infinite}
-.engineering-layout .target-core.core-active{animation:core-apparatus-power calc(2s / var(--playback-rate,1)) ease-in-out infinite}
-.engineering-layout .target-car.car-moving{animation:generated-car-journey calc(2.4s / var(--playback-rate,1)) ease-in-out infinite}
-@keyframes core-apparatus-power{50%{filter:drop-shadow(0 0 9px #7dcabd95)}}
-@keyframes generated-car-journey{0%,100%{transform:translateX(-4px)}70%{transform:translateX(7px)}}
-@keyframes assembly-air-pulse{50%{opacity:.4}}
-@media(max-height:520px){
- .engineering-layout .part-card{grid-template-columns:minmax(18px,.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:4px;padding:5px}
- .engineering-layout .part-card>span:last-child{font-size:18px}
- .engineering-layout .design-slot{padding:4px;gap:4px}
- .engineering-layout .slot-caption{font-size:18px}
- .engineering-layout .device-actions .button{font-size:18px;padding:6px;gap:4px}
- .engineering-layout .engineering-controls .button{font-size:18px;padding:6px}
-}
-@media(min-width:1500px) and (min-height:850px){
- .engineering-layout .slot-caption{font-size:25px}
- .engineering-layout .target-caption{font-size:23px}
- .engineering-layout .part-card>span:last-child{font-size:24px}
-}
-@media(prefers-reduced-motion:reduce){
- .engineering-layout .target-core.core-active,.engineering-layout .target-car.car-moving,.engineering-layout .assembly-scene[data-playback=flow] .output-path{animation:none}
- .engineering-layout .target-core.core-active{filter:drop-shadow(0 0 7px #7dcabd95)}
-}
-/* 2026-11-17: 부품은 빈 칸으로 끌어다 끼우기가 기본 조작 */
-.engineering-layout .design-slot:not(.filled) .slot-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.engineering-layout .design-slot:not(.filled) .slot-art > .slot-plus{display:grid;height:auto;flex:none}
-.engineering-layout .design-slots[data-dragging=source] .design-slot[data-slot=source],.engineering-layout .design-slots[data-dragging=pipe] .design-slot[data-slot=pipe],.engineering-layout .design-slots[data-dragging=nozzle] .design-slot[data-slot=nozzle]{--slot-ink:var(--teal-950);border-color:#d5aa58;background:#fff8e3;box-shadow:0 0 0 4px #f5daa1}
-.engineering-layout .part-card:not(:disabled){cursor:grab;touch-action:none}
-.engineering-layout .design-slot.just-snapped .slot-art{animation:slot-snap .36s cubic-bezier(.3,1.6,.5,1)}
-@keyframes slot-snap{0%{transform:scale(.7)}100%{transform:scale(1)}}
-.reduce-motion .engineering-layout .design-slot.just-snapped .slot-art{animation:none}
+/* 공기 공작소(2026-12-24 새로 씀): 장면은 캔버스 한 장이고, 만지는 곳은 그 위에 얹은 버튼이다. 자리와 크기는 src/workshop/stage.js가 정한다. */
+#app .activity-screen .activity-host > .ws-root { position: absolute; inset: 0; z-index: 0; display: block; width: auto; height: auto; overflow: clip; opacity: 0; transition: opacity .3s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#app .activity-screen .activity-host > .ws-root.is-ready { opacity: 1; }
+.activity-screen[data-stage=engineering] > .mission-heading { position: relative; inset: auto; z-index: 2; pointer-events: none; }
+.activity-screen[data-stage=engineering] > .mission-rail { position: relative; z-index: 2; }
+.ws-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ws-root::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(#0b2a31c4 0, #0b2a3166 calc(var(--safe-y) * .8), #0b2a3100 calc(var(--safe-y) + 26px), #0b2a3100 86%, #0b2a3180 100%); }
+.ws-chips, .ws-spots { position: absolute; inset: 0; pointer-events: none; }
+.ws-chips { z-index: 2; }
+.ws-spots { z-index: 3; }
+.ws-root.is-done .ws-spots { display: none; }
 
-.engineering-layout .device-actions:has(> [hidden]) { display: none; }
-.engineering-layout .parts-tray.is-next-action { border-radius: var(--radius-small); }
-.engineering-layout .target-car:not(.car-moving) .car-art {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  clip-path: inset(59% 0 0);
-  translate: 0 -18%;
-}
+.ws-spot { position: absolute; left: 0; top: 0; margin: 0; padding: 0; border: 0; border-radius: 26px; background: transparent; color: inherit; cursor: grab; pointer-events: auto; touch-action: none; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.ws-spot[hidden], .ws-steps[hidden], .ws-chip[hidden] { display: none; }
+.ws-spot:disabled { cursor: default; pointer-events: none; }
+.ws-spot.is-grabbed { cursor: grabbing; }
+.ws-root[data-device=car] .ws-spot[data-spot=balloon] { z-index: 1; } /* 작은 화면에서 관을 만지는 자리가 풍선을 덮지 않게 */
+.ws-spot:focus-visible, .ws-spot.is-held { outline: 4px solid #ffd23f; outline-offset: 2px; box-shadow: 0 0 0 9px #143f43cc; }
+/* 놓을 자리는 캔버스가 점선 동그라미로 그린다. 「다음 행동」 공용 단추의 색과 움직임은 쓰지 않는다(장면을 가리고 구석에서 날아온다). */
+#app .ws-root .ws-target { border-radius: 50%; background: transparent; transition: none; }
+#app .ws-root .ws-target:not(:focus-visible) { outline: none; }
+.ws-tag { position: absolute; padding: 2px 11px; border: 2px solid #b57a12; border-radius: 999px; background: #fffdf5; color: #143f43; font: 700 18px/1.35 var(--font-display); white-space: nowrap; box-shadow: 0 2px 5px #102e3740; margin-left: var(--shift, 0px); }
+.ws-tag[data-at=bottom] { left: 50%; top: 100%; transform: translate(-50%, -4px); }
+.ws-tag[data-at=top] { left: 50%; bottom: 100%; transform: translate(-50%, 4px); }
+.ws-tag[data-at=left] { right: 100%; top: 50%; transform: translate(calc(6px + var(--shift, 0px)), -50%); }
+.ws-tag[data-at=right] { left: 100%; top: 50%; transform: translate(-6px, -50%); }
+.ws-root[data-layout=wide] .ws-spot[data-spot=start] .ws-tag { left: auto; right: 100%; transform: translate(6px, -50%); } /* 가로 화면은 빗장 왼쪽이 비어 있다 */
+.ws-spot:disabled .ws-tag, .ws-spot.is-grabbed .ws-tag, .ws-spot.is-open .ws-tag { opacity: 0; pointer-events: none; }
+.ws-card .ws-tag[data-at=fill] { inset: 0; display: grid; place-items: center; margin: 0; padding: 4px 2px; border-width: 3px; border-radius: 16px; font-size: max(14px, calc(25px * var(--ws-s, 1))); line-height: 1.22; text-align: center; opacity: 1; }
+.ws-go .ws-tag { padding: 7px 20px; border-color: #7d3a10; background: #f2694f; color: #fff; font-size: 22px; }
+.ws-go { outline: 4px solid #ffd23f; outline-offset: -6px; border-radius: 50%; cursor: pointer; }
 
-.activity-complete .engineering-layout :is(.parts-tray,.engineering-controls) { display: none; }
-.activity-complete .engineering-layout .test-panel { grid-template-rows: auto; }
-/* 새 장치 예측 문제를 푸는 동안에는 부품 상자 자리에 문제를 보여 준다. */
-.engineering-layout.is-applying .parts-tray { display: none; }
-.engineering-layout.is-applying .test-panel { grid-template-rows: auto; }
-.engineering-layout .evidence-slot .transfer-question h3 { font-size: clamp(18px, 1.5vw, 26px); line-height: 1.3; margin: 0 0 8px; word-break: keep-all; }
+.ws-steps { position: absolute; z-index: 2; left: 0; top: 0; display: flex; gap: 8px; pointer-events: auto; }
+.ws-steps button { min-width: 84px; min-height: 56px; padding: 6px 14px; border: 2px solid #143f43; border-radius: 16px; background: #fffdf5; color: #143f43; font: 700 18px/1.2 var(--font-display); box-shadow: 0 3px 0 #143f43; cursor: pointer; touch-action: manipulation; }
+.ws-steps button:active { transform: translateY(3px); box-shadow: none; }
+.ws-steps button:focus-visible { outline: 4px solid #ffd23f; }
 
-@media (max-width: 600px) and (orientation: portrait) {
-  .engineering-layout .parts-tray { grid-template-rows: repeat(2,clamp(66px,13dvh,108px)); }
-  .engineering-layout .assembly-scene { height: 100%; }
-}
+.ws-chip { position: absolute; left: 0; top: 0; padding: 1px 9px; border-radius: 999px; background: #143f43e6; color: #fffdf5; font: 700 18px/1.4 var(--font-display); white-space: nowrap; }
+.ws-chip b { color: #ffe28a; font-size: 1.12em; }
+.ws-chip.is-quiet { background: #fffdf5e6; color: #143f43; }
+.ws-chip.is-old { opacity: .72; }
 
-/* 2026-12-01 세부 활동 고도화: 목표 장치를 크게, 밸브를 열면 바람이 실제로 간 곳까지 그림으로 흐른다. */
-#app .engineering-layout .assembly-scene { grid-template-columns: minmax(0, 2.05fr) minmax(0, 1.4fr); }
-#app .engineering-layout .slot-caption small { display: block; font: inherit; font-family: var(--font-body, inherit); opacity: .82; }
-.engineering-layout .design-destination.is-raised { grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr) auto; row-gap: 0; }
-.engineering-layout .is-raised .design-target { grid-row: 1; }
-.engineering-layout .is-raised .output-path { grid-row: 2; }
-.engineering-layout .is-raised .target-stand { grid-column: 2; grid-row: 2; display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center top; filter: drop-shadow(0 4px 3px #153e4228); }
-.engineering-layout .is-raised .target-caption { grid-row: 3; }
-.engineering-layout .air-stream { position: absolute; z-index: 4; top: 50%; left: 54%; width: 20%; height: clamp(30px, 17%, 64px); translate: 0 -50%; pointer-events: none; display: none; transform-origin: left center; overflow: hidden; }
-.engineering-layout .air-stream img { position: absolute; left: 0; top: 0; height: 100%; width: auto; opacity: 0; filter: drop-shadow(0 1px 2px #0d4f6699); }
-.engineering-layout .assembly-scene[data-air]:not([data-air=""]) .air-stream { display: block; }
-.engineering-layout .assembly-scene[data-air] .air-stream img { animation: gust-travel calc(1.15s / var(--playback-rate, 1)) linear infinite; }
-.engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(2) { animation-delay: .38s; }
-.engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(3) { animation-delay: .76s; }
-/* 막힌 관: 관 칸 안에서 멈춘다. */
-.engineering-layout .assembly-scene[data-air=blocked] .air-stream { left: 19%; width: 11%; }
-.engineering-layout .assembly-scene[data-air=blocked] .air-stream img { animation-name: gust-stuck; }
-/* 일자 관으로 높은 풍차를 겨눔: 곧게 가다 상자에 막힌다. */
-.engineering-layout .assembly-scene[data-air=miss] .air-stream { top: 74%; width: 14%; }
-.engineering-layout .assembly-scene[data-air=miss] .air-stream img { animation-name: gust-stuck; }
-.engineering-layout .assembly-scene:has(.is-raised)[data-air=reach] .air-stream { rotate: -34deg; top: 56%; left: 55%; width: 24%; --gust-run: 95%; }
-/* 방향이 뒤: 조립 칸 위로 거꾸로 흐른다. */
-.engineering-layout .assembly-scene[data-air=away] .air-stream { left: 30%; width: 22%; scale: -1 1; transform-origin: center; --gust-run: 110%; }
-/* 자동차: 바람은 차에서 나가고 차는 반대쪽으로 움직인다. */
-.engineering-layout .assembly-scene[data-air=thrust] .air-stream { left: 55%; width: 14%; height: clamp(26px, 15%, 60px); scale: -1 1; transform-origin: center; --gust-run: 45%; }
-.engineering-layout .assembly-scene[data-air=recoil] .air-stream { left: 84%; width: 12%; height: clamp(26px, 15%, 60px); --gust-run: 45%; }
-.engineering-layout .assembly-scene[data-air=pulse] .air-stream { left: 57%; width: 10%; }
-.engineering-layout .assembly-scene[data-air=pulse] .air-stream img { animation: gust-stuck .9s ease-out 1 both; }
-.engineering-layout .assembly-scene[data-air=pulse] .air-stream img:nth-child(n+2) { display: none; }
-.engineering-layout .assembly-scene[data-air=recoil] .target-car .car-art { width: 100%; height: 100%; aspect-ratio: auto; clip-path: none; translate: none; }
-.engineering-layout .assembly-scene[data-air=recoil] .target-car { animation: car-recoil calc(2.2s / var(--playback-rate, 1)) ease-in-out infinite; }
-.engineering-layout .assembly-scene[data-air=pulse] .target-car { animation: car-nudge 1s ease-out 1; }
-@keyframes gust-travel { 0% { opacity: 0; transform: translateX(0) scale(.55); } 14% { opacity: .95; } 78% { opacity: .9; } 100% { opacity: 0; transform: translateX(var(--gust-run, 60%)) scale(1.05); } }
-@keyframes gust-stuck { 0% { opacity: 0; transform: translateX(0) scale(.5); } 30% { opacity: .95; transform: translateX(22%) scale(.95); } 60% { opacity: .8; transform: translateX(10%) scale(1.05) rotate(-8deg); } 100% { opacity: 0; transform: translateX(14%) scale(1.2) rotate(6deg); } }
-@keyframes car-recoil { 0%, 100% { transform: translateX(0); } 55% { transform: translateX(-26%); } }
-@keyframes car-nudge { 30% { transform: translateX(5%); } 100% { transform: translateX(0); } }
-.engineering-layout .target-car.car-moving { animation-name: car-forward; }
-@keyframes car-forward { 0%, 100% { transform: translateX(-6%); } 65% { transform: translateX(14%); } }
-/* 새 장치 예측 문제: 그림과 질문을 한 카드에 담는다(배경 위에 글자만 뜨지 않게). */
-#app .engineering-layout .apply-question { display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 14px; border-radius: 18px; background: #fffdf5f5; box-shadow: 0 8px 24px rgba(24, 64, 47, .14); color: var(--teal-950); }
-#app .engineering-layout .apply-question h3 { margin: 0; color: var(--teal-950); }
-.engineering-layout .apply-picture { display: grid; justify-items: center; margin: 0; }
-.engineering-layout .apply-picture img { display: block; width: 78%; height: auto; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
-.engineering-layout .apply-picture .apply-load { width: 58%; margin-bottom: -6%; position: relative; z-index: 1; }
-.engineering-layout .apply-picture .apply-bag { transform-origin: center bottom; }
-.engineering-layout .apply-picture.is-pressed .apply-bag { transform: scaleY(.78); }
-.engineering-layout .apply-picture.is-pressed .apply-load { transform: translateY(26%); }
-@media (prefers-reduced-motion: reduce) {
-  .engineering-layout .assembly-scene[data-air] .air-stream img { animation: none; opacity: .9; transform: translateX(60%); }
-  .engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(n+2) { display: none; }
-  .engineering-layout .assembly-scene[data-air] .target-car { animation: none; }
-  .engineering-layout .assembly-scene[data-air=recoil] .target-car { transform: translateX(-20%); }
+.ws-board { position: absolute; z-index: 2; left: calc(var(--safe-x) + 6px); top: calc(var(--safe-y) + 6px); padding: 8px 14px; border: 2px solid #ded4b9; border-radius: 16px; background: #fffdf5ee; color: #143f43; font: 700 18px/1.4 var(--font-display); pointer-events: none; }
+.ws-board:empty, .ws-root[data-layout=tall]:is(.is-asking, .is-done) > .ws-board { display: none; }
+/* 낮은 화면(폰 가로)은 왼쪽 위에 장치가 있어 오른쪽 단추 아래에 두고, 물음 카드가 열리면 접는다 */
+@media (max-height: 480px) and (orientation: landscape) {
+ .ws-board { left: auto; right: 12px; top: 64px; padding: 4px 10px; font-size: 14px; }
+ .ws-root:is(.is-asking, .is-done) > .ws-board { display: none; }
+ .ws-tag[data-at=bottom] { transform: translate(-50%, -12px); } /* 아래 말풍선·버튼에 닿지 않게 */
 }
-.reduce-motion .engineering-layout .assembly-scene[data-air] .air-stream img { animation: none; opacity: .9; transform: translateX(60%); }
-.reduce-motion .engineering-layout .assembly-scene[data-air] .air-stream img:nth-child(n+2) { display: none; }
-.reduce-motion .engineering-layout .assembly-scene[data-air] .target-car { animation: none; }
-.reduce-motion .engineering-layout .assembly-scene[data-air=recoil] .target-car { transform: translateX(-20%); }
-.engineering-layout.is-applying .engineering-controls { visibility: hidden; }
-/* 그림 비율(2026-12-01): 조립 칸과 부품 상자의 관 그림이 칸 모양대로 늘어나지 않게 정사각형으로 둔다. */
-.engineering-layout .slot-art > .pipe-figure.part-diagram { width: 100%; height: auto; max-height: 100%; aspect-ratio: 1; align-self: center; }
-.engineering-layout .part-card .pipe-figure.part-diagram { width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; justify-self: center; }
-.engineering-layout .assembly-scene:is([data-air=blocked], [data-air=miss], [data-air=pulse]) .air-stream { overflow: visible; }
-/* 낮은 화면: 적용 문제의 그림을 줄이고 보기를 촘촘히 둔다. 높이 400px 아래(폰 가로)에서는 그림을 접어 보기 세 개가 모두 보이게 한다. */
-@media (max-height: 520px) {
-  #app .engineering-layout .apply-question { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; margin-bottom: 4px; padding: 4px 8px; border-radius: 12px; }
-  #app .engineering-layout .apply-question h3 { font-size: 18px; line-height: 1.25; }
-  #app .engineering-layout .evidence-slot .choice-group { gap: 4px; }
-  #app .engineering-layout .evidence-slot .choice { min-height: 44px; padding: 2px 8px; font-size: 18px; line-height: 1.2; }
-}
-@media (max-height: 400px) {
-  #app .engineering-layout .apply-question { grid-template-columns: minmax(0, 1fr); padding: 2px 8px; }
-  #app .engineering-layout .apply-question .apply-picture { display: none; }
-}
-@media (max-height: 520px) { #app .engineering-layout .slot-caption small { display: none; } }
-/* 부품 칸이 정사각형이 아닌 화면(폰 가로)에서도 관 그림이 늘어나지 않게 한다. */
-.engineering-layout .part-diagram .pipe-material { object-fit: contain; }
+.activity-screen:has(.ws-root) .mission-direction .npc-dialogue-voice { margin-left: 8px; }
+.ws-board ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ws-board li { display: flex; align-items: center; gap: 8px; }
+.ws-board li i { width: 22px; height: 22px; border: 3px dashed #8d9a92; border-radius: 50%; }
+.ws-board li .icon { width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: #2f7d4f; color: #fff; stroke-width: 3.4; }
+.ws-board p { margin-top: 4px; }
 
-/* 2026-12-05 I3: 목표 장치(팬·풍차·자동차·코어)가 화면 높이의 1/3 이상 보이게 조립대를 높이고 목표 칸을 넓힌다. */
-@media (orientation: landscape) and (min-height: 600px) {
-  #app .engineering-layout { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
-  #app .engineering-layout .parts-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, clamp(60px, 14dvh, 118px)); }
-  #app .engineering-layout .part-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); gap: 6px; }
-  #app .engineering-layout .assembly-scene { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.6fr); height: min(100%, clamp(144px, 57dvh, 480px)); }
-  .engineering-layout .design-destination.is-raised { grid-template-rows: minmax(0, 1.9fr) minmax(0, 1fr) auto; }
-}
-/* 2026-12-05 I3: 자동차는 풍선 없는 통통한 차체 그림(air-car-body-v1)으로 크게 보이고, 풍선 공급부로 시험하면 지붕 관 끝에 풍선이 달린다. */
-.engineering-layout .target-car { container-type: size; align-items: end; }
-/* 큰 차체에 맞춰 밀려나는 거리를 줄이고(옆 칸을 덮지 않게), 결과 카드는 차 위에 보인다. */
-.engineering-layout .assembly-scene[data-air=recoil] .target-car { animation-name: car-recoil-short; }
-.engineering-layout .target-car.car-moving { animation-name: car-forward-short; }
-@keyframes car-recoil-short { 0%, 100% { transform: translateX(0); } 55% { transform: translateX(-5%); } }
-@keyframes car-forward-short { 0%, 100% { transform: translateX(-3%); } 65% { transform: translateX(6%); } }
-.engineering-layout .test-panel { position: relative; z-index: 2; }
-.engineering-layout .target-car .car-stack { position: relative; display: block; width: min(106cqw, calc(100cqh * 720 / 647)); aspect-ratio: 720 / 647; margin-inline: -3cqw; }
-#app .engineering-layout .target-car .car-art.car-body { width: 100%; height: 100%; aspect-ratio: auto; clip-path: none; translate: none; object-fit: contain; }
-.engineering-layout .target-car .car-balloon { position: absolute; display: none; width: 34%; left: -2%; top: -26%; rotate: -45deg; transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 4px 3px #153e4228); }
-.engineering-layout .target-car.has-balloon .car-balloon { display: block; }
-/* 12-22 2차: 공작소 마지막 의뢰의 설계 기록(작동한 설계를 모은다). */
-.engineering-layout .design-log { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: 20px; background: var(--cream-50, #fffaf0); box-shadow: var(--shadow); }
-.engineering-layout .design-log h3 { margin: 0; font: 700 clamp(20px, 1.6vw, 26px)/1.25 var(--font-display); }
-.engineering-layout .design-stars { color: #e0a21b; letter-spacing: 2px; }
-.engineering-layout .design-log ul { margin: 0; padding-left: 1.2em; font: var(--text-small, 18px)/1.4 var(--font-display); }
-.engineering-layout .design-log p { margin: 0; font: var(--text-small, 18px)/1.35 var(--font-display); }
-.engineering-layout .design-log-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-.engineering-layout .design-log-actions .button { min-height: 52px; }
+.ws-ask, .ws-root > .evidence-slot { position: absolute; z-index: 4; left: calc(var(--safe-x) + var(--safe-w) - min(440px, 46%) - 8px); top: calc(var(--safe-y) + var(--safe-h) / 2); width: min(440px, 46%); transform: translateY(-50%); }
+.ws-ask:not(:empty) { padding: 16px; border: 2px solid #ded4b9; border-radius: 22px; background: #fffdf5; color: #143f43; box-shadow: 0 10px 30px #0b2a3166; }
+.ws-ask h3 { margin: 0 0 10px; font: 700 clamp(20px, 1.7vw, 26px)/1.3 var(--font-display); }
+.ws-ask .choice-group { display: grid; gap: 8px; }
+.ws-ask .choice { min-height: 56px; font-size: clamp(18px, 1.4vw, 22px); }
+.ws-root[data-layout=tall] > :is(.ws-ask, .evidence-slot) { left: calc(var(--safe-x) + var(--safe-w) / 2); top: calc(var(--safe-y) + 8px); width: min(560px, 94%); transform: translateX(-50%); }

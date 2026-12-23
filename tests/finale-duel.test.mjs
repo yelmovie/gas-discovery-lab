@@ -20,6 +20,9 @@ test('hints go retry → clue → halve and never name the answer',()=>{
  const c=DUEL_CLAIMS[0],name=STAGES.find(s=>s.id===c.stage).evidence;
  assert.equal(duelHint(c,1).halve,false);assert.equal(duelHint(c,2).text,c.clue);assert.equal(duelHint(c,3).halve,true);
  for(const n of [1,2,3])assert.ok(!duelHint(c,n).text.includes(name));
+ // 공작소 장치도 부피를 이용하므로 「다른 것을 보여 줘요」라고 하지 않는다. 정답 이름은 여전히 말하지 않는다.
+ const near=DUEL_CLAIMS.find(x=>x.near),said=duelHint(near,1,'engineering').text;
+ assert.match(said,/부피를 이용했어요/);assert.ok(!said.includes(STAGES.find(s=>s.id===near.stage).evidence));assert.notEqual(duelHint(near,1,'flow').text,said);
 });
 
 test('duel result is a new save key: old saves open with none, junk is dropped, replays keep the better run',()=>{

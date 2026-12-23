@@ -6,7 +6,7 @@ import {narration} from './game-voices.js';
 import {CONCEPT_CLIPS,CONCEPT_WORDS,CONCEPT_LABELS,CONCEPT_SECONDS,CUE_SECONDS,cueAt} from './concept-clips.js';
 
 export function conceptFor(stage,task){
- const id=stage.id==='climate'?task.mode:stage.id==='delivery'?({nitrogen:'nitrogen',oxygen:'oxygen',carbon:task.id.endsWith('4')?'extinguisher':'carbon'})[task.gas]:stage.id==='engineering'&&task.target==='car'?'car':stage.id;
+ const id=stage.id==='climate'?task.mode:stage.id==='delivery'?({nitrogen:'nitrogen',oxygen:'oxygen',carbon:task.id.endsWith('4')?'extinguisher':'carbon'})[task.gas]:task.concept||stage.id;
  const clips=CONCEPT_CLIPS;
  return {id,title:clips[id][0],cues:clips[id][1]};
 }

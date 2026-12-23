@@ -1,7 +1,7 @@
 import {emphasizeConcept} from './concept-focus.js';
 import { narration, attachVoice, voiceForText } from './game-voices.js';
 import { voiceLines } from './voice-lines.js';
-import {APP,STAGES,stageById} from './data.js';
+import {APP,STAGES,stageById,recordTitle} from './data.js';
 import {storyScreens,rememberStoryReturn} from './story-screens.js';
 import {TEACHER_SCREENS,teacherControls} from './teacher-dock.js';
 import {store,persist,award,allComplete,completeFinale,resetProgress} from './state.js';
@@ -338,7 +338,7 @@ function showStage(host,stage){
  const actions=host.querySelector('.stage-start');
  actions.append(button(`${finished?'다시 탐구하기':'의뢰 시작'} ${icon('arrow')}`,()=>enter(Math.max(0,nextIndex))));
  if(['flow','engineering'].includes(stage.id))actions.append(missionEntry());
- if(['flow','engineering'].includes(stage.id))for(const kind of ['straight','elbow','blocked'])new Image().src=`/assets/visuals/pipe-${kind}-v1.webp`; // 12-21: 첫 의뢰에서 관 칸이 빈 채로 뜨지 않게 미리 받는다
+ if(stage.id==='flow')for(const kind of ['straight','elbow','blocked'])new Image().src=`/assets/visuals/pipe-${kind}-v1.webp`; // 12-21: 첫 의뢰에서 관 칸이 빈 채로 뜨지 않게 미리 받는다
  const list=host.querySelector('.stage-tasks');
  for(const [index,task] of stage.tasks.entries()){
   const recorded=isRecorded(task),current=index===nextIndex;
@@ -379,8 +379,8 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
  const context={signal:abort.signal,terms:stage.keyTerms,draft:store.save.drafts[task.id],
   playback:spec=>player.configure(spec),nextAction,getPlaybackSpeed:()=>player.speed,
   saveDraft:draft=>{if(completing||context.signal.aborted)return;store.save.drafts[task.id]=draft;persist();},
-  guide:(step,text,newHints)=>{host.dataset.step=step;if(player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},
-  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id),rounds=evidenceRounds(task,details);award(stage,task,summary,rounds.length?{...details,rounds}:details); // 12-22: 무게·부피 증거는 회차별로도 남긴다cue('award',{delay:.95});
+  guide:(step,text,newHints)=>{host.dataset.step=step;if(text!==null&&player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},
+  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id),rounds=evidenceRounds(task,details);award(stage,task,summary,rounds.length?{...details,rounds}:details);/* 12-22: 무게·부피 증거는 회차별로도 남긴다 */cue('award',{delay:.95});
    const finished=completeStage(store.save,stage.id);
    if(finished&&!alreadyComplete&&!store.demo)pendingRestoration.add(stage.id);
    const nextIndex=index<stage.tasks.length-1?index+1:stage.tasks.findIndex(t=>!store.save.evidence[stage.id].some(e=>e.taskId===t.id));
@@ -433,7 +433,7 @@ function showResearch(){
  const recorded=STAGES.filter(stage=>store.save.evidence[stage.id].length);
  const body=html(`<div class="research-book">${recorded.length?recorded.map(stage=>`
   <section><h3>${stage.name}</h3>${store.save.evidence[stage.id].map(entry=>`
-   <details><summary>${stage.tasks.find(task=>task.id===entry.taskId).title}</summary>
+   <details><summary>${recordTitle(stage.tasks.find(task=>task.id===entry.taskId),entry)}</summary>
     <p>${emphasizeConcept(entry.summary,stage.keyTerms)}</p>
     ${entry.firstObservation&&entry.firstObservation.date!==entry.date?`<p>첫 탐구: ${escapeHTML(entry.firstObservation.summary)}</p>`:''}
     ${(rounds=>rounds.length?`<ul class="evidence-rounds" aria-label="회차별 증거">${rounds.map(r=>`<li><b>${r.round}회차</b><span>${escapeHTML(r.label)}</span><span>${escapeHTML(r.value)}</span></li>`).join('')}</ul>`:'')(evidenceRounds(stage.tasks.find(task=>task.id===entry.taskId),entry.details))}
@@ -474,8 +474,10 @@ function showFinale(host){
  function repair(){
   narration.stop();
   const design=store.save.evidence.engineering.find(entry=>entry.taskId==='engineering-4')?.details?.design;
-  const source=design?.source==='pump'?prop('pump','','공기 펌프'):prop('balloon','','풍선');
-  body.innerHTML=`<div class="final-design">${source}${icon('arrow')}${prop('nozzle','','노즐')}${icon('arrow')}<img class="prop" src="/assets/visuals/air-core.webp" alt="중앙 공기 코어"></div>
+  // 12-24: 공작소 4번에서 이은 차례대로 내가 만든 장치를 보여 준다. 예전 기록은 옛 부품 그대로.
+  const made={lift:['ws-vent','온실 창문 장치'],cart:['balloon-car','풍선 자동차'],cannon:['ws-rocket','공기 로켓']},sites=Array.isArray(design?.sites)?design.sites.filter(id=>made[id]):[];
+  const parts=sites.length?sites.map(id=>`<img class="prop" src="/assets/visuals/${made[id][0]}.webp" alt="${made[id][1]}">`):[design?.source==='pump'?prop('pump','','공기 펌프'):prop('balloon','','풍선'),prop('nozzle','','노즐')];
+  body.innerHTML=`<div class="final-design">${parts.join(icon('arrow'))}${icon('arrow')}<img class="prop" src="/assets/visuals/air-core.webp" alt="중앙 공기 코어"></div>
    <div class="air-gauge" role="progressbar" aria-label="코어의 공기" aria-valuenow="0"><i></i></div><div class="final-status" role="status"></div><div class="final-supply"></div>`;
   const gauge=body.querySelector('.air-gauge'),fill=gauge.firstElementChild,status=body.querySelector('.final-status');
   let restored=false;

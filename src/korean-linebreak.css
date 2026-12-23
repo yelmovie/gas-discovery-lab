@@ -28,8 +28,7 @@
 .delivery-layout .facility-copy p,
 #next-action-guide,
 .run-stage .run-predict p,
-.run-stage .run-bag figcaption,
-.engineering-layout .slot-drop-hint {
+.run-stage .run-bag figcaption{
   text-wrap-style: balance;
 }
 

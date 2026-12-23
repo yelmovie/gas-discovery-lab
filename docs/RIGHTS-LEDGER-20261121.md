@@ -213,3 +213,15 @@
 | `test-lime-before-v1.webp`, `test-lime-after-v1.webp` | 같음 | 같음 | 자체 생성, 글자 없음 |
 
 - 음성 3줄(`el-test-ember/bottle/lime.mp3`)은 포포의 기존 ElevenLabs 목소리(eleven_v4)로 만들고 `docs/VOICE-FILL-20261118.json`에 적었다.
+
+## 2026-12-24 공기 공작소 의뢰 4개 새 그림 23장·음성 32줄·개념 영상 1편
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/visuals/ws-bg-launch.webp`, `ws-bg-garden.webp`, `ws-bg-road.webp`, `ws-bg-core.webp`(의뢰별 배경 4장) | Codex 기본 imagegen(GPT 이미지, `gpt-imagegen` 스킬), 그림마다 1장. 참고 그림은 이 프로젝트의 `ending`·`title`·`engineering` 배경 | 2026-12-24. 프롬프트·원본 해시·쓰는 곳 `assets/generated/PROMPT-15-workshop-20261224.txt`, 원본 PNG `asset-bank/original/generated-20261224-workshop/`(Git 제외), 가공 `scripts/workshop-art.cjs`. 내장 임시 원본은 화면 적용을 확인한 뒤 삭제 | 자체 생성, 글자 없음 |
+| `ws-rocket`, `ws-nose`, `ws-launch-base`, `ws-launch-tube`, `ws-island`, `ws-car`, `ws-wheel`, `ws-nozzle`, `ws-depot`, `ws-station`, `ws-part`, `ws-orb`, `ws-lamp`(장치 소품 13장, 모두 `.webp`) | 같음. 참고 그림은 이 프로젝트의 `balloon-car.png`, `air-core.png` | 같음 | 자체 생성, 글자 없음 |
+| `ws-greenhouse.webp`, `ws-roof.webp`(온실과 여닫이 지붕. 한 장에서 나눔) | 같음 | 같음. 분홍 배경을 걷고 오른쪽 지붕을 떼어 냄 | 자체 생성, 글자 없음 |
+| `ws-vent.webp`(엔딩 줄의 풍선 씌운 병) | 새로 만들지 않음. 이 장부에 있는 `empty-bottle-v1.webp`와 `thermal-balloon-v1.webp`를 겹침 | 2026-12-24. `scripts/workshop-art.cjs vent` | 두 그림의 조건을 따름 |
+| `ws-plant-happy.webp`, `ws-plant-hot.webp`, `ws-plant-cold.webp`(화분 3장) | 같음. 시든 화분·언 화분은 앞에서 만든 화분 그림을 참고로 붙임 | 같음 | 자체 생성, 글자 없음 |
+| `audio/voices/el-ws-*.mp3` 27줄, `el-concept-engineering-1~3.mp3`(에어, 같은 이름으로 바꿈), `el-villain-5-1.mp3`·`el-villain-5-3.mp3`(바람 훼방꾼, 같은 이름으로 바꿈) | ElevenLabs `eleven_v4`, 목소리 Klamon·Harry(장부의 `el-*.mp3` 줄과 같은 목소리·요금제) | 2026-12-24. 줄마다 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json` | 자체 대사, 실제 사람 목소리 복제 없음 |
+| `concepts-v2/engineering.*`(공기의 성질로 움직이는 장치) | 자체 모션 그래픽(`films/films.data.mjs`, HyperFrames). 그림은 위 소품과 기존 `air-core`·`thermal-balloon-v1`·`empty-bottle-v1`·`air-gust-v1` | 2026-12-24. 해시 `concepts-v2/manifest.json` | 자체 제작 |

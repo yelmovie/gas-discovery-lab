@@ -10,7 +10,6 @@ test('본 것·결론·근거 고르기: 정답이 보기 셋 안에 있고 글�
 // 12-22 2차(반복 질문 줄이기): 「어떻게 알았나요?」는 시설 첫 의뢰 두 곳에만, 「본 것 고르기」는 핵심 두 곳에만. 배송소 찍기는 직접 시험으로 막는다.
 test('반복 질문은 핵심에만 남고, 배송소 2~4번은 직접 시험한다',()=>{
  assert.deepEqual(tasks.filter(t=>t.askBasis).map(t=>t.id),['weight-1','climate-1']);
- assert.deepEqual(tasks.filter(t=>t.seen).map(t=>t.id),['flow-1','engineering-3']);
+ assert.deepEqual(tasks.filter(t=>t.seen).map(t=>t.id),['flow-1']);
  for(const id of ['delivery-2','delivery-3','delivery-4']){const t=tasks.find(t=>t.id===id);assert.ok(['hold','shake'].includes(t.test?.gesture),id);assert.ok(t.test.seen&&t.test.learn&&t.test.load&&t.test.act,id);}
- assert.ok(tasks.find(t=>t.id==='engineering-4').freeDesign);
 });

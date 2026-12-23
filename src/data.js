@@ -30,11 +30,11 @@ export const STAGES = [
   {id:'delivery-3',test:{art:'bottle',name:'물병 흔들기',load:'이산화 탄소 통을 물병으로 끌어 넣어요.',act:'물병을 좌우로 흔들어요.',gesture:'shake',seen:'물병이 안쪽으로 찌그러졌어요.',learn:'이산화 탄소가 물에 녹아 병 속 기체가 줄었어요.'},title:'탄산음료 공방의 부탁',goal:'톡 쏘는 탄산음료의 기포를 만들 기체를 찾아요.',facility:'탄산음료 공방',prop:'soda',gas:'carbon',reason:'물에 녹는 성질이 있어요.',clue:'탄산음료의 기포는 음료 속에 녹아 있던 기체예요. 물과 관계있는 성질을 찾아봐요.',why:'이산화 탄소가 물에 녹아 있는 탄산음료에서는 뚜껑을 열 때 기포를 볼 수 있어요.'},
   {id:'delivery-4',test:{art:'lime',name:'석회수 시험',load:'이산화 탄소 통을 석회수 병으로 끌어 넣어요.',act:'병을 꾹 눌러 기체를 보내요.',gesture:'hold',seen:'맑던 석회수가 뿌옇게 흐려졌어요.',learn:'이산화 탄소는 석회수를 뿌옇게 만들어요.'},title:'안전 시설의 마지막 부탁',goal:'불을 끄는 일부 소화기에 넣을 기체를 찾아요.',facility:'마을 안전 시설',prop:'toolbox',gas:'carbon',reason:'불이 타는 것을 돕지 않아요.',clue:'불에 대한 성질이 적힌 카드가 두 장 있어요. 불을 끄려는 곳에는 어느 쪽이 맞을까요?',why:'이산화 탄소는 불이 타는 것을 돕지 않아 일부 소화기에 이용돼요. 실제 소화기 사용 실험은 하지 않아요.'}
  ]},
- {id:'engineering',name:'공기 공작소',chapter:'나만의 복구 장치',short:'조립하고 시험해요',npc:'air',color:'teal',evidence:'공기 장치 설계도',badge:'공기 엔지니어',description:'설계는 부품과 연결 방법을 정하는 일이에요. 공기로 움직이는 장치를 만들고 고쳐요.',keyTerms:['공기','공급부','관','노즐','밸브','방향','설계'],bridge:'이제 탐구 증거와 장치로 코어를 복구해요.',reward:'중앙 공기 코어의 연결부가 열려요.',standard:'4과15-04',tasks:[
-  {id:'engineering-1',title:'공기로 작은 팬을 돌려요',goal:'부품을 연결해 팬까지 공기를 보내요.',target:'fan',nozzle:'forward',why:'공기를 모아 관으로 보내면 팬을 움직일 수 있어요.'},
-  {id:'engineering-2',title:'높은 곳의 풍차를 돌려요',goal:'상자 위에 있는 풍차까지 공기를 보내요.',target:'windmill',nozzle:'forward',requireElbow:true,why:'굽은 관이 바람의 방향을 꺾어 높은 곳의 풍차까지 보냈어요. 공기 길은 여러 모양으로 만들 수 있어요.'},
-  {id:'engineering-3',title:'자동차가 나아가게 해요',goal:'공기를 이용해 자동차를 움직이는 장치를 설계해요.',target:'car',requireSource:'balloon',nozzle:'backward',seen:{question:'바람이 뒤로 나가자 자동차는?',options:['앞으로 나아갔어요','뒤로 물러났어요','그대로 서 있었어요'],answer:'앞으로 나아갔어요',retry:'장치를 다시 만들고 자동차가 가는 쪽을 봐요.'},why:'공기가 뒤로 나가면서 풍선 자동차가 앞으로 움직여요.'},
-  {id:'engineering-4',freeDesign:true,title:'중앙 코어의 복구 장치',goal:'공기를 코어 쪽으로 보내는 장치를 완성해요.',target:'core',nozzle:'forward',apply:{question:'공기를 가둔 주머니 위 받침에 무거운 상자를 올리면?',choices:['받침이 조금 내려가요.','받침이 더 올라가요.','받침은 그대로예요.'],answer:'받침이 조금 내려가요.',reasonQuestion:'그렇게 예측한 이유는?',reasons:['누르는 압력이 커지면 공기의 부피가 작아져요.','눌린 공기는 모두 사라져요.','공기에는 무게가 없어요.'],reason:'누르는 압력이 커지면 공기의 부피가 작아져요.',wrongHints:{'눌린 공기는 모두 사라져요.':'입구가 막혀 있어요. 공기가 빠져나갈 곳이 있을까요?','공기에는 무게가 없어요.':'공기를 더 넣었을 때 저울 숫자를 떠올려요.'},retry:'관측소에서 피스톤을 눌렀을 때를 떠올려요.',clue:'상자가 받침을 누르면 공기의 부피는 어떻게 될까요?',half:'피스톤을 누르자 공간이 좁아졌어요. 받침은?'},why:'공기의 이동을 이용한 내 장치로 중앙 코어를 다시 움직일 수 있어요.'}
+ {id:'engineering',name:'공기 공작소',chapter:'나만의 복구 장치',short:'조립하고 시험해요',npc:'air',color:'teal',evidence:'공기 장치 설계도',badge:'공기 엔지니어',description:'설계는 부품과 연결 방법을 정하는 일이에요. 공기로 움직이는 장치를 만들고 고쳐요.',keyTerms:['공기','부피','온도','반대쪽','성질','설계'],bridge:'이제 탐구 증거와 장치로 코어를 복구해요.',reward:'중앙 공기 코어의 연결부가 열려요.',standard:'4과15-04',tasks:[
+  {id:'engineering-1',title:'공기 로켓으로 편지를 보내요',goal:'공기 로켓을 만들어 하늘섬 두 곳에 편지를 보내요.',target:'rocket',concept:'pressure',oldTitle:'공기로 작은 팬을 돌려요',why:'누르면 통 속 공기의 부피가 작아져요. 놓으면 다시 커지면서 로켓을 밀어 올려요.'},
+  {id:'engineering-2',title:'저절로 열리는 온실 창문',goal:'한낮에 열리고 밤에 닫히는 창문을 만들어요.',target:'vent',concept:'temperature',oldTitle:'높은 곳의 풍차를 돌려요',why:'따뜻해지면 병 속 공기의 부피가 커져 창문을 밀어 올려요. 식으면 작아져 창문이 닫혀요.'},
+  {id:'engineering-3',title:'풍선 자동차로 부품을 날라요',goal:'창고에서 부품을 싣고 승강장으로 돌아와요.',target:'car',concept:'car',oldTitle:'자동차가 나아가게 해요',why:'공기가 나가는 쪽과 반대쪽으로 자동차가 움직여요. 공기를 많이 넣을수록 더 멀리 가요.'},
+  {id:'engineering-4',title:'중앙 코어의 복구 장치',goal:'세 장치를 이어 공기 구슬을 코어까지 보내요.',target:'core',concept:'engineering',why:'공기의 성질 세 가지를 이용한 내 장치가 중앙 코어를 다시 움직였어요.'}
  ]}
 ];
 // 무게 재기·조건 바꾸기 결론 뒤 근거(12-12 오후). 오답은 흔한 생각(용기·공기의 양이 바뀌었다, 예상이 그랬다).
@@ -50,5 +50,7 @@ export const STORY = [
  {title:'직접 해 보고, 증거를 모아요',text:'관을 잇고, 무게를 재고, 부피를 비교해요. 다섯 연구시설을 도울 때마다 내 탐구 기록과 배지가 생겨요.',image:'weight',npc:'lumi'},
  {title:'내 장치로 마을을 되살려요',text:'모은 증거와 직접 만든 공기 장치로 중앙 코어를 움직여요. 모험 끝에는 나만의 연구 기록과 인증서가 남아요.',image:'ending',npc:'popo'}
 ];
+// 공기 공작소는 12-24에 의뢰가 바뀌었다. 그 전에 남긴 기록(장치 이름이 없음)은 그때 한 의뢰 이름으로 보여 준다.
+export const recordTitle=(task,entry)=>task.oldTitle&&entry&&!entry.details?.device?task.oldTitle:task.title;
 export function stageById(id){return STAGES.find(s=>s.id===id);}
 export function taskById(id){for(const s of STAGES){const t=s.tasks.find(t=>t.id===id);if(t)return {stage:s,task:t};}return null;}

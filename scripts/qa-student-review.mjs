@@ -7,6 +7,7 @@ import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import {calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
 import {playDash} from './qa-air-dash.mjs';
+import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const URL=process.env.QA_URL||'http://127.0.0.1:4176',OUT=process.env.QA_OUT||'.tmp/review-fix-20261123',KEY='gas-city-adventure-v1';
 await fs.mkdir(OUT,{recursive:true});
@@ -19,7 +20,7 @@ const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
 const checkpoint=async name=>{await context.storageState({path:`${OUT}/student-${name}.json`});};
 const shot=async name=>{await page.screenshot({path:`${OUT}/${name}.png`});};
 const center=async loc=>{await loc.waitFor({state:'visible'});const r=await loc.boundingBox();assert.ok(r);return {x:r.x+r.width/2,y:r.y+r.height/2};};
-async function tap(loc){await loc.waitFor({state:'visible'});await loc.evaluate(el=>{const r=el.getBoundingClientRect();if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});});assert.equal(await loc.isEnabled(),true);await page.waitForTimeout(120);if(await loc.evaluate(el=>el.matches('.choice,.valve-control,.part-card,.direction-control')))await calm(page); // 고르기·밸브는 한 박자 쉬고 누른다(2026-12-12 연타 무시)
+async function tap(loc){await loc.waitFor({state:'visible'});await loc.evaluate(el=>{const r=el.getBoundingClientRect();if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});});assert.equal(await loc.isEnabled(),true);await page.waitForTimeout(120);if(await loc.evaluate(el=>el.matches('.choice')))await calm(page); // 고르기·밸브는 한 박자 쉬고 누른다(2026-12-12 연타 무시)
  let hit=false;for(let i=0;i<30;i++){hit=await loc.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});if(hit)break;await page.waitForTimeout(80);}assert.equal(hit,true,'the physical touch point must hit its target');const p=await center(loc);await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(100);}
 const button=name=>page.getByRole('button',{name,exact:true});
 async function hold(loc,ms){const p=await center(loc);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...p,id:1}]});await page.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(100);}
@@ -74,17 +75,7 @@ async function solve(stage,task,index){
   if(task.test){const rig=page.locator('.gas-test-rig');await drag(page.locator('.gas-test-tank'),rig);await page.locator('.gas-test-rig[data-stage=loaded]').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);
    if(task.test.gesture==='hold')await hold(rig,1400);else{const a=await center(rig);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});for(let i=0;i<16;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(i%2?60:-60),y:a.y,id:1}]});await page.waitForTimeout(30);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
    await page.locator('.gas-test-rig[data-stage=done]').waitFor();await shot(task.id+'-test');}
- }else{
-  const part=id=>page.locator(`.part-card[data-part=${id}]`);
-  await tap(part(index===0||index===3?'balloon':'pump'));await tap(part(index===0?'cap':'straight'));await tap(part('nozzle'));await tap(page.locator('.valve-control'));
-  if(index<=2){assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.valve-control .control-state').textContent(),'밸브 닫기');assert.equal(await page.locator('.assembly-scene.air-running,.assembly-scene.car-air-running').count(),0);await shot(`engineering-${index+1}-failed`);}
-  if(index===0)await tap(part('elbow'));
-  if(index===1)await tap(part('elbow'));
-  if(index===2){await tap(part('balloon'));assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.direction-control'));}
-  if(task.seen)await tap(button(task.seen.answer)); // 12-12 오후부터 1·2번은 장치가 움직인 뒤 본 것 고르기
-  if(task.freeDesign){await page.locator('.design-log').waitFor();await tap(page.getByRole('button',{name:/다른 설계 시험/}));await tap(part('elbow'));await tap(page.locator('.valve-control'));await page.locator('.design-log h3',{hasText:'2가지'}).waitFor();await shot('engineering-4-designs');await tap(page.getByRole('button',{name:/코어에 연결/}));}
-  if(task.apply){await tap(button(task.apply.answer));await tap(button(task.apply.reason));}
- }
+ }else await playWorkshop(page,index,{how:'tap',detour:true,miss:index===0,onStep:name=>name==='failed'?shot(`engineering-${index+1}-failed`):undefined});
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
 }
 // 12-22: 완료 표시 클래스(.pm-finished)가 없어져 마지막 미션 완료는 저장(won)으로 확인한다.

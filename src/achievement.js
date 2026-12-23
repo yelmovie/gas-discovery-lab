@@ -1,5 +1,5 @@
 // 성취 기록(2026-12-01, SCORE-120 2-1절): 의뢰마다 시도 횟수와 쓴 도움 단계만 저장하고, 성취기준별 단계는 저장하지 않고 계산한다.
-import {STAGES,STANDARDS} from './data.js';
+import {STAGES,STANDARDS,recordTitle} from './data.js';
 import {icon} from './icons.js';
 import {DUEL_CLAIMS} from './finale-duel-rules.js';
 // ui.js는 소리·DOM 모듈을 끌어오므로 저장 모듈(state.js)에서 쓰는 이 파일은 따로 이스케이프한다.
@@ -35,8 +35,8 @@ export const helpOf=e=>Math.max(e.hints||0,Math.min(3,(e.tries||1)-1));
 
 export function achievementRows(save){
  return STANDARDS.map(([code,text])=>{
-  const tasks=STAGES.filter(s=>s.standard===code).flatMap(stage=>stage.tasks.map(task=>{const e=save.achievement?.[task.id],done=(save.evidence?.[stage.id]||[]).some(r=>r.taskId===task.id);
-   return {stage:stage.name,id:task.id,title:task.title,done,known:!!e?.runs,tries:e?.tries??null,hints:e?.hints??null,runs:e?.runs??0,help:e?.runs?helpOf(e):null,star:!!e?.runs&&helpOf(e)===0};}));
+  const tasks=STAGES.filter(s=>s.standard===code).flatMap(stage=>stage.tasks.map(task=>{const e=save.achievement?.[task.id],record=(save.evidence?.[stage.id]||[]).find(r=>r.taskId===task.id),done=!!record;
+   return {stage:stage.name,id:task.id,title:recordTitle(task,record),done,known:!!e?.runs,tries:e?.tries??null,hints:e?.hints??null,runs:e?.runs??0,help:e?.runs?helpOf(e):null,star:!!e?.runs&&helpOf(e)===0};}));
   const level=tasks.some(t=>!t.done)?'trying':tasks.some(t=>t.known&&t.help>2)?'helped':tasks.every(t=>t.known)?'solo':'done';
   return {code,text,kid:KID_STANDARDS[code],level,label:LEVELS[level],tasks};
  });

@@ -1,6 +1,7 @@
 const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
+import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES} from '../src/data.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
@@ -62,17 +63,13 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.locator('.gas-card').filter({hasText:'질소'}).click();await p.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');
  }
  const names={nitrogen:'질소',oxygen:'산소',carbon:'이산화 탄소'};await p.locator('.gas-card').filter({hasText:names[task.gas]}).click();await p.getByRole('button',{name:task.reason,exact:true}).click();
- }else{
-  for(const part of [task.requireSource==='balloon'?'풍선 공급부':'손 펌프',task.requireElbow?'굽은 관':'일자 관','노즐'])await p.locator('.part-card').filter({hasText:part}).click();
-  if(task.nozzle==='backward')await p.locator('.direction-control').click();await p.locator('.valve-control').click();
-  if(task.apply){await p.getByRole('button',{name:task.apply.answer,exact:true}).click();await p.getByRole('button',{name:task.apply.reason,exact:true}).click();}
- }
+ }else await playWorkshop(p,i);
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
  assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');
  assert.equal(await p.evaluate(async id=>Boolean((await import('/src/state.js')).store.save.drafts[id]),task.id),false,'A replay must start with a new draft');
  assert.equal(await p.locator('.discovery-result').evaluate(el=>el===document.activeElement),true);
  await p.keyboard.press('Tab');assert.equal(await p.locator('.completed-actions .primary').evaluate(el=>el===document.activeElement),true);
- if(i===3)await voice('reward-'+stage.id);
+ if(i===stage.tasks.length-1)await voice('reward-'+stage.id);
  if(i===0){await p.locator('.activity-host').evaluate(async el=>{await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));});await p.screenshot({path:`.tmp/qa/result-${stage.id}.png`,animations:'disabled'});}
  if(process.env.QA_SKIP_VIDEO!=='1'){
  await p.getByRole('button',{name:'개념 영상 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
@@ -87,7 +84,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  }
  const count=await p.evaluate(async id=>(await import('/src/state.js')).store.save.evidence[id].length,stage.id);assert.equal(count,i+1);
  await p.locator('.completed-actions .primary').click();
- assert.equal(new URL(p.url()).hash,i<3?`#stage/${stage.id}/${i+1}`:'#map');console.log('Completed',task.id);
+ assert.equal(new URL(p.url()).hash,i<stage.tasks.length-1?`#stage/${stage.id}/${i+1}`:'#map');console.log('Completed',task.id);
 }
 // Finale and certificate are checked through the real completion flow.
 await p.goto(QA+'/#map');await p.locator('.map-companion').click();await voice('map-next-core');await p.goto(QA+'/#finale');await voice('finale-ready');assert.equal(await p.locator('.begin-repair').isVisible(),true,'All five evidence popups are optional');

@@ -1,0 +1,119 @@
+기체 도시 대작전 · 공기 공작소 의뢰 4개 새 그림 프롬프트 (2026-12-24)
+도구: Codex 기본 imagegen(GPT 이미지), `gpt-imagegen` 스킬. 그림마다 1장(bg-road는 첫 시도가 저장되지 않아 한 번 더 부름). 참고 그림(-i)은 모두 이 프로젝트의 것: 물건은 `asset-bank/original/balloon-car.png`·`air-core.png`, 배경은 `ending`·`title`·`engineering` 그림, 시든·언 화분은 방금 만든 plant-happy.png.
+까닭: 공기 공작소 의뢰를 손으로 만지는 공기 장치 네 가지로 바꾸면서 옆에서 본 한 화면(배경·땅·장치)이 필요했다(사용자 2026-12-24 「스테이지 전체 개선해줘」).
+가공: `scripts/workshop-art.cjs`가 여백을 자르고 줄여 `public/assets/visuals/ws-*.webp`로 만든다(원본은 그대로 둔다). 원본은 `asset-bank/original/generated-20261224-workshop/`(Git 제외).
+
+[물건 공통 문장] Style: match the reference images exactly: polished 3D-painted children's game asset, smooth glossy surfaces, deep teal, warm cream and brass metal, soft studio light from the upper left, crisp clean silhouette. STRICT SIDE VIEW, orthographic like a technical elevation drawing, absolutely no perspective, no three-quarter angle. One single object only, centered, completely visible with a small margin, filling most of the frame. Transparent background, no ground, no cast shadow, no text, no letters, no numbers, no logo, no people, no animals.
+[배경 공통 문장] Style: match the reference image: bright polished painted fantasy sky-city look, teal domes, cream stone, brass trims, lush green, crisp daylight. Wide landscape image 3:2. STRICT SIDE VIEW like a 2D side-scrolling game: the floor is seen exactly from the side, its top edge is one perfectly straight horizontal line from the left edge to the right edge. No people, no animals, no text, no letters, no logo, no machines in the foreground.
+
+[bg-launch] 의뢰 1 배경
+원본 asset-bank/original/generated-20261224-workshop/bg-launch.png (1536×1024, SHA-256 70ba42cae80bef9af795f82c37948ded1b362b60684af3a206154fcf1b716aa8)
+화면용 public/assets/visuals/ws-bg-launch.webp (1536×1024, SHA-256 fb4904b98c5a3e58b74c6485aaac17dcae0f72736d58b15df97b7523bca32a65)
+Background for launching an air rocket. A flat stone-and-brass launch terrace runs across the bottom, its straight top edge at 80 percent of the image height; the terrace front face below it has simple cream stone panels and brass lines. Above: a huge open bright blue sky with soft white cumulus clouds, and only very small, very distant hazy floating islands and teal domed towers near the horizon just above the terrace edge. The whole center and upper sky stay open and uncluttered for gameplay. [배경 공통 문장]
+
+[rocket] 의뢰 1 로켓 몸통(민무늬 줄만 눌러 키를 줄임)
+원본 asset-bank/original/generated-20261224-workshop/rocket.png (1024×1536, SHA-256 fe4377441f4bf2bb3781809155de1847969d4695f221f335a27af12c13379065)
+화면용 public/assets/visuals/ws-rocket.webp (150×320, SHA-256 796322deb368b33ee58d1002e6398f8bd91c357d5c18a044cf9dce99d192dfc2)
+The body tube of an air-powered toy rocket standing exactly vertical, WITHOUT any nose cone: the top end is a flat cut open hollow tube with a brass rim. Cream tube, two teal bands, one small round brass window in the middle, three teal fins at the bottom (left fin, right fin, one front fin), the bottom end is open too. Tall narrow object. [물건 공통 문장]
+
+[nose] 의뢰 1 고깔
+원본 asset-bank/original/generated-20261224-workshop/nose.png (1254×1254, SHA-256 4fb8323cc4d073a6063a02465ea6bfbc3d882b0f9f33eff055110d6bbc5d1e47)
+화면용 public/assets/visuals/ws-nose.webp (150×167, SHA-256 d237f9ca302bb4befb58fa86e89a83c1737f38c05153253f8063ed2ef5766c6d)
+Only the nose cone of a toy rocket, pointing straight up: a smooth glossy coral-red cone with a flat brass collar ring at its base. [물건 공통 문장]
+
+[launch-base] 의뢰 1 발사대
+원본 asset-bank/original/generated-20261224-workshop/launch-base.png (1774×887, SHA-256 72be90a79b3a036beac41260e5e2f571424bdf3f8dd86bbaec5e4a941d1c1b35)
+화면용 public/assets/visuals/ws-launch-base.webp (460×223, SHA-256 0d60796861cd55955d6f61dcbef97d20174d6216affdb008b191ad29bd831291)
+The lower stand of an air rocket launcher, with no barrel on it: a heavy wide teal trapezoid foot with brass bolts and a cream side plate rising to one large round brass pivot wheel hub at the top center; on the lower LEFT side a short brass hose connector pipe sticks out horizontally to the left. [물건 공통 문장]
+
+[launch-tube] 의뢰 1 발사관
+원본 asset-bank/original/generated-20261224-workshop/launch-tube.png (2172×724, SHA-256 2599d8ae39f7bce8699bd1d2dae67bbd90c8aba71569a5638f5a38b440358334)
+화면용 public/assets/visuals/ws-launch-tube.webp (480×98, SHA-256 70581fa866263d331cfe00b43c116f0ce1bfb419cc0127fda2b1bef3f341eaf0)
+One straight launch barrel lying perfectly horizontal, about six times longer than thick: cream metal tube with two teal bands, a thick brass ring at the open RIGHT end, and a round brass end cap at the LEFT end. [물건 공통 문장]
+
+[island] 의뢰 1 떠 있는 섬
+원본 asset-bank/original/generated-20261224-workshop/island.png (1774×887, SHA-256 744162d126f934625c969c95ac34221c8019101d5c4c9bf585d8bd1e224e35ed)
+화면용 public/assets/visuals/ws-island.webp (640×288, SHA-256 795fca202423cd3bb75b030091886d9d10586a9dceae273f141a76a04b2ac640)
+One small floating sky island seen exactly from the side: a wide, perfectly flat grassy top edge, a low round cream-and-brass landing pad covering the middle two thirds of the flat top, a tiny teal flag at the far right end and one small round bush at the far left end; under the grass the brown and grey rock tapers down to a rounded point with a few hanging roots. [물건 공통 문장]
+
+[car] 의뢰 3 자동차 몸체
+원본 asset-bank/original/generated-20261224-workshop/car.png (2172×724, SHA-256 6d5df12e22127ab431c7dc2b7fb7210c44cb4903656a4f6cbecd30f779c0396a)
+화면용 public/assets/visuals/ws-car.webp (640×155, SHA-256 4aac7f9339736d401b8e5569f883539c96e53574e962a24345daf2bc0a89b30c)
+The chassis of a small balloon-powered toy cargo car facing RIGHT, WITHOUT any wheels and without any balloon: long flat cream body, teal front bumper and round brass headlight at the RIGHT end, two empty teal wheel arches (one near each end), a shallow open cargo tray in the front half, and a short brass post with a round brass socket standing on the deck above the REAR (left) wheel arch. [물건 공통 문장]
+
+[wheel] 의뢰 3 바퀴, 의뢰 4 수레 바퀴
+원본 asset-bank/original/generated-20261224-workshop/wheel.png (1254×1254, SHA-256 14b3423ce982299bc66a8682d49057f70cd9afc11744630025cd52237c2e9ed2)
+화면용 public/assets/visuals/ws-wheel.webp (180×180, SHA-256 61c2f1092ddd2fbec285494a2b2cfb9815f0d664dc6b17393befabf773abf3c8)
+One single toy car wheel seen exactly face-on from the side, a perfect circle: dark teal rubber tire, brass rim with five brass spokes and a cream center cap. [물건 공통 문장]
+
+[nozzle] 의뢰 3·4 돌아가는 관
+원본 asset-bank/original/generated-20261224-workshop/nozzle.png (2172×724, SHA-256 b1e826a0ffb3868a3963bf320cb1cc3078d019a8a286451c1c96afef786459f8)
+화면용 public/assets/visuals/ws-nozzle.webp (300×71, SHA-256 bd34bea9482d983796530ee1dbfd7e7fcf0d5fc9fdf03d86cf7a84c632f198f3)
+One short air nozzle pipe lying perfectly horizontal: the narrow open brass mouth points LEFT, the cream and teal body widens to the right and ends in a round brass ball joint at the RIGHT end. [물건 공통 문장]
+
+[bg-road] 의뢰 3 배경
+원본 asset-bank/original/generated-20261224-workshop/bg-road.png (1536×1024, SHA-256 20cb0e3e730af93e7ffdc9b764b3fb89ff184b6bc5d5d8b655e5b877539d061b)
+화면용 public/assets/visuals/ws-bg-road.webp (1536×1024, SHA-256 adf4531b76a5eff6b10cd5f44363dab63544e45d4c8d163dd4a02a1f586ce7cb)
+Background for a balloon car track. A flat smooth cream road deck on a stone sky bridge runs across the bottom, its straight top edge at 78 percent of the image height; below it the bridge side has arches and brass rails. Behind: a calm sky-city park with low green trees, distant teal domes and white clouds, all soft and slightly hazy so foreground objects stand out. [배경 공통 문장]
+
+[depot] 의뢰 3 부품 창고
+원본 asset-bank/original/generated-20261224-workshop/depot.png (1774×887, SHA-256 0485413f86397b894e238f5ec78cea256f0e570d335c48ee46dc0bf37f65f22b)
+화면용 public/assets/visuals/ws-depot.webp (640×310, SHA-256 ffccf64468506baa3c7e8fee19ccd56f7907ba47e5372b9db0565b1c8235b428)
+A small cargo warehouse building front seen exactly from the side: cream walls, teal curved roof with brass edge, one very wide open dark doorway in the middle at ground level, a small brass crane arm on the roof. Flat bottom. [물건 공통 문장]
+
+[station] 의뢰 3 승강장
+원본 asset-bank/original/generated-20261224-workshop/station.png (1536×1024, SHA-256 3f8e6c4e85d22dcc1556e21c619abed0d7e6643eef57727f4bebe9a977ad0d31)
+화면용 public/assets/visuals/ws-station.webp (560×374, SHA-256 01089b0e45419a1f5eb7eb0d4156d69131a26c664038d144ea638579e94bd160)
+A small open train-stop shelter seen exactly from the side: two cream posts with brass feet holding a teal curved roof with a small round brass clock without numbers, a low wooden bench, open in the middle. Flat bottom. [물건 공통 문장]
+
+[part] 의뢰 3 코어 부품
+원본 asset-bank/original/generated-20261224-workshop/part.png (1254×1254, SHA-256 de9cb3aba5b1c6e1e69aa5e17c65950fc8f15f2b4468477409da4db8d4a639ee)
+화면용 public/assets/visuals/ws-part.webp (220×224, SHA-256 cdfdfd2ab9f640992bff9ca094b5a876cdb5458160f572c46c433900f39bce47)
+A glowing machine core part: a bright sky-blue glass sphere held in a sturdy brass and teal square frame with rounded corners. [물건 공통 문장]
+
+[bg-garden] 의뢰 2 배경
+원본 asset-bank/original/generated-20261224-workshop/bg-garden.png (1536×1024, SHA-256 132e0720d4ab409306b182d1a7b3932687cca037b34fda1a6fe088057c406d28)
+화면용 public/assets/visuals/ws-bg-garden.webp (1536×1024, SHA-256 0c8d20799aaa06da3bc493a36008887bad7799d75078e234018723d6057ebf63)
+Background for a garden with a greenhouse to be placed in the middle. A flat lawn with a straight stone garden edge runs across the bottom, its straight top edge at 80 percent of the image height; below it is a cream stone retaining wall with brown soil. Behind: low hedges, gentle green hills, a few far teal domed towers, and a very large clear pale blue sky taking the upper 60 percent, with only a few thin clouds and no sun. The center stays simple and uncluttered. [배경 공통 문장]
+
+[greenhouse] 의뢰 2 온실(분홍 배경을 걷고, 오른쪽 지붕을 떼어 여닫이 창 ws-roof.webp로 따로 저장)
+원본 asset-bank/original/generated-20261224-workshop/greenhouse.png (1312×1199, SHA-256 a9d5e316c7a9bfb4e2410d8789a7879c221512febd1eac0959ab042072d6b377)
+화면용 public/assets/visuals/ws-greenhouse.webp (964×1012, SHA-256 3e00e83149298a4cad52ce1fbc173b20b7cbbe0e246f727df8f32aa1b725b02c)
+A small garden greenhouse seen exactly from its front gable end, perfectly symmetrical flat elevation: a slim cream-painted frame with teal corner joints and brass bolts, a low teal base wall, two vertical side posts, and a pointed roof made of two straight slopes (about 35 degrees). It is completely empty inside. Every glass pane AND the whole background around the greenhouse are filled with one flat solid pure magenta color (#FF00FF) for chroma keying, no gradients and no reflections on the magenta. No door, no plants, no text, no people. Style: match the reference images: polished 3D-painted children's game asset, glossy teal, cream, brass. Strict orthographic front view.
+
+[plant-happy] 의뢰 2 화분(알맞음)
+원본 asset-bank/original/generated-20261224-workshop/plant-happy.png (1216×1293, SHA-256 c49673ba7649a41030622da3ab04022f1a5193dea1b2c02742b87389de746807)
+화면용 public/assets/visuals/ws-plant-happy.webp (260×314, SHA-256 3c4c0e5866cb659941af9ed695712f5a12466aa1f91a5ed510e833b6befaad6f)
+A healthy happy potted plant in a round cream pot with a teal band: lush bright green leaves standing up and two open coral-pink flowers. [물건 공통 문장]
+
+[plant-hot] 의뢰 2 화분(더움)
+원본 asset-bank/original/generated-20261224-workshop/plant-hot.png (1216×1294, SHA-256 360b7132699f5021a7a6871423022b829b1bfbd1148287061b0916236e1d6877)
+화면용 public/assets/visuals/ws-plant-hot.webp (300×364, SHA-256 16a96c6ecb54438d2039e3acc1c0cc32559d5aaa8edc4480951ef06b24ebf9ab)
+The same potted plant as the reference, same pot, same size and position, but wilted from heat: stems bend down over the rim of the pot, leaves droop and look dull yellow-green, flowers hang down closed. Nothing else changes. Strict side view. Transparent background, no text, no face.
+
+[plant-cold] 의뢰 2 화분(추움)
+원본 asset-bank/original/generated-20261224-workshop/plant-cold.png (1216×1294, SHA-256 e19351570cf607515bc84a1871563171b4c66fabf1af177eb6c9d5afe5c3df1b)
+화면용 public/assets/visuals/ws-plant-cold.webp (260×409, SHA-256 a467c1444eb6067458597ee160e205d89c65964dad40b8faf545dc2211067ea8)
+The same potted plant as the reference, same pot, same size and position, but too cold at night: leaves are curled tightly inward and tinted pale blue-green, with light white frost on the leaf edges and on the pot rim, flowers closed into buds. Nothing else changes. Strict side view. Transparent background, no text, no face.
+
+[bg-core] 의뢰 4 배경
+원본 asset-bank/original/generated-20261224-workshop/bg-core.png (1536×1024, SHA-256 fc21ed6cac65d90ae01eee60db3e70546ae990888058dac173e04c5a5b35870d)
+화면용 public/assets/visuals/ws-bg-core.webp (1536×1024, SHA-256 d8f34bfbe6dcbbda9b4993fd658468d894e6de06612cefdd6d85a4be35a21e4c)
+Background for the central air core hall. A flat polished cream and teal floor runs across the bottom, its straight top edge at 86 percent of the image height. Behind: a tall calm interior wall of the sky-city machine hall with large soft arched windows showing blue sky, faint teal panels and thin brass pipes, low contrast and slightly dim so foreground objects stand out clearly. The center stays simple and uncluttered. [배경 공통 문장]
+
+[orb] 의뢰 4 구슬
+원본 asset-bank/original/generated-20261224-workshop/orb.png (1254×1254, SHA-256 530f8472fd307e97fc1d0ab23c4d7c136ff4eb4559d8dc6378b49cc9317fabad)
+화면용 public/assets/visuals/ws-orb.webp (140×134, SHA-256 577461bfa6f7fda9a294edba20f205d5ed38e562c74a5ab63271b79a11484fba)
+One perfect glass ball filled with softly swirling bright sky-blue and white air, one thin brass ring around its middle. [물건 공통 문장]
+
+[lamp] 의뢰 4 병을 데우는 등
+원본 asset-bank/original/generated-20261224-workshop/lamp.png (1254×1254, SHA-256 435988e08ec9de81c8a8fb9c941ba41ac87043462efaec3c2f9306c054babb1e)
+화면용 public/assets/visuals/ws-lamp.webp (240×257, SHA-256 76212e9376f491cf37cf30c63b3c9af9255cbaae6aeb1c31d8458b7c44a99475)
+A small heat lamp on a short brass stand with a flat teal foot: a cream dome shade facing UP with a warm glowing orange coil inside. [물건 공통 문장]
+
+[roof] 온실 원본에서 떼어 낸 지붕: public/assets/visuals/ws-roof.webp (434×54, SHA-256 48717bfc9be8f0afd6fa0baa359d5d3f979da670c108422a8c6366bc379b7932)
+
+[vent] 엔딩 줄의 「온실 창문 장치」: 새로 만들지 않고 이미 있는 empty-bottle-v1.webp와 thermal-balloon-v1.webp를 겹쳤다(scripts/workshop-art.cjs vent).
+화면용 public/assets/visuals/ws-vent.webp (131×320, SHA-256 f6c9a47bd32fc021b58df95f25a0d223152a2ce394522db9773b7f2d8ec52865)
+
+내장 임시 원본은 화면 적용을 확인한 뒤 `gpt-image.sh -c`로 지웠다.

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {APP,STAGES} from '../src/data.js';
-import {PIPE_PATTERNS,tracePipe,createPipePuzzle,massFor,compareMeasurements,volumeFor,validVolumePair,validateDelivery,validateDevice,isStageOpen,completeStage,teacherRoute} from '../src/model.js';
+import {APP,STAGES,recordTitle} from '../src/data.js';
+import {PIPE_PATTERNS,tracePipe,createPipePuzzle,massFor,compareMeasurements,volumeFor,validVolumePair,validateDelivery,isStageOpen,completeStage,teacherRoute} from '../src/model.js';
 import {freshSave,validateSave,loadSave} from '../src/state.js';
 import {validateMap,findPath,canStand,lineClear,movePoint,distance} from '../src/navigation.js';
 const packageInfo=JSON.parse(await fs.readFile(new URL('../package.json',import.meta.url),'utf8'));
@@ -13,7 +13,6 @@ for(let index=0;index<4;index++)test(`pipe route ${index+1}: solved path reaches
 test('weight comparison needs valid same-container records, changed air and correct order',()=>{const task=STAGES[1].tasks[0];const a={jar:'same',tare:1,valid:true,air:3,mass:massFor(3)},b={...a,air:5,mass:massFor(5)};assert.equal(compareMeasurements(a,b,task).ok,true);assert.equal(compareMeasurements({...a,valid:false},b,task).ok,false);assert.equal(compareMeasurements(a,{...b,jar:'other'},task).ok,false);assert.equal(compareMeasurements(a,{...b,tare:2},task).ok,false);assert.equal(compareMeasurements(a,a,task).ok,false);assert.equal(compareMeasurements(b,a,task).ok,false);assert.equal(compareMeasurements(b,a,STAGES[1].tasks[1]).ok,true);});
 test('volume models keep temperature and pressure directions distinct',()=>{assert.ok(volumeFor('temperature',0)<volumeFor('temperature',1));assert.ok(volumeFor('temperature',2)>volumeFor('temperature',1));assert.ok(volumeFor('pressure',0)>volumeFor('pressure',1));assert.ok(volumeFor('pressure',2)<volumeFor('pressure',1));for(const t of STAGES[2].tasks){assert.equal(validVolumePair([{condition:t.target}],t),false);assert.equal(validVolumePair([{condition:1},{condition:t.target}],t),true);}});
 test('gas delivery requires a matching gas AND reason, including two CO2 uses',()=>{for(const t of STAGES[3].tasks){assert.equal(validateDelivery(t.gas,t.reason,t).ok,true);assert.equal(validateDelivery('wrong',t.reason,t).ok,false);assert.equal(validateDelivery(t.gas,'wrong',t).ok,false);}});
-test('device admits alternative valid designs and detects closed paths / wrong nozzle',()=>{for(const task of STAGES[4].tasks){const design={source:'balloon',pipe:task.requireElbow?'elbow':'straight',nozzle:true,direction:task.nozzle,valve:true};assert.equal(validateDevice(design,task).ok,true);assert.equal(validateDevice({...design,source:'pump'},task).ok,task.target!=='car');assert.equal(validateDevice({...design,pipe:'cap'},task).ok,false);assert.equal(validateDevice({...design,valve:false},task).ok,false);assert.equal(validateDevice({...design,direction:task.nozzle==='forward'?'backward':'forward'},task).ok,false);}});
 test('admin access does not create evidence or normal completion',()=>{const save=freshSave();assert.equal(isStageOpen(save,1),false);save.settings.adminUnlockAll=true;for(let i=0;i<5;i++)assert.equal(isStageOpen(save,i),true);assert.equal(completeStage(save,'engineering'),false);assert.ok(STAGES.every(s=>save.evidence[s.id].length===0));save.settings.adminUnlockAll=false;assert.equal(isStageOpen(save,4),false);});
 test('save validation de-duplicates evidence and rejects forged final completion',()=>{const save=freshSave();save.evidence.flow=[{taskId:'flow-1',summary:'ok'},{taskId:'flow-1',summary:'duplicate'},{taskId:'nonsense',summary:'fake'}];save.finaleCompleted=true;const clean=validateSave(save);assert.equal(clean.evidence.flow.length,1);assert.equal(clean.finaleCompleted,false);assert.throws(()=>validateSave({version:3}));});
 test('unreadable storage has a recovery message and does not overwrite the original',()=>{let writes=0;const result=loadSave({getItem:()=>'{broken',setItem:()=>writes++});assert.ok(result.problem);assert.equal(writes,0);});
@@ -33,7 +32,6 @@ test('flow: the conclusion is stated after the last fan result, not at the entra
 test('every facility intro has a recording with exactly the words on screen',()=>{for(const stage of STAGES)assert.ok(voiceLines.some(line=>line.text===stage.description),stage.id);});
 test('flow-2 asks for one prediction and its first layout has a single stopping cell to compare with',()=>{const task=STAGES[0].tasks[1];assert.equal(task.predict,true);assert.equal(STAGES[0].tasks.filter(t=>t.predict).length,1);const result=tracePipe(createPipePuzzle(task.pattern));assert.equal(result.ok,false);assert.ok(Number.isInteger(result.stop)&&result.stop>=0&&result.stop<9);});
 test('wrong answers point back to an observation that has a recording',()=>{for(const task of STAGES[2].tasks.filter(t=>!t.runStage)){assert.ok(task.retry);assert.ok(voiceLines.some(line=>line.text===task.retry),task.id);}});
-test('+1 transfer: one gas property predicts a new device, with a reason and a retry observation',()=>{const tasks=STAGES.flatMap(s=>s.tasks).filter(t=>t.apply);assert.deepEqual(tasks.map(t=>t.id),['engineering-4']);const a=tasks[0].apply;assert.ok(a.choices.includes(a.answer)&&a.choices.length>=2);assert.ok(a.reasons.includes(a.reason)&&a.reasons.length>=3);assert.equal(new Set([...a.choices,...a.reasons]).size,a.choices.length+a.reasons.length);assert.ok(a.question&&a.reasonQuestion&&a.retry);assert.ok(a.reason.includes('압력')&&a.reason.includes('부피'));});
 import {CONTENT_REVIEW,STANDARDS as REVIEW_STANDARDS} from '../src/data.js';
 test('content carries review metadata and every stage standard is a listed code',()=>{assert.equal(typeof CONTENT_REVIEW.needsReview,'boolean');assert.ok(CONTENT_REVIEW.sources.length>0);const codes=new Set(REVIEW_STANDARDS.map(s=>s[0]));for(const stage of STAGES)assert.ok(codes.has(stage.standard),stage.id);});
 // 2026-12-01 세부 활동 고도화
@@ -46,13 +44,12 @@ test('delivery: the reason is one of the two properties on the chosen gas card, 
 test('climate: each task ends with an everyday example (picture) and hints in three steps that never state the choice',()=>{
  for(const t of STAGES[2].tasks){assert.ok(t.example&&t.exampleAlt,t.id);assert.ok(t.choices.includes(t.answer),t.id);for(const hint of [t.retry,t.clue,t.half].filter(Boolean))assert.ok(!hint.includes(t.answer),t.id);assert.ok(t.half,t.id);assert.ok(t.half.endsWith('?'),t.id+' 마지막 힌트는 답을 잇지 않고 묻는다');if(!t.runStage)assert.ok(t.clue,t.id);}
 });
-test('engineering-4 apply and predictions: hints go from where to look to a half-worked answer; weight 1·2 and flow 2 predict first',()=>{
- const a=STAGES[4].tasks[3].apply;for(const hint of [a.retry,a.clue,a.half]){assert.ok(hint);assert.ok(!hint.includes(a.answer));}
+test('weight 1·2 predict first',()=>{
  assert.deepEqual(STAGES[1].tasks.filter(t=>t.predict).map(t=>t.id),['weight-1','weight-2']);
 });
 // 2026-12-02 마무리: 첫 오답은 고른 보기마다 다른 안내(정답을 말하지 않음)
 test('every wrong option of a 3-option question has its own first hint that never states the answer',()=>{
- const asks=[];for(const t of STAGES.flatMap(s=>s.tasks)){if(t.choices?.length>2)asks.push([t.id,t.choices,t.answer,t.wrongHints]);if(t.apply)asks.push([t.id+'-reason',t.apply.reasons,t.apply.reason,t.apply.wrongHints]);}
+ const asks=[];for(const t of STAGES.flatMap(s=>s.tasks)){if(t.choices?.length>2)asks.push([t.id,t.choices,t.answer,t.wrongHints]);}
  assert.ok(asks.length>=3);
  for(const [id,options,answer,hints] of asks){const wrong=options.filter(o=>o!==answer);assert.deepEqual(Object.keys(hints||{}).sort(),wrong.sort(),id);assert.equal(new Set(Object.values(hints)).size,wrong.length,id);for(const h of Object.values(hints))assert.ok(!h.includes(answer),id);}
 });
@@ -77,6 +74,24 @@ test('evidenceRounds reads weight and volume evidence as separate numbered round
  assert.deepEqual(evidenceRounds(c4,{mode:'pressure',records:[{condition:1},{condition:0}]}).map(r=>r.label),['산 아래 · 보통 압력','산꼭대기 · 낮은 압력']);
  for(const bad of [null,{},{records:[{condition:1}]},{before:{mass:'x'},after:{}}])assert.deepEqual(evidenceRounds(c1,bad),[]);
  assert.deepEqual(evidenceRounds(STAGES[0].tasks[0],{path:[0,1],records:[]}),[]);
+});
+// 2026-12-24 공기 공작소: 장치를 시험한 차례마다 무엇을 바꾸었고 어떻게 되었는지 남긴다.
+test('evidenceRounds reads what each air device did, numbered by the trial it happened in',()=>{
+ const [rocket,vent,car,core]=STAGES[4].tasks,read=(task,details)=>evidenceRounds(task,details).map(r=>[r.round,r.label,r.value]);
+ assert.deepEqual(read(rocket,{device:'rocket',trials:5,shots:[{island:'near',cells:5,angle:60,trial:5},{island:'far',cells:4,angle:58,trial:3}]}),[[3,'포포의 섬','공기를 4칸까지 누르고 58도로 쏘았어요'],[5,'루미의 섬','공기를 5칸까지 누르고 60도로 쏘았어요']]);
+ assert.deepEqual(read(vent,{device:'vent',tries:[{n:1,bottle:'S',rod:17,noon:false},{n:2,bottle:'L',rod:12,noon:true,night:true}]}),[[1,'작은 병 · 밀대 17cm','한낮에 덜 열렸어요'],[2,'큰 병 · 밀대 12cm','한낮에 열리고 밤에 닫혔어요']]);
+ assert.deepEqual(read(vent,{device:'vent',tries:[{n:1,bottle:'M',rod:15,noon:true,night:false}]}),[[1,'중간 병 · 밀대 15cm','한낮에 열리고 밤에도 열려 있었어요']]);
+ assert.deepEqual(read(car,{device:'car',runs:[{n:2,air:3,out:'front',moved:0},{n:3,air:3,out:'left',moved:7}]}),[[2,'공기 3칸 · 우리 쪽','자동차가 움직이지 않았어요'],[3,'공기 3칸 · 왼쪽','자동차가 오른쪽으로 7칸 갔어요']]);
+ assert.deepEqual(read(core,{device:'core',trials:4,design:{sites:['lift','cart','cannon']}}),[[4,'구슬이 코어에 닿은 차례','풍선 승강기 → 바람 수레 → 공기 대포']]);
+ // 망가진 기록은 빈 목록이다(연구 가방이 멈추지 않는다)
+ for(const [task,device] of [[rocket,'rocket'],[vent,'vent'],[car,'car'],[core,'core'],[core,'없는 장치']])for(const rest of [{},{shots:7,tries:'x',runs:null,design:{sites:3}},{shots:[null],tries:[null],runs:[null],design:null}])assert.deepEqual(evidenceRounds(task,{device,...rest}),[],device);
+});
+test('a record made before the workshop was rebuilt keeps the name of the task that was really done',()=>{
+ const [first,,,core]=STAGES[4].tasks;
+ assert.equal(recordTitle(first,{taskId:first.id,details:{design:{source:'pump'}}}),'공기로 작은 팬을 돌려요');
+ assert.equal(recordTitle(first,{taskId:first.id,details:{device:'rocket'}}),first.title);
+ assert.equal(recordTitle(first,null),first.title);assert.equal(recordTitle(core,{details:{design:{}}}),core.title);
+ assert.equal(recordTitle(STAGES[0].tasks[0],{details:{}}),STAGES[0].tasks[0].title);
 });
 test('an old save without rounds loads unchanged, and evidence that carries rounds survives validation',()=>{
  const save=freshSave(),details={before:{mass:150.24,air:3},after:{mass:150.32,air:4},delta:.08};

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
 import {calm,pick,seenAnswer,classicDash} from './qa-pace.mjs';
+import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=process.cwd(),out='.tmp/qa/playback';await fs.mkdir(out,{recursive:true});
 const b=await chromium.launch({channel:'chrome',headless:true,args:[`--disk-cache-dir=${root}/.tmp/browser/playback-cache`,'--disable-crash-reporter']});
@@ -20,17 +21,10 @@ try{
 for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
  const t=s.tasks[i];await open(s.id,i);const before=await draft(t);
  if(s.id==='engineering'){
-  await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await draft(t)).design.source,null,'Automatic replay must not choose parts');
-  for(const part of [t.requireSource==='balloon'?'balloon':'pump',t.requireElbow?'elbow':'straight','nozzle'])await p.locator(`[data-part=${part}]`).tap();
-  if(t.nozzle==='backward'){
-   await play();await settled();assert.equal((await draft(t)).design.direction,'forward','Replay cannot choose the correct nozzle direction');assert.equal(await p.locator('.discovery-result').count(),0);
-   await p.locator('.direction-control').tap();
-  }else{await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing cannot open the valve');}
-  // 자동재생은 연결을 보여 주기만 하고, 밸브는 학생이 직접 연다(2026-11-16).
-  await calm(p);await p.locator('.valve-control').tap();
-  // 새 장치 예측 문제도 자동재생이 대신 풀지 않는다(2026-11-30).
-  if(t.seen){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer what was seen');await pick(p,t.seen.answer,'tap');} // 12-12 오후부터 1·2번
-  if(t.apply){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay cannot answer the transfer question');assert.equal(await p.locator('.evidence-slot .choice[aria-pressed=true]').count(),0);await pick(p,t.apply.answer,'tap');await pick(p,t.apply.reason,'tap');}
+  // 12-24: 자동재생은 손짓만 보여 준다. 만든 장치는 남기지만 목표를 이루거나 물음·이름표를 대신 고르지 않는다.
+  const goals=()=>p.locator('.ws-board .is-done').count(),watch=async()=>{await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never finishes a device');};
+  await watch();assert.equal(await goals(),0,'Replay never reaches a goal');
+  await playWorkshop(p,i,{how:'tap',onStep:async name=>{if(name!=='question')return;const was=await goals();await watch();assert.equal(await goals(),was);if(i<3)assert.equal(await p.locator('.ws-ask .choice').count(),3,'Replay never answers the question');}});
   await p.locator('.discovery-result').waitFor();
  }else{
   await play();
@@ -42,7 +36,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    await p.locator('.record-button').tap();
    // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 묻는다. 자동재생은 고르지 않는다.
    await p.locator('.weight-transfer .choice-group').waitFor();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers what was seen');assert.equal(await p.locator('.weight-transfer .choice[aria-pressed=true]').count(),0);await pick(p,seenAnswer(s.id,t),'tap');
-   if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await pick(p,t.answer,'tap');}await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the basis');if(t.askBasis)await pick(p,WEIGHT_BASIS.answer,'tap');await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
+   if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await pick(p,t.answer,'tap');}if(t.askBasis){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the basis');await pick(p,WEIGHT_BASIS.answer,'tap');}await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
   }else{
    await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await evidence(t)).date,'before','Observing cannot award a correct answer');
    const after=await draft(t);
@@ -56,7 +50,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    }
    if(s.id==='delivery'){
     assert.equal(after.selected,null);assert.equal(after.reason,null);assert.deepEqual(after.read,[]);assert.equal(await p.locator('.is-observing').count(),0);
-    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await pick(p,t.reason,'tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the basis');if(t.test){await p.locator('.gas-test-tank').click({force:true});for(let n=0;n<4;n++)await p.locator('.gas-test-rig').press('Enter');}await p.locator('.discovery-result').waitFor();
+    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await pick(p,t.reason,'tap');if(t.test){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never runs the tank test');await p.locator('.gas-test-tank').click({force:true});for(let n=0;n<4;n++)await p.locator('.gas-test-rig').press('Enter');}await p.locator('.discovery-result').waitFor();
    }
   }
  }

@@ -440,19 +440,19 @@ export const voiceLines = [
   {
     "id": "concept-engineering-1",
     "speaker": "에어",
-    "text": "공급부와 관, 노즐을 차례로 연결해요.",
+    "text": "눌린 공기는 다시 커지면서 구슬을 밀어내요.",
     "src": "/assets/audio/voices/el-concept-engineering-1.mp3"
   },
   {
     "id": "concept-engineering-2",
     "speaker": "에어",
-    "text": "밸브를 열면 공기가 이어진 길을 따라 나가요.",
+    "text": "공기가 나가면 수레는 반대쪽으로 움직여요.",
     "src": "/assets/audio/voices/el-concept-engineering-2.mp3"
   },
   {
     "id": "concept-engineering-3",
     "speaker": "에어",
-    "text": "공기가 목표 장치를 밀어요. 방향을 바꾸어 다시 시험할 수 있어요.",
+    "text": "공기를 데우면 부피가 커져 구슬을 들어 올려요.",
     "src": "/assets/audio/voices/el-concept-engineering-3.mp3"
   },
   {
@@ -656,7 +656,7 @@ export const voiceLines = [
   {
     "id": "villain-5-1",
     "speaker": "바람 훼방꾼",
-    "text": "노즐 방향까지 맞춰 네 장치를 돌렸어? 내 바람은 옆으로 새는데!",
+    "text": "관 방향까지 맞춰 장치 넷을 움직였어? 내 바람은 옆으로 새는데!",
     "src": "/assets/audio/voices/el-villain-5-1.mp3"
   },
   {
@@ -668,7 +668,7 @@ export const voiceLines = [
   {
     "id": "villain-5-3",
     "speaker": "바람 훼방꾼",
-    "text": "푸슉! 비껴 둔 노즐이 돌아갔어!",
+    "text": "푸슉! 비껴 둔 관이 돌아갔어!",
     "src": "/assets/audio/voices/el-villain-5-3.mp3"
   },
   {
@@ -712,5 +712,167 @@ export const voiceLines = [
     "speaker": "에어",
     "text": "바람에 밀려 바람개비가 돌아갔어요. 공기는 이동하며 물체를 밀 수 있어요.",
     "src": "/assets/audio/voices/el-dash-wind.mp3"
+  },
+  {
+    "id": "ws-rocket-build",
+    "speaker": "에어",
+    "text": "호스와 고깔을 끼워 공기 로켓을 완성해요.",
+    "src": "/assets/audio/voices/el-ws-rocket-build.mp3"
+  },
+  {
+    "id": "ws-rocket-shoot",
+    "speaker": "에어",
+    "text": "발사관을 겨누고, 손잡이를 꾹 눌렀다 놓아요.",
+    "src": "/assets/audio/voices/el-ws-rocket-shoot.mp3"
+  },
+  {
+    "id": "ws-rocket-leak",
+    "speaker": "에어",
+    "text": "호스 끝으로 공기가 새서 눌러도 모이지 않아요.",
+    "src": "/assets/audio/voices/el-ws-rocket-leak.mp3"
+  },
+  {
+    "id": "ws-rocket-nose",
+    "speaker": "에어",
+    "text": "로켓 앞이 뚫려 공기가 빠져나갔어요.",
+    "src": "/assets/audio/voices/el-ws-rocket-nose.mp3"
+  },
+  {
+    "id": "ws-rocket-near",
+    "speaker": "에어",
+    "text": "루미가 편지를 받았어요! 이제 포포의 섬이에요.",
+    "src": "/assets/audio/voices/el-ws-rocket-near.mp3"
+  },
+  {
+    "id": "ws-rocket-far",
+    "speaker": "에어",
+    "text": "포포가 편지를 받았어요! 이제 루미의 섬이에요.",
+    "src": "/assets/audio/voices/el-ws-rocket-far.mp3"
+  },
+  {
+    "id": "ws-rocket-both",
+    "speaker": "에어",
+    "text": "편지를 모두 보냈어요!",
+    "src": "/assets/audio/voices/el-ws-rocket-both.mp3"
+  },
+  {
+    "id": "ws-vent-bottle",
+    "speaker": "에어",
+    "text": "병을 하나 골라 온실 받침대에 놓아요.",
+    "src": "/assets/audio/voices/el-ws-vent-bottle.mp3"
+  },
+  {
+    "id": "ws-vent-balloon",
+    "speaker": "에어",
+    "text": "풍선으로 병 입구를 막아요.",
+    "src": "/assets/audio/voices/el-ws-vent-balloon.mp3"
+  },
+  {
+    "id": "ws-vent-sun",
+    "speaker": "에어",
+    "text": "해를 끌어 한낮과 밤에 창문을 살펴봐요.",
+    "src": "/assets/audio/voices/el-ws-vent-sun.mp3"
+  },
+  {
+    "id": "ws-vent-loose",
+    "speaker": "에어",
+    "text": "병 입구가 열려 있어 공기가 빠져나가요.",
+    "src": "/assets/audio/voices/el-ws-vent-loose.mp3"
+  },
+  {
+    "id": "ws-vent-gap",
+    "speaker": "에어",
+    "text": "풍선이 밀대에 닿지 않아 창문이 안 열려요.",
+    "src": "/assets/audio/voices/el-ws-vent-gap.mp3"
+  },
+  {
+    "id": "ws-vent-cold",
+    "speaker": "에어",
+    "text": "밤인데 창문이 열려 있어 식물이 추워요.",
+    "src": "/assets/audio/voices/el-ws-vent-cold.mp3"
+  },
+  {
+    "id": "ws-vent-noon",
+    "speaker": "에어",
+    "text": "한낮에 창문이 열려 시원해요!",
+    "src": "/assets/audio/voices/el-ws-vent-noon.mp3"
+  },
+  {
+    "id": "ws-vent-night",
+    "speaker": "에어",
+    "text": "밤에 창문이 닫혀 따뜻해요!",
+    "src": "/assets/audio/voices/el-ws-vent-night.mp3"
+  },
+  {
+    "id": "ws-vent-auto",
+    "speaker": "에어",
+    "text": "아무도 안 만져도 저절로 열리고 닫혀요!",
+    "src": "/assets/audio/voices/el-ws-vent-auto.mp3"
+  },
+  {
+    "id": "ws-car-blow",
+    "speaker": "에어",
+    "text": "풍선을 꾹 눌러 공기를 불어 넣어요.",
+    "src": "/assets/audio/voices/el-ws-car-blow.mp3"
+  },
+  {
+    "id": "ws-car-turn",
+    "speaker": "에어",
+    "text": "관을 돌려 공기가 나갈 쪽을 정해요.",
+    "src": "/assets/audio/voices/el-ws-car-turn.mp3"
+  },
+  {
+    "id": "ws-car-pull",
+    "speaker": "에어",
+    "text": "마개를 뽑아 자동차를 움직여요.",
+    "src": "/assets/audio/voices/el-ws-car-pull.mp3"
+  },
+  {
+    "id": "ws-car-front",
+    "speaker": "에어",
+    "text": "공기가 우리 쪽으로 나와 바퀴가 구르지 않았어요.",
+    "src": "/assets/audio/voices/el-ws-car-front.mp3"
+  },
+  {
+    "id": "ws-car-away",
+    "speaker": "에어",
+    "text": "공기가 나간 쪽과 자동차가 간 쪽을 비교해 봐요.",
+    "src": "/assets/audio/voices/el-ws-car-away.mp3"
+  },
+  {
+    "id": "ws-car-loaded",
+    "speaker": "에어",
+    "text": "부품을 실었어요! 이제 승강장으로 돌아가요.",
+    "src": "/assets/audio/voices/el-ws-car-loaded.mp3"
+  },
+  {
+    "id": "ws-car-home",
+    "speaker": "에어",
+    "text": "부품을 승강장까지 날랐어요!",
+    "src": "/assets/audio/voices/el-ws-car-home.mp3"
+  },
+  {
+    "id": "ws-chain-place",
+    "speaker": "에어",
+    "text": "장치 셋을 빈자리에 하나씩 놓아요.",
+    "src": "/assets/audio/voices/el-ws-chain-place.mp3"
+  },
+  {
+    "id": "ws-chain-test",
+    "speaker": "에어",
+    "text": "장치를 맞추고, 빗장을 뽑아 시험해요.",
+    "src": "/assets/audio/voices/el-ws-chain-test.mp3"
+  },
+  {
+    "id": "ws-chain-core",
+    "speaker": "에어",
+    "text": "구슬이 코어에 닿았어요! 코어가 다시 돌아요.",
+    "src": "/assets/audio/voices/el-ws-chain-core.mp3"
+  },
+  {
+    "id": "ws-chain-card",
+    "speaker": "에어",
+    "text": "장치마다 이용한 공기의 성질을 붙여요.",
+    "src": "/assets/audio/voices/el-ws-chain-card.mp3"
   }
 ];

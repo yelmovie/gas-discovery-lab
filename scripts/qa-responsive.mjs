@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import {calm,pick,predictFirst,seenAnswer,classicDash} from './qa-pace.mjs';
+import {playWorkshop} from './qa-workshop.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 // 3D 산길로 먼저 열리는 의뢰는 「기존 방식으로 하기」로 바꿔 기존 조작을 검사한다(3D 경로는 qa-run-stage.mjs).
@@ -42,6 +43,7 @@ function audit(){
       if(/auto|scroll/.test(s.overflowY)&&a.scrollHeight>a.clientHeight+2)scrollY=true;
       if(!scrollX&&/hidden|clip/.test(s.overflowX)&&(r.left<b.left-2||r.right>b.right+2))return a.className;
       if(!scrollY&&/hidden|clip/.test(s.overflowY)&&(r.top<b.top-2||r.bottom>b.bottom+2))return a.className;
+      if(a.classList.contains('ws-root'))break; // 공작소 장면은 화면 전체를 덮어 바깥 칸(.activity-host)에 잘리지 않는다(12-24)
     }
     return '';
   };
@@ -55,7 +57,7 @@ function audit(){
     const r=el.getBoundingClientRect();
     const clipping=permanentlyClipped(el,r);if(clipping)add('clipped-control',el,String(clipping));
     if(r.width<43||r.height<43)add('small-touch-target',el,`${Math.round(r.width)}×${Math.round(r.height)}`);
-    if(el.matches('.pipe-cell,[data-action="add"],[data-action="remove"],.condition-slider,.part-card,.gas-card,.scale-jar,[role="slider"]')&&(r.width<48||r.height<48))add('small-repeated-touch-target',el,`${Math.round(r.width)}×${Math.round(r.height)}`);
+    if(el.matches('.pipe-cell,[data-action="add"],[data-action="remove"],.condition-slider,.ws-spot,.gas-card,.scale-jar,[role="slider"]')&&(r.width<48||r.height<48))add('small-repeated-touch-target',el,`${Math.round(r.width)}×${Math.round(r.height)}`);
     if(!inView(r)){
       let reachable=false;
       for(let a=el.parentElement;a;a=a.parentElement){const s=getComputedStyle(a);if(/auto|scroll/.test(s.overflowY)&&a.scrollHeight>a.clientHeight+2)reachable=true;}
@@ -78,15 +80,17 @@ function audit(){
       if(r.left<parent.left-2||r.right>parent.right+2)add('text-outside-label',el,node.textContent.trim().slice(0,45));
       const clipping=permanentlyClipped(el,r);if(clipping)add('clipped-text',el,String(clipping));
       const button=el.closest('button');
-      if(button)for(const art of button.querySelectorAll('.icon,.radio-dot,.prop,.part-diagram')){
+      if(button)for(const art of button.querySelectorAll('.icon,.radio-dot,.prop')){
         const a=art.getBoundingClientRect();
         if(Math.min(r.right,a.right)-Math.max(r.left,a.left)>2&&Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top)>2)add('icon-text-overlap',button,art.className?.baseVal??art.className);
       }
       if(!inView(r)||clipped(el,r))continue;
       const size=parseFloat(getComputedStyle(el).fontSize),min=innerWidth>=1600?18:14;
       if(size<min)add('small-text',el,`${size}px`);
-      const x=r.x+r.width/2,y=r.y+r.height/2,top=document.elementFromPoint(x,y);
-      if(top&&!el.contains(top)&&!top.contains(el))add('covered-text',el,top.className?.baseVal??top.className);
+      // 손가락이 지나가게 둔 글(pointer-events:none)은 잠깐 눌리게 해 놓고 맨 위에 그려졌는지 본다. 공작소의 만지는 자리(.ws-spot)는 투명하다(12-24).
+      const pass=getComputedStyle(el).pointerEvents==='none';if(pass)el.style.pointerEvents='auto';
+      const x=r.x+r.width/2,y=r.y+r.height/2,top=document.elementFromPoint(x,y);if(pass)el.style.pointerEvents='';
+      if(top&&!el.contains(top)&&!top.contains(el)&&!top.matches('.ws-spot'))add('covered-text',el,top.className?.baseVal??top.className);
       // Pointer-transparent save notices are still visually opaque.
       const status=document.querySelector('.save-status');
       if(status){const a=status.getBoundingClientRect();if(Math.min(r.right,a.right)-Math.max(r.left,a.left)>2&&Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top)>2)add('covered-text',el,'save-status');}
@@ -118,6 +122,7 @@ for(const [width,height] of viewports){
       await page.locator(`${content}:not([data-qa-old])`).first().waitFor();
     }
     await page.locator('.activity-screen,.stage-screen,.finale-screen').waitFor();
+    if(await page.locator('.ws-root').count())await page.locator('.ws-root.is-ready').waitFor(); // 공기 공작소는 첫 장면을 그린 뒤에 자리가 잡힌다(12-24)
     // 활동 화면은 모듈을 늦게 불러와 그림이 뒤늦게 붙는다. 그림이 다 올 때까지 기다린 뒤 검사한다.
     await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:20000}).catch(()=>{});
     await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(x=>x.decode().catch(()=>{})));});
@@ -158,8 +163,8 @@ for(const [width,height] of viewports){
           // 바람은 처음부터 흐르고, 길이 이어지면 바로 완료된다(2026-11-16).
           if(task.predict)await page.locator('.pipe-cell').first().click();
           for(let j=0;j<9;j++)for(let k=0;k<(solution[j]-cells[j].rotation+4)%4;k++){const cell=page.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}
-          // 2026-12-12: 팬이 돈 뒤 본 것(1~3번), 생활 속 예(4번)를 골라야 끝난다.
-          await page.locator('.evidence-slot .choice-group').waitFor();await check(null,task.seen?'seen-question':'transfer-question',true);await pick(page,task.seen?task.seen.answer:task.answer);
+          // 팬이 돈 뒤 본 것(1번), 생활 속 예(4번)를 골라야 끝난다. 2·3번은 물음 없이 끝난다(12-22 2차).
+          if(task.seen||task.transfer){await page.locator('.evidence-slot .choice-group').waitFor();await check(null,task.seen?'seen-question':'transfer-question',true);await pick(page,task.seen?task.seen.answer:task.answer);}
         }else if(stage.id==='weight'){
           for(const action of ['level','zero']){const b=page.locator(`[data-action=${action}]`);if(await b.isEnabled())await b.click();}
           // 용기를 올리면 처음 무게가 자동으로 기록된다(2026-11-16).
@@ -178,15 +183,7 @@ for(const [width,height] of viewports){
           await page.locator(`.gas-card[data-gas=${task.gas}]`).click();
           if(task.id==='delivery-4')await page.locator('.facility-request').click(); // 4번은 살펴본 뒤 공급관에 넣어야 실린다(2026-11-21부터)
           await pick(page,task.reason);if(task.test){await page.locator('.gas-test-tank').click({force:true});await check(null,'gas-test',true);for(let n=0;n<4;n++)await page.locator('.gas-test-rig').press('Enter');} // 12-12 오후 근거
-        }else{
-          for(const part of [task.requireSource==='balloon'?'balloon':'pump',task.requireElbow?'elbow':'straight','nozzle'])await page.locator(`[data-part=${part}]`).click();
-          if(task.nozzle==='backward')await page.locator('.direction-control').click();
-          await check(null,'assembled',i===0);
-          // 밸브를 여는 순간 시험된다(2026-11-16).
-          await calm(page);await page.locator('.valve-control').click();
-          if(task.seen){await check(null,'seen-question',true);await pick(page,task.seen.answer);} // 12-12 오후부터 1·2번
-          if(task.apply){await check(null,'apply-question',true);await pick(page,task.apply.answer);await pick(page,task.apply.reason);}
-        }
+        }else await playWorkshop(page,i,{onStep:name=>check(null,name,name==='question'||i===0)});
         await page.locator('.discovery-result').waitFor();
         await check(null,'complete',i===0);
         // Auto-scroll the actual next action to prove it can be reached, then

@@ -26,7 +26,7 @@ export function mountFinaleDuel(body,{signal,onDone}){
    if(signal.aborted||b.disabled)return;
    if(record.id!==claim.stage){
     misses++;wrong++;b.disabled=true;b.classList.add('is-ruled-out');
-    const hint=duelHint(claim,wrong);
+    const hint=duelHint(claim,wrong,record.id);
     if(hint.halve){const rest=[...options.children].filter(x=>!x.disabled&&x.dataset.stage!==claim.stage);for(const x of rest.slice(1)){x.disabled=true;x.classList.add('is-ruled-out');}}
     feedback.textContent=hint.text;announce(hint.text);sound('retry');return;
    }

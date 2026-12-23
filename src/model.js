@@ -43,9 +43,20 @@ export function tracePipe(cells){
 export function flowExits(cells,path){const exits=new Map();let enter=3;for(const cell of path){const exit=ports(cells[cell].type,cells[cell].rotation).find(d=>d!==enter);exits.set(cell,exit);enter=(exit+2)%4;}return exits;}
 // 회차별 증거(2026-12-22): 무게는 넣기(빼기) 전·후, 부피는 처음 조건·바꾼 조건을 잰 순서대로 1회차·2회차…로 읽는다.
 // 옛 저장의 증거도 같은 모양(before/after, records)이라 고치지 않고 그대로 읽힌다.
+// 공기 공작소(2026-12-24)는 장치를 시험한 차례가 회차다: 무엇을 바꾸었고(label) 어떻게 되었는지(value).
+const BOTTLES={S:'작은 병',M:'중간 병',L:'큰 병'},SIDES={left:'왼쪽',right:'오른쪽',front:'우리 쪽'},DEVICES={lift:'풍선 승강기',cannon:'공기 대포',cart:'바람 수레'};
+const list=value=>Array.isArray(value)?value.filter(v=>v&&typeof v==='object'):[],turnOf=(n,i)=>Number.isInteger(n)&&n>0?n:i+1;
+const ventSeen=({noon,night})=>noon===undefined?`밤에 ${night?'닫혔어요':'열려 있었어요'}`:noon?night===undefined?'한낮에 열렸어요':night?'한낮에 열리고 밤에 닫혔어요':'한낮에 열리고 밤에도 열려 있었어요':`한낮에 덜 열${night===undefined?'렸어요':night?'리고 밤에 닫혔어요':'리고 밤에도 열려 있었어요'}`;
+const DEVICE_ROUNDS={
+ rocket:d=>list(d.shots).map((s,i)=>({round:turnOf(s.trial,i),label:s.island==='far'?'포포의 섬':'루미의 섬',value:`공기를 ${s.cells}칸까지 누르고 ${s.angle}도로 쏘았어요`})).sort((a,b)=>a.round-b.round),
+ vent:d=>list(d.tries).map((t,i)=>({round:turnOf(t.n,i),label:`${BOTTLES[t.bottle]} · 밀대 ${t.rod}cm`,value:ventSeen(t)})),
+ car:d=>list(d.runs).map((r,i)=>({round:turnOf(r.n,i),label:`공기 ${r.air}칸 · ${SIDES[r.out]}`,value:r.moved?`자동차가 ${r.moved>0?'오른쪽':'왼쪽'}으로 ${Math.abs(r.moved)}칸 갔어요`:'자동차가 움직이지 않았어요'})),
+ core:d=>Array.isArray(d.design?.sites)?[{round:turnOf(d.trials,0),label:'구슬이 코어에 닿은 차례',value:d.design.sites.map(id=>DEVICES[id]).join(' → ')}]:[]
+};
 const CONDITION_LABELS={temperature:['차가운 곳','보통 온도','따뜻한 곳'],pressure:['낮은 압력','보통 압력','높은 압력']};
 export function evidenceRounds(task,details){
  if(!task||!details||typeof details!=='object')return [];
+ if(details.device)return DEVICE_ROUNDS[details.device]?.(details)||[];
  const {before,after}=details;
  if(Number.isFinite(before?.mass)&&Number.isFinite(after?.mass)){
   const round=(record,fallback)=>Number.isInteger(record.round)&&record.round>0?record.round:fallback,value=record=>`${record.mass.toFixed(2)} g · 공기 ${record.air}칸`;
@@ -70,16 +81,6 @@ export function compareMeasurements(a,b,task){
 export function volumeFor(mode,condition){return mode==='temperature'?[.72,1,1.3][condition]:[1.35,1,.66][condition];}
 export function validVolumePair(records,task){const baseline=task.baseline??1;return baseline!==task.target&&Array.isArray(records)&&records.some(r=>r.condition===baseline)&&records.some(r=>r.condition===task.target);}
 export function validateDelivery(gas,reason,task){if(gas!==task.gas)return {ok:false,kind:'gas'};if(reason!==task.reason)return {ok:false,kind:'reason'};return {ok:true};}
-export function validateDevice(design,task){
- if(!['balloon','pump'].includes(design.source))return {ok:false,kind:'source',message:'공기를 보낼 공급부를 골라요.'};
- if(task.requireSource&&design.source!==task.requireSource)return {ok:false,kind:'source',message:'공급부 칸을 살펴봐요. 지금 부품이 공기를 보내는 방식과 의뢰의 조건을 비교해요.'};
- if(!['straight','elbow'].includes(design.pipe))return {ok:false,kind:'pipe',message:'관 그림에서 양끝을 따라가 봐요. 입구에서 출구까지 이어지는지 확인해요.'};
- if(task.requireElbow&&design.pipe!=='elbow')return {ok:false,kind:'route',message:'관 칸의 양끝과 의뢰 그림의 길을 비교해요. 어디에서 방향이 바뀌는지 살펴봐요.'};
- if(!design.nozzle)return {ok:false,kind:'nozzle',message:'공기가 나갈 노즐을 연결해요.'};
- if(design.direction!==task.nozzle)return {ok:false,kind:'direction',message:'시험 그림에서 바람이 나간 방향과 장치가 움직이길 바라는 방향을 비교해요. 방향 버튼을 누르면 바로 다시 시험돼요.'};
- if(!design.valve)return {ok:false,kind:'valve',message:'밸브가 닫혀 있어요. 공기 길을 열어 주세요.'};
- return {ok:true};
-}
 export function completeStage(save,id){const stage=STAGES.find(s=>s.id===id);if(!stage)return false;const ids=new Set((save.evidence?.[id]||[]).map(e=>e.taskId));return stage.tasks.every(t=>ids.has(t.id));}
 export function isStageOpen(save,index){if(!Number.isInteger(index)||index<0||index>=STAGES.length)return false;return save.settings?.adminUnlockAll===true||index===0||completeStage(save,STAGES[index-1].id);}
 // Teacher shortcuts: map → (facility intro → 4 tasks) × 5 → finale, one flat path.

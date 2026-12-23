@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES,GASES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,classicDash} from './qa-pace.mjs';
+import {playWorkshop} from './qa-workshop.mjs';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
@@ -33,7 +34,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
   if(!task.prepared){await p.locator('[data-action=level]').click();await p.locator('[data-action=zero]').click();await drag('.scale-jar','.scale-scene');}
   const measure=async()=>{for(let n=0;n<task.minDelta;n++)await p.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();await p.locator('.record-button').click();};
   // 2026-12-12: 틀리면 나중 기록이 지워지고, 공기를 직접 다시 바꿔 재야 같은 질문이 열린다.
-  const redo=async()=>{await p.locator('.weight-transfer').waitFor({state:'hidden'});assert.equal(await p.locator('.measurement-card').count(),1,'틀리면 처음 기록만 남는다');assert.equal(await p.locator('.record-button').isEnabled(),true);await measure();};
+  const redo=async()=>{await p.locator('.weight-transfer').waitFor({state:'hidden'});await p.locator('.activity-host.is-reviewing').waitFor({state:'detached'});/* 12-22 2차: 지우기 전 기록을 1.3초 더 보여 준다 */assert.equal(await p.locator('.measurement-card').count(),1,'틀리면 처음 기록만 남는다');assert.equal(await p.locator('.record-button').isEnabled(),true);await measure();};
   await predictFirst(p,stage.id,task);await measure();
   // 다시 잰 것만으로는 끝나지 않는다. 먼저 저울에서 본 것을 고른다(1번은 틀려 보고 다시 잰다).
   await p.locator('.weight-transfer .choice-group').waitFor();assert.equal(await p.locator('.discovery-result').count(),0,'본 것을 고르기 전에는 완료되지 않는다');
@@ -41,14 +42,14 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,seenAnswer(stage.id,task));
   // 4번 생활 속 예(2026-12-01): 틀려도 정답을 말하지 않는다.
   // 12-12 오후: 1~3번도 본 것 뒤에 결론·근거를 하나 더 고른다. 틀리면 다시 재고 본 것부터 다시 묻는다(4번에서 틀려 본다).
-  if(task.transfer){assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');if(i===3){await pick(p,task.choices.find(x=>x!==task.answer));assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await redo();await pick(p,seenAnswer(stage.id,task));}await pick(p,task.answer);}
+  if(task.transfer){assert.equal(await p.locator('.discovery-result').count(),0,'질문에 답하기 전에는 완료되지 않는다');if(i===stage.tasks.length-1){await pick(p,task.choices.find(x=>x!==task.answer));assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await redo();await pick(p,seenAnswer(stage.id,task));}await pick(p,task.answer);}
   // 12-12 오후: 결론 뒤 「어떻게 알았나요?」(근거). 2번에서 틀려 보면 다시 재고 본 것부터 다시 묻는다.
-  assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');if(task.askBasis){await pick(p,WEIGHT_BASIS.options.find(x=>x!==WEIGHT_BASIS.answer));await redo();await pick(p,seenAnswer(stage.id,task));await pick(p,task.answer);await pick(p,WEIGHT_BASIS.answer);} // 12-22 2차: 근거는 첫 의뢰에만
+  if(task.askBasis){assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');await pick(p,WEIGHT_BASIS.options.find(x=>x!==WEIGHT_BASIS.answer));await redo();await pick(p,seenAnswer(stage.id,task));await pick(p,task.answer);await pick(p,WEIGHT_BASIS.answer);} // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='climate'){
   if(task.runStage)await classicScreen(p);
   const observe=async()=>{if(task.runStage){await p.locator('.mountain-stations [data-station="summit"]').click();await p.locator('.mountain-record').click();}else{await p.locator('.condition-slider').fill(String(task.target));await p.locator('.condition-slider').dispatchEvent('change');}};
   // 2026-12-12: 틀리면 바꾼 뒤 기록이 지워지고, 직접 다시 바꿔 기록해야 같은 질문이 열린다.
-  const redo=async()=>{await p.locator('.transfer-slot').waitFor({state:'hidden'});assert.equal(await p.locator('.discovery-result').count(),0);await observe();};
+  const redo=async()=>{await p.locator('.transfer-slot').waitFor({state:'hidden'});await p.locator('.activity-host.is-reviewing').waitFor({state:'detached'});assert.equal(await p.locator('.discovery-result').count(),0);await observe();};
   if(task.runStage)await pick(p,'더 부풀어요');else await predictFirst(p,stage.id,task);
   await observe();await bounds(task.id+'-question');
   // 먼저 본 것을 고른다(1·4번은 틀려 보고 다시 실험한다). 이어서 생활 속 새 상황(3번은 틀려 본다).
@@ -57,7 +58,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,seenAnswer(stage.id,task));assert.equal(await p.locator('.discovery-result').count(),0,'본 것만 골라서는 끝나지 않는다');assert.equal(await p.locator('.transfer-slot .choice').count(),3,'새 상황 보기 셋');
   if(i===2){await pick(p,task.choices.find(x=>x!==task.answer));assert.equal((await p.locator('.mission-direction').textContent()).includes(task.answer),false,'오답 안내가 정답을 말하지 않는다');await redo();await pick(p,seenAnswer(stage.id,task));} // 다시 한 뒤에는 본 것부터 다시 묻는다
   await pick(p,task.answer);
-  assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');if(task.askBasis)await pick(p,CLIMATE_BASIS.answer); // 12-22 2차: 근거는 첫 의뢰에만
+  if(task.askBasis){assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');await pick(p,CLIMATE_BASIS.answer);} // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='delivery'){
   const names={nitrogen:'질소',oxygen:'산소',carbon:'이산화 탄소'};const card=p.locator('.gas-card').filter({hasText:names[task.gas]});if(task.id==='delivery-4'){await card.click();assert.equal(await p.locator('.reason-slot .choice[aria-pressed=true]').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'4번은 눌러서는 실리지 않고 살펴보기만');await drag(`.gas-card[data-gas="${task.gas}"]`,'.facility-request');await p.locator('.gas-card.selected').waitFor();}else await card.click();
   // 2026-12-12: 틀리면 실은 기체가 내려지고, 기체 통을 다시 눌러야 보기가 열린다(2번에서 틀려 본다).
@@ -65,17 +66,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,task.reason);
   // 12-22 2차: 근거 고르기 대신 2~4번은 직접 시험(키보드로 시험대 조작).
   if(task.test){await p.locator('.gas-test-tank').click({force:true});for(let n=0;n<4;n++)await p.locator('.gas-test-rig').press('Enter');}
- }else{
-  const build=async()=>{for(const part of [task.requireSource==='balloon'?'풍선 공급부':'손 펌프',task.requireElbow?'굽은 관':'일자 관','노즐'])await p.locator('.part-card').filter({hasText:part}).click();
-  if(task.nozzle==='backward')await p.locator('.direction-control').click();};await build();
-  // 2026-12-12: 급히 이어 누른 밸브는 받지 않는다. 한 박자 쉬고 누르면 시험된다.
-  if(i===0){await p.locator('.valve-control').click();assert.equal(await p.locator('.valve-control').getAttribute('aria-pressed'),'false','연타로 누른 밸브는 열리지 않는다');assert.equal(await p.locator('.mission-direction').textContent(),'천천히 하나씩 눌러 봐요.','천천히 누르라고 알린다');}
-  await calm(p);await p.locator('.valve-control').click();
-  // 12-12 오후: 틀리면 장치가 풀린다. 직접 다시 조립하고 밸브를 열어야 첫 질문부터 다시 열린다.
-  const reopen=async()=>{assert.equal(await p.locator('.discovery-result').count(),0);assert.equal(await p.locator('.valve-control').getAttribute('aria-pressed'),'false','틀리면 밸브가 닫힌다');assert.equal(await p.evaluate(async id=>(await import('/src/state.js')).store.save.drafts[id]?.design?.source??null,task.id),null,'틀리면 부품이 비워진다');await build();await calm(p);await p.locator('.valve-control').click();};
-  if(task.seen){assert.equal(await p.locator('.discovery-result').count(),0,'본 것을 고르기 전에는 완료되지 않는다');if(i===0){await pick(p,task.seen.options.find(x=>x!==task.seen.answer));await reopen();}await pick(p,task.seen.answer);}
-  if(task.apply){assert.equal(await p.locator('.discovery-result').count(),0,'장치가 움직여도 예측·이유를 고르기 전에는 완료되지 않는다');await pick(p,task.apply.choices.find(x=>x!==task.apply.answer));await reopen();await pick(p,task.apply.answer);await pick(p,task.apply.reason);}
- }
+ }else await playWorkshop(p,i,{detour:true,miss:true,onStep:name=>name==='question'?bounds(task.id+'-question'):undefined}); // 12-24: 공작소는 장치 놀이로 바뀌었다
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
  assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');
  assert.equal(await p.evaluate(async id=>Boolean((await import('/src/state.js')).store.save.drafts[id]),task.id),false,'A replay must start with a new draft');
@@ -95,7 +86,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  }
  const count=await p.evaluate(async id=>(await import('/src/state.js')).store.save.evidence[id].length,stage.id);assert.equal(count,i+1);
  await p.locator('.completed-actions .primary').click();
- assert.equal(new URL(p.url()).hash,i<3?`#stage/${stage.id}/${i+1}`:'#map');console.log('Completed',task.id);
+ assert.equal(new URL(p.url()).hash,i<stage.tasks.length-1?`#stage/${stage.id}/${i+1}`:'#map');console.log('Completed',task.id);
 }
 // Finale and certificate are checked through the real completion flow.
 await p.goto(QA+'/#finale');assert.equal(await p.locator('.begin-repair').isVisible(),true,'All five evidence popups are optional');
