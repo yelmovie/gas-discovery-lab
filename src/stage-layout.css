@@ -130,7 +130,9 @@
  .activity-screen .mission-heading h1{font-size:24px}
  .activity-screen .mission-heading .eyebrow{font-size:14px}
  .activity-screen .activity-host>div{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
- .activity-screen[data-stage=flow] .activity-host>div{grid-template-rows:minmax(0,1.3fr) minmax(0,.8fr)}
+ /* 아래 칸은 물음 카드보다 작아지지 않는다(보기가 잘리지 않게). 카드가 작으면 비율은 그대로다. */
+ .activity-screen[data-stage=flow] .activity-host>div{grid-template-rows:minmax(0,1.3fr) minmax(min-content,.8fr)}
+ .activity-screen .activity-host>.mountain-classic{grid-template-rows:minmax(0,1fr) minmax(min-content,1fr)}
  .activity-screen .mission-rail{flex-direction:column;align-items:stretch;padding:8px;gap:8px}
  .activity-screen .mission-guide{flex:none}
  .activity-screen .mission-step,.activity-screen .mission-direction{font-size:14px}
@@ -200,7 +202,6 @@
  .delivery-layout .reason-slot .choice{min-height:48px;padding:2px 8px;font-size:14px;line-height:1.2}
  /* 바람길: 오른쪽 기록 칸이 몇 픽셀 넘치지 않게 */
  #app .activity-screen .activity-host>.flow-layout>.experiment-side{gap:6px;padding:6px 8px}
- /* 공작소: 빈 칸의 큰 더하기표가 칸 이름을 가리지 않게 */
  /* 무게 연구소: 용기 안내 글이 왼쪽에서 잘리지 않게 */
  .weight-layout .off-scale .jar-action-label{left:0;transform:none;max-width:none}
  /* 환경 관측소: 비교 패널이 몇 픽셀 넘치지 않게 */

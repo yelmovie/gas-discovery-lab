@@ -137,6 +137,7 @@
 
 @media (max-width: 600px) and (orientation: portrait) {
   .flow-layout .pipe-end > :is(.prop,.illustrated-fan) { width: min(100%, 56px); }
+  .flow-layout > .evidence-slot .transfer-question.has-example { grid-template-columns: 80px minmax(0, 1fr); }
 }
 
 .weight-layout .scale-panel{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100%;min-width:0;min-height:0;gap:var(--space-2)}

@@ -131,6 +131,8 @@
 /* 산악 의뢰의 2D 대체: 같은 봉지와 관측 조건을 WebGL 없이 비교한다. */
 .mountain-classic [hidden]{display:none!important}
 .mountain-classic .mountain-observer{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px}
+/* 비교·완료 때는 첫 줄의 안내표를 숨기니 줄도 하나 줄인다. 그대로 두면 그림과 단추가 한 줄씩 밀려 단추가 잘리거나 길게 늘어난다. */
+.mountain-classic:is([data-phase=compare],[data-phase=complete]) .mountain-observer{grid-template-rows:minmax(0,1fr) auto auto}
 .mountain-classic .climate-constants{justify-self:start;padding:4px 10px;background:#fffef7;color:#245d59;border:1px solid #9dbdb6;border-radius:9px}
 .mountain-classic .mountain-scene{position:relative;min-height:0;overflow:hidden;isolation:isolate;border:1px solid #9dbdb6;border-radius:14px;background:#d7e9ec}
 .mountain-classic .mountain-backdrop{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
