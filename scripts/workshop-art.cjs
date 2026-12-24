@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'
 const sharp=require(path.join(root,'../5magnet/node_modules/sharp'));
 const from=path.join(root,'asset-bank/original/generated-20261224-workshop'),to=path.join(root,'public/assets/visuals');
 // 이름: 줄일 너비(px). bg-*는 여백을 자르지 않는다.
-const SIZES={'bg-launch':1536,'bg-garden':1536,'bg-road':1536,'bg-core':1536,rocket:150,nose:150,'launch-base':460,'launch-tube':480,island:640,car:640,wheel:180,nozzle:300,depot:640,station:560,part:220,greenhouse:964,'plant-happy':260,'plant-hot':300,'plant-cold':260,orb:140,lamp:240,roof:560};
+const SIZES={'bg-launch':1536,'bg-garden':1536,'bg-road':1536,'bg-core':1536,rocket:150,nose:150,island:640,car:640,wheel:180,nozzle:300,depot:640,station:560,part:220,greenhouse:964,'plant-happy':260,'plant-hot':300,'plant-cold':260,orb:140,lamp:240,roof:560};
 async function box(file){const {data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++)if(data[(y*info.width+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return {left:x0,top:y0,width:x1-x0+1,height:y1-y0+1};}
 const save=(img,name,quality)=>img.webp({quality,alphaQuality:92}).toFile(path.join(to,`ws-${name}.webp`)).then(info=>console.log(`ws-${name}.webp ${info.width}x${info.height} ${(info.size/1024).toFixed(0)}KB`));
 // 로켓: 창문과 띠가 찌그러지지 않게 민무늬 줄만 눌러 키를 줄인다. [시작 줄, 끝 줄, 줄일 높이]

@@ -4,52 +4,51 @@
 export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const RAD = Math.PI / 180;
 
-// ── 의뢰 1. 공기 로켓: 누르면 공기의 부피가 작아진다 ──
+// ── 의뢰 1. 공기 로켓: 로켓을 통 안으로 당기면 공기의 부피가 작아진다 ──
+// pivot: 통이 매달려 도는 축(발사대 꼭대기). 길은 로켓 가운데를 따라간다. hint: 두 섬에 모두 넉넉히 닿는 기울기.
 export const ROCKET = {
- wide: { ground: 740, pivot: [640, 622], tube: 170, g: 900, v: 1190, right: 1640, islands: { near: { x: 1050, y: 490, w: 250, h: 130 }, far: { x: 1395, y: 310, w: 260, h: 135 } } },
- tall: { ground: 1010, pivot: [480, 892], tube: 170, g: 900, v: 1240, right: 1160, islands: { near: { x: 800, y: 745, w: 230, h: 120 }, far: { x: 958, y: 450, w: 230, h: 120 } } },
+ wide: { ground: 740, pivot: [400, 440], v: 1150, right: 1680, hint: 45, islands: { near: { x: 930, y: 540, w: 250, h: 130 }, far: { x: 1390, y: 380, w: 260, h: 135 } } },
+ tall: { ground: 1010, pivot: [285, 705], v: 940, right: 1180, hint: 60, islands: { near: { x: 660, y: 800, w: 230, h: 120 }, far: { x: 930, y: 480, w: 230, h: 120 } } },
 };
-export const AIM = [30, 82], STEP = 1 / 14; /* STEP: 손잡이를 한 번 톡 누르는 폭 */
-/** 누른 정도(0~1)일 때 통 속 공기가 차지하는 칸. 누르기 전 10칸, 끝까지 누르면 3칸. */
-export const airCells = press => 10 - Math.round(7 * clamp(press));
-/** 쏘았을 때 로켓 꼬리가 지나는 길. hit은 내려앉은 섬, reason은 그렇게 된 까닭. */
-export function fly(geo, { angle, press, hose, nose }) {
- const a = angle * RAD, x0 = geo.pivot[0] + geo.tube * Math.cos(a), y0 = geo.pivot[1] - geo.tube * Math.sin(a), dt = 1 / 60;
- const path = [[x0, y0]];
- if (!hose) return { path, hit: null, reason: 'hose' };
- let v = geo.v * clamp(press), x = x0, y = y0;
- if (!nose) { // 앞이 뚫려 공기가 빠져나간다: 발사관을 따라 폴짝 뛰었다가 제자리
-  for (let up = v * .3, s = 0, i = 0; i < 120 && (i === 0 || s > 0); i++) { up -= geo.g * dt; s = Math.max(0, s + up * dt); path.push([x0 + s * Math.cos(a), y0 - s * Math.sin(a)]); }
-  return { path, hit: null, reason: 'nose' };
+/** rest: 축에서 쉬고 있는 로켓 꼬리까지, half: 로켓 길이의 반, cone: 고깔 길이. brake·fall: 낙하산이 앞으로 가는 것을 멈추는 세기와 내려오는 빠르기. */
+export const SHOT = { rest: 50, half: 79, cone: 44, g: 800, brake: 3.2, fall: 270 };
+export const AIM = [20, 75], STEP = 1 / 35; /* STEP: 맞춤 단추를 한 번 누르는 폭(공기 0.2칸) */
+/** 누른 정도(0~1)일 때 통 속 공기가 차지하는 칸. 누르기 전 10칸, 끝까지 누르면 3칸. fine이면 0.1칸까지 센다. */
+export const airCells = (press, fine = false) => fine ? Math.round(100 - 70 * clamp(press)) / 10 : 10 - Math.round(7 * clamp(press));
+/** 쏘았을 때 로켓 가운데가 지나는 길. top은 낙하산이 펴지는 곳, bump는 부딪힌 곳의 번호, hit은 내려앉은 섬, reason은 그렇게 된 까닭.
+ * 당긴 만큼 공기가 하는 일이 늘어 날아가는 거리는 당긴 길이에 비례한다. 꼭대기를 지나면 낙하산이 펴져 거의 곧게 내려온다. */
+export function fly(geo, { angle, press, cap, nose }) {
+ const a = angle * RAD, { rest, half, cone, g, brake, fall } = SHOT, [px, py] = geo.pivot, dt = 1 / 60, v = geo.v * Math.sqrt(clamp(press)), path = [[px + (rest + half) * Math.cos(a), py - (rest + half) * Math.sin(a)]];
+ let [x, y] = path[0], vx = v * Math.cos(a), vy = -v * Math.sin(a), top = 0, bump = 0, struck = null;
+ const end = (hit, reason) => ({ path, top: top || path.length - 1, bump, struck, hit, reason });
+ if (!cap) return end(null, 'cap');
+ if (!nose) { /* 앞이 뚫려 공기가 빠져나간다: 통을 따라 폴짝 뛰었다가 제자리 */
+  for (let up = v * .3, s = 0, i = 0; i < 120 && (i === 0 || s > 0); i++) { up -= g * dt; s = Math.max(0, s + up * dt); path.push([x + s * Math.cos(a), y - s * Math.sin(a)]); }
+  return end(null, 'nose');
  }
- let vx = v * Math.cos(a), vy = -v * Math.sin(a), bumped = false;
- for (let i = 0; i < 900; i++) {
-  vy += geo.g * dt; const nx = x + vx * dt, ny = y + vy * dt;
-  for (const [id, s] of Object.entries(geo.islands)) {
-   if (vy > 0 && y <= s.y && ny >= s.y) { const cx = x + (nx - x) * (s.y - y) / (ny - y); if (Math.abs(cx - s.x) <= s.w / 2) { path.push([cx, s.y]); return { path, hit: id, reason: id }; } }
-   if (!bumped && ny > s.y && ny < s.y + s.h && Math.abs(nx - s.x) < s.w / 2 * (1 - (ny - s.y) / s.h)) { bumped = true; vx *= -.3; vy = Math.max(vy, 0); }
+ for (let i = 0; i < 1200; i++) {
+  if (top) { vx *= Math.exp(-brake * dt); vy += (fall - vy) * (1 - Math.exp(-3.2 * dt)); } else { vy += g * dt; if (vy > 40) top = path.length; }
+  const nx = x + vx * dt, ny = y + vy * dt, way = Math.hypot(vx, vy) || 1, [ux, uy] = top ? [0, -1] : [vx / way, vy / way]; /* 낙하산을 펴면 똑바로 선다 */
+  if (!bump) for (const [id, s] of Object.entries(geo.islands)) {
+   const wide = s.w / 1.42, off = Math.abs(nx - s.x), over = ny + half - (off <= s.w * .53 ? s.y : s.y + 17); /* 가운데 발판은 풀밭보다 조금 높다 */
+   if (top && off <= wide && over >= 0 && over <= 40) { /* 가운데가 섬 위면 내려앉는다. 끝에 걸친 로켓은 길 전체를 조금씩 옮겨 섬 안쪽에 세운다 */
+    const move = clamp(nx, s.x - s.w * .6, s.x + s.w * .6) - nx; path.push([nx, ny]); path.forEach((p, n) => { const k = n / (path.length - 1); p[0] += move * k; p[1] -= over * k; }); return end(id, id); }
+   if ([half + cone, 0, -half].some(d => { const deep = ny + uy * d - s.y; return deep > 20 && deep < s.h && Math.abs(nx + ux * d - s.x) < wide * (deep < 36 ? 1 : 1 - (deep - 36) / (s.h - 36)) + (top ? 26 : 0); })) {
+    struck = id; bump = path.length; top ||= bump; vx = Math.sign(nx - s.x) * 110; vy = Math.max(vy, 0); break; } /* 섬 바깥쪽으로 튕긴다 */
   }
-  x += vx * dt; y += vy * dt; path.push([x, Math.min(y, geo.ground)]);
-  if (y >= geo.ground) return { path, hit: null, reason: bumped ? 'bump' : 'ground' };
-  if (x > geo.right || x < -60) return { path, hit: null, reason: 'out' };
+  x += vx * dt; y += vy * dt; path.push([x, Math.min(y, geo.ground - half)]);
+  if (y >= geo.ground - half) return end(null, bump ? 'bump' : 'ground');
+  if (x > geo.right) return end(null, 'out');
  }
- return { path, hit: null, reason: 'out' };
+ return end(null, 'out');
 }
-
-/** 절반 힌트에 쓰는 기울기: 톡톡 누르기(STEP)로 그 섬에 닿는 자리가 가장 많은 쪽. */
-export function easyAim(geo, id) {
- let best = [0, 60];
- for (let angle = 34; angle <= AIM[1]; angle += 4) {
-  let hits = 0; for (let n = 1; n <= 14; n++) if (fly(geo, { angle, press: n * STEP, hose: true, nose: true }).hit === id) hits++;
-  if (hits > best[0]) best = [hits, angle];
- }
- return best[1];
-}
+/** 과녁 한가운데에 가까울수록 별이 많다. dx: 섬 가운데에서 벗어난 만큼(섬 너비가 1). */
+export const starsOf = dx => Math.abs(dx) < .12 ? 3 : Math.abs(dx) < .3 ? 2 : 1;
 
 /** 못 맞힌 까닭: 그 섬 높이까지 못 올랐으면 low, 내려오다 섬 높이를 지날 때 섬보다 앞이면 short, 뒤면 long. */
 export function missOf(geo, path, id) {
- const s = geo.islands[id]; if (path.at(-1)[1] < s.y) return 'long';
- for (let i = path.length - 1; i > 0; i--) if (path[i - 1][1] <= s.y && path[i][1] > s.y) return path[i][0] < s.x ? 'short' : 'long';
+ const s = geo.islands[id], deck = s.y - SHOT.half; if (path.at(-1)[1] < deck) return 'long';
+ for (let i = path.length - 1; i > 0; i--) if (path[i - 1][1] <= deck && path[i][1] > deck) return path[i][0] < s.x ? 'short' : 'long';
  return 'low';
 }
 

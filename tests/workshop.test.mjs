@@ -5,28 +5,46 @@ import * as R from '../src/workshop/rules.js';
 const range=(from,to,step)=>{const list=[];for(let v=from;v<=to+1e-9;v+=step)list.push(Math.round(v*1000)/1000);return list;};
 const LAYOUTS=['wide','tall'];
 
-test('로켓: 많이 누를수록 공기가 차지하는 칸이 줄고, 같은 각도에서는 더 멀리 간다',()=>{
- assert.equal(R.airCells(0),10);assert.equal(R.airCells(1),3);
- const cells=range(0,1,.1).map(R.airCells);assert.deepEqual(cells,[...cells].sort((a,b)=>b-a));
- for(const layout of LAYOUTS){const open={...R.ROCKET[layout],islands:{},right:1e5},reach=range(.1,1,.1).map(press=>R.fly(open,{angle:60,press,hose:true,nose:true}).path.at(-1)[0]);
+const shot=(geo,angle,press,more={})=>R.fly(geo,{angle,press,cap:true,nose:true,...more});
+test('로켓: 많이 당길수록 공기가 차지하는 칸이 줄고, 같은 기울기에서는 더 멀리 간다',()=>{
+ assert.equal(R.airCells(0),10);assert.equal(R.airCells(1),3);assert.equal(R.airCells(.5,true),6.5);
+ const cells=range(0,1,.1).map(press=>R.airCells(press));assert.deepEqual(cells,[...cells].sort((a,b)=>b-a));
+ for(const layout of LAYOUTS){const open={...R.ROCKET[layout],islands:{},right:1e5},reach=range(.1,1,.1).map(press=>shot(open,60,press).path.at(-1)[0]);
   assert.deepEqual(reach,[...reach].sort((a,b)=>a-b),layout);}
 });
-test('로켓: 두 섬 모두 각도와 누른 정도를 여러 가지로 맞춰 닿을 수 있다',()=>{
- for(const layout of LAYOUTS){const geo=R.ROCKET[layout],angles={near:new Set(),far:new Set()};
-  for(const angle of range(R.AIM[0],R.AIM[1],4))for(const press of range(.1,1,.05)){const r=R.fly(geo,{angle,press,hose:true,nose:true});if(r.hit){angles[r.hit].add(angle);
-   const [[,before],[x,y]]=r.path.slice(-2),island=geo.islands[r.hit];assert.ok(before<=y&&y===island.y&&Math.abs(x-island.x)<=island.w/2,'섬 위로 내려앉는다');}}
-  assert.ok(angles.near.size>=5&&angles.far.size>=5,`${layout} 가까운 섬 ${angles.near.size}, 먼 섬 ${angles.far.size}`);}
+test('로켓: 두 섬 모두 여러 기울기에서 넉넉히 닿고, 언제나 위에서 섬에 내려앉는다',()=>{
+ for(const layout of LAYOUTS){const geo=R.ROCKET[layout],wide={near:0,far:0};
+  for(const angle of range(R.AIM[0],R.AIM[1],5)){const hits={near:0,far:0};
+   for(let n=1;n<=35;n++){const r=shot(geo,angle,n*R.STEP);if(!r.hit)continue;hits[r.hit]++;const [[,before],[x,y]]=r.path.slice(-2),s=geo.islands[r.hit],off=Math.abs(x-s.x);
+    assert.ok(before<=y+1&&Math.abs(y+R.SHOT.half-s.y-8.5)<8.6&&off<=s.w*.61,'섬 위로 내려앉는다');assert.equal(r.bump,0,'다른 섬에 부딪혀 떨어진 로켓은 닿은 것이 아니다');}
+   for(const id of ['near','far'])if(hits[id]>=5)wide[id]++;}
+  assert.ok(wide.near>=8&&wide.far>=4,`${layout} 다섯 칸 넘게 닿는 기울기: 가까운 섬 ${wide.near}, 먼 섬 ${wide.far}`);}
 });
-test('로켓: 힌트가 알려 주는 기울기에서는 톡톡 누르기로도 그 섬에 닿는다',()=>{
+test('로켓: 섬 위로 내려오면 끝에 걸려도 착지하고, 옆에 부딪힌 로켓은 섬 바깥쪽으로 떨어진다',()=>{
+ for(const [view,geo] of Object.entries(R.ROCKET))for(const angle of range(R.AIM[0],R.AIM[1],1))for(let n=3;n<=35;n++){
+  const r=shot(geo,angle,n*R.STEP);if(!r.bump)continue;const s=geo.islands[r.struck],off=i=>Math.abs(r.path.at(i)[0]-s.x);
+  assert.equal(r.hit,null);assert.ok(off(-1)>=off(r.bump-1),`${view} ${angle}도 ${n}칸: 바깥쪽`);
+  if(r.bump>r.top&&r.path[r.bump][1]+R.SHOT.half<s.y+40)assert.ok(off(r.bump-1)>s.w*.68,`${view} ${angle}도 ${n}칸: 섬 위였는데 부딪힘`);}
+});
+test('로켓: 발사대에 꽂힌 로켓은 어떤 기울기에서도 섬에 닿지 않는다',()=>{
+ const {rest,half,cone}=R.SHOT;for(const [view,geo] of Object.entries(R.ROCKET))for(const angle of range(R.AIM[0],R.AIM[1],1)){const a=angle*Math.PI/180,r=rest+half*2+cone,x=geo.pivot[0]+r*Math.cos(a),y=geo.pivot[1]-r*Math.sin(a);
+  for(const s of Object.values(geo.islands))assert.ok(x<s.x-s.w/1.42-20||y>s.y+s.h||y<s.y-20,`${view} ${angle}도`);}
+});
+test('로켓: 힌트가 알려 주는 기울기에서는 당기는 길이만 바꿔도 두 섬에 닿고, 톡 누른 첫 자리는 닿지 않는다',()=>{
+ for(const [view,geo] of Object.entries(R.ROCKET)){for(const id of ['near','far']){
+   const steps=Array.from({length:35},(_,i)=>i+1).filter(n=>shot(geo,geo.hint,n*R.STEP).hit===id);assert.ok(steps.length>=8,`${view} ${id}: ${steps.length}칸`);}
+  assert.equal(shot(geo,45,3*R.STEP).hit,null,view);}
+});
+test('로켓: 빗나간 까닭을 지난 자국대로 말하고, 과녁 가운데일수록 별이 많다',()=>{
+ const far={low:0,short:0,hit:1,long:2}; /* 더 당길수록 못 미침 → 닿음 → 지나침 차례로만 바뀐다 */
  for(const [view,geo] of Object.entries(R.ROCKET))for(const id of ['near','far']){
-  const angle=R.easyAim(geo,id),taps=Array.from({length:14},(_,i)=>i+1).filter(n=>R.fly(geo,{angle,press:n*R.STEP,hose:true,nose:true}).hit===id);
-  assert.ok(taps.length>=2,`${view} ${id}: ${angle}도에서 ${taps}번`);
- }
+  const seen=range(3,35,1).map(n=>shot(geo,geo.hint,n*R.STEP)).filter(r=>r.reason!=='bump').map(r=>far[r.hit===id?'hit':R.missOf(geo,r.path,id)]);
+  assert.deepEqual(seen,[...seen].sort(),`${view} ${id}`);assert.ok(seen.includes(0)&&seen.includes(1));}
+ assert.deepEqual([0,.11,-.2,.4,-.6].map(R.starsOf),[3,3,2,1,1]);
 });
 test('로켓: 덜 만들면 공기가 새는 까닭대로 실패한다',()=>{
- const geo=R.ROCKET.wide,shot={angle:60,press:.8};
- const loose=R.fly(geo,{...shot,hose:false,nose:true});assert.equal(loose.reason,'hose');assert.equal(loose.path.length,1);
- const open=R.fly(geo,{...shot,hose:true,nose:false}),[x,y]=open.path[0];assert.equal(open.reason,'nose');assert.ok(Math.hypot(open.path.at(-1)[0]-x,open.path.at(-1)[1]-y)<8,'제자리로 돌아온다');
+ const geo=R.ROCKET.wide,loose=shot(geo,60,.8,{cap:false});assert.equal(loose.reason,'cap');assert.equal(loose.path.length,1);
+ const open=shot(geo,60,.8,{nose:false}),[x,y]=open.path[0];assert.equal(open.reason,'nose');assert.ok(open.path.length>5);assert.ok(Math.hypot(open.path.at(-1)[0]-x,open.path.at(-1)[1]-y)<8,'제자리로 돌아온다');
 });
 
 test('온실 창문: 따뜻할수록 부피가 커지고, 막지 않은 병은 창문을 밀지 못한다',()=>{

@@ -34,6 +34,8 @@
 .ws-steps button { min-width: 84px; min-height: 56px; padding: 6px 14px; border: 2px solid #143f43; border-radius: 16px; background: #fffdf5; color: #143f43; font: 700 18px/1.2 var(--font-display); box-shadow: 0 3px 0 #143f43; cursor: pointer; touch-action: manipulation; }
 .ws-steps button:active { transform: translateY(3px); box-shadow: none; }
 .ws-steps button:focus-visible { outline: 4px solid #ffd23f; }
+.ws-aim .ws-fire { border-color: #7d3a10; background: #f2694f; color: #fff; box-shadow: 0 3px 0 #7d3a10; }
+@media (max-width: 700px) { .ws-aim { gap: 5px; } .ws-aim button { min-width: 60px; padding: 6px 8px; font-size: 16px; } }
 
 .ws-chip { position: absolute; left: 0; top: 0; padding: 1px 9px; border-radius: 999px; background: #143f43e6; color: #fffdf5; font: 700 18px/1.4 var(--font-display); white-space: nowrap; }
 .ws-chip b { color: #ffe28a; font-size: 1.12em; }
@@ -45,6 +47,7 @@
 /* 낮은 화면(폰 가로)은 왼쪽 위에 장치가 있어 오른쪽 단추 아래에 두고, 물음 카드가 열리면 접는다 */
 @media (max-height: 480px) and (orientation: landscape) {
  .ws-board { left: auto; right: 12px; top: 64px; padding: 4px 10px; font-size: 14px; }
+ .ws-root[data-device=rocket] > .ws-board { left: calc(var(--safe-x) + 6px); right: auto; } /* 오른쪽은 포포의 섬 자리다 */
  .ws-root:is(.is-asking, .is-done) > .ws-board { display: none; }
  .ws-tag[data-at=bottom] { transform: translate(-50%, -12px); } /* 아래 말풍선·버튼에 닿지 않게 */
 }

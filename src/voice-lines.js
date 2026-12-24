@@ -716,19 +716,19 @@ export const voiceLines = [
   {
     "id": "ws-rocket-build",
     "speaker": "에어",
-    "text": "호스와 고깔을 끼워 공기 로켓을 완성해요.",
+    "text": "마개와 고깔을 끼워 공기 로켓을 완성해요.",
     "src": "/assets/audio/voices/el-ws-rocket-build.mp3"
   },
   {
     "id": "ws-rocket-shoot",
     "speaker": "에어",
-    "text": "발사관을 겨누고, 손잡이를 꾹 눌렀다 놓아요.",
+    "text": "로켓을 뒤로 당겨 겨누고, 손을 놓아요.",
     "src": "/assets/audio/voices/el-ws-rocket-shoot.mp3"
   },
   {
     "id": "ws-rocket-leak",
     "speaker": "에어",
-    "text": "호스 끝으로 공기가 새서 눌러도 모이지 않아요.",
+    "text": "통 끝으로 공기가 새어 나가 눌리지 않아요.",
     "src": "/assets/audio/voices/el-ws-rocket-leak.mp3"
   },
   {
@@ -754,6 +754,30 @@ export const voiceLines = [
     "speaker": "에어",
     "text": "편지를 모두 보냈어요!",
     "src": "/assets/audio/voices/el-ws-rocket-both.mp3"
+  },
+  {
+    "id": "ws-rocket-bump",
+    "speaker": "에어",
+    "text": "섬에 부딪혔어요. 지난 자국과 비교해 봐요.",
+    "src": "/assets/audio/voices/el-ws-rocket-bump.mp3"
+  },
+  {
+    "id": "ws-rocket-low",
+    "speaker": "에어",
+    "text": "섬까지 못 올라갔어요. 무엇을 바꿔 볼까요?",
+    "src": "/assets/audio/voices/el-ws-rocket-low.mp3"
+  },
+  {
+    "id": "ws-rocket-short",
+    "speaker": "에어",
+    "text": "섬 앞에 내려왔어요. 지난 자국과 비교해 봐요.",
+    "src": "/assets/audio/voices/el-ws-rocket-short.mp3"
+  },
+  {
+    "id": "ws-rocket-long",
+    "speaker": "에어",
+    "text": "섬을 지나쳤어요. 지난 자국과 비교해 봐요.",
+    "src": "/assets/audio/voices/el-ws-rocket-long.mp3"
   },
   {
     "id": "ws-vent-bottle",

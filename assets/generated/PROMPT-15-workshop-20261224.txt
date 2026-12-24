@@ -116,4 +116,10 @@ A small heat lamp on a short brass stand with a flat teal foot: a cream dome sha
 [vent] 엔딩 줄의 「온실 창문 장치」: 새로 만들지 않고 이미 있는 empty-bottle-v1.webp와 thermal-balloon-v1.webp를 겹쳤다(scripts/workshop-art.cjs vent).
 화면용 public/assets/visuals/ws-vent.webp (131×320, SHA-256 f6c9a47bd32fc021b58df95f25a0d223152a2ce394522db9773b7f2d8ec52865)
 
+[sling-stand] 의뢰 1 발사대(12-24 저녁, 당겨 쏘기로 바꾸며 새로 그림). 위의 launch-base·launch-tube는 이때부터 쓰지 않아 public에서 뺐다(원본은 asset-bank에 있음).
+참고 그림(-i): 이 프로젝트의 ws-launch-base.webp, ws-rocket.webp(흰 바탕에 얹음)
+원본 asset-bank/original/generated-20261224/ws-sling-stand.png (1024×1536, SHA-256 475a575566e1a33acd8aa6b9964d68d68a9c83b0af68ff39899f87a6cec9627a)
+화면용 public/assets/visuals/ws-sling-stand.webp (467×700, SHA-256 f089bad2e4336975d9a6913968cc9d2b7af77e89545d8c6204aa311f0b22a585). 가공: magick -trim -resize x700, WebP 88
+Game prop, transparent background. A TALL launcher stand for a toy air rocket, straight-on side view, perfectly symmetrical, no perspective tilt. Same painterly glossy toy style, colors, rivets and lighting as the first reference image. Bottom: a low wide teal enamel foot plate with small brass rivets and a thin brass trim line. From the foot plate rises a tall slender cream enamel A-frame tower, about three times taller than the foot plate is high, with one teal cross brace band in the middle and small brass bolts. At the very top of the tower a big round brushed brass pivot disc with a smaller raised brass button in its center, exactly like the brass disc in the first reference. No tube, no barrel, no rocket, no hose, no pipe, no text, no letters. The whole object fully visible and centered with a small even margin on every side, portrait format.
+
 내장 임시 원본은 화면 적용을 확인한 뒤 `gpt-image.sh -c`로 지웠다.

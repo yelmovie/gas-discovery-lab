@@ -1,10 +1,10 @@
 // QA 공통(2026-12-24). 공기 공작소 의뢰 4개를 끌지 않고(누르기·키보드) 끝까지 한다. 끌기로 하는 점검은 따로 둔다.
 // 알맞은 설계를 적어 두지 않고 놀이와 같은 계산(src/workshop/rules.js)으로 찾는다. 규칙이 바뀌면 점검도 따라 바뀐다.
 import assert from 'node:assert/strict';
-import {ROCKET,STEP,fly,ventPasses,CAR,driveCar,parkedAt,CHAIN,PROPERTY,runChain} from '../src/workshop/rules.js';
+import {ROCKET,AIM,STEP,fly,ventPasses,CAR,driveCar,parkedAt,CHAIN,PROPERTY,runChain} from '../src/workshop/rules.js';
 import {calm} from './qa-pace.mjs';
 export const WORKSHOP_ANSWERS=['눌렸다가 다시 커진 공기','따뜻해져 병 속 공기의 부피가 커졌어요','공기가 나가는 쪽의 반대쪽'];
-const rocketPlan=(geo,id)=>{for(const lean of [0,2,-2,4,-4,6,-6,8,-8,10,-10,12,-12,14,-14,16,-16,18,-18,20])for(let n=2;n<14;n++)if([-.3,0,.3].every(d=>fly(geo,{angle:60+lean,press:(n+d)*STEP,hose:true,nose:true}).hit===id))return{angle:60+lean,n};throw Error('로켓이 닿는 설계가 없다: '+id);};
+const rocketPlan=(geo,id)=>{for(let lean=0;lean<30;lean++)for(const angle of [geo.hint-lean,geo.hint+lean])if(angle>=AIM[0]&&angle<=AIM[1])for(let n=4;n<35;n++)if([-1,0,1].every(d=>fly(geo,{angle,press:(n+d)*STEP,cap:true,nose:true}).hit===id))return{angle,n};throw Error('로켓이 닿는 설계가 없다: '+id);};
 const carPlan=(x,goal)=>[1,2,3,4,5].flatMap(n=>[-90,90].map(turn=>{const to=driveCar(x,n/5,90-turn);return{n,turn,far:parkedAt(to)===goal?-1:Math.abs(to-CAR[goal].x)};})).sort((a,b)=>a.far-b.far)[0];
 const chainPlan=geo=>{for(const sites of [['lift','cart','cannon'],['cannon','cart','lift']])for(const bottle of ['S','L'])for(let n=0;n<8;n++)if([-.02,0,.02].every(d=>runChain(geo,{sites,bottle,press:.3+n*.1+d,aim:180}).ok))return{sites,bottle,n};throw Error('구슬이 코어에 닿는 설계가 없다');};
 
@@ -17,7 +17,7 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
  /** 조절기: 누르기는 두 단추로, 키보드는 방향키로. back이면 아래쪽 키가 큰 쪽이다. */
  const slide=async(id,n,back=false)=>{if(!n)return;if(how==='keys'){await spot(id).click({trial:true});await spot(id).focus();for(let i=0;i<Math.abs(n);i++)await page.keyboard.press((n>0)===back?'ArrowDown':'ArrowUp');return;}await press(id);const step=page.locator(`.ws-steps:not([hidden]) [data-step="${Math.sign(n)}"]`);for(let i=0;i<Math.abs(n);i++)await step[how]();await press(id);};
  /** 시험을 시작하는 누름. 장치가 정말 움직였다가 멈출 때까지 기다린다(화면 표시는 한 장면 뒤에 바뀐다). */
- const trial=async id=>{const was=Number((await data()).trials);await press(id);await until(n=>{const d=document.querySelector('.ws-root').dataset;return Number(d.trials)>n&&!['blow','fly','land','run'].includes(d.phase);},was);};
+ const trial=async id=>{const was=Number((await data()).trials);if(id==='fire')await page.locator('.ws-fire')[how]();else await press(id);await until(n=>{const d=document.querySelector('.ws-root').dataset;return Number(d.trials)>n&&!['blow','fly','land','run'].includes(d.phase);},was);};
  const answer=async text=>{const choice=page.locator('.ws-ask .choice');await choice.first().waitFor({timeout:25000});assert.equal(await open(),0,'물음에 답하기 전에는 끝나지 않는다');await calm(page);await hit(text?choice.filter({hasText:text}):choice.filter({hasNotText:WORKSHOP_ANSWERS[index]}).first());};
  /** 물음 → (틀리면 장치를 다시 움직여야 물음이 열린다) → 맞는 답 */
  const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);await again();await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});}await answer(WORKSHOP_ANSWERS[index]);};
@@ -25,11 +25,14 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
 
  if(index===0){
   const geo=ROCKET[tall],idle=()=>until(()=>document.querySelector('.ws-root').dataset.phase==='ready');
-  const shoot=async({angle,n})=>{await idle();await slide('aim',(angle-Number((await data()).angle))/2);if(how==='keys'){await spot('pump').click({trial:true});await spot('pump').focus();for(let i=0;i<n;i++)await page.keyboard.press('ArrowDown');}else for(let i=0;i<n;i++)await press('pump');await trial('fire');};
-  for(const [part,to] of [['hose','socket'],['nose','tip']])if((await data())[part]==='false')await fit(part,to);/* 자동재생이 이미 끼웠으면 그대로 쓴다 */await onStep('ready');
-  if(detour){await shoot({angle:60,n:2});assert.equal((await data()).done,'0');assert.equal(await open(),0);await onStep('failed');}
+  /* 로켓을 눌러 걸어 두고, 맞춤 단추(키보드는 방향키)로 기울기와 당기는 길이를 맞춘 뒤 쏜다 */
+  const tune=async(kind,by)=>{for(let i=0;i<Math.abs(by);i++)if(how==='keys')await page.keyboard.press(kind==='aim'?(by>0?'ArrowUp':'ArrowDown'):(by>0?'ArrowLeft':'ArrowRight'));else await page.locator(`.ws-aim [data-kind=${kind}][data-step="${Math.sign(by)}"]`)[how]();};
+  const shoot=async({angle,n})=>{await idle();await press('rocket');await page.locator('.ws-aim:not([hidden])').waitFor();const now=await data();await tune('aim',angle-Number(now.angle));await tune('pull',n-Math.round(Number(now.pull)));
+   await until(([a,n])=>{const d=document.querySelector('.ws-root').dataset;return Number(d.angle)===a&&Math.abs(Number(d.pull)-n)<1;},[angle,n]);await trial(how==='keys'?'rocket':'fire');};
+  for(const [part,to] of [['cap','end'],['nose','tip']])if((await data())[part]==='false')await fit(part,to);/* 자동재생이 이미 끼웠으면 그대로 쓴다 */await onStep('ready');
+  if(detour){await shoot({angle:geo.hint,n:3});assert.equal((await data()).done,'0');assert.equal(await open(),0);await onStep('failed');}
   for(const [i,id] of ['near','far'].entries()){await shoot(rocketPlan(geo,id));await until(n=>Number(document.querySelector('.ws-root').dataset.done)>n,i);}
-  await ask(()=>shoot({angle:60,n:3}));
+  await ask(()=>shoot({angle:geo.hint,n:5}));
  }
  if(index===1){
   const at=key=>until(key=>document.querySelector('.ws-root').dataset[key]==='true',key),fails=async()=>Number((await data()).fails);
