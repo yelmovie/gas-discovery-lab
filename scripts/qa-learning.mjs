@@ -95,6 +95,7 @@ for(const c of DUEL_CLAIMS){await p.locator(`.duel-record[data-stage="${c.stage}
 // 2026-11-21: 파이널은 전체 화면 한 편 영상(자막 포함) → 끝나거나 건너뛰면 인증서.
 await p.locator('.story-film video').waitFor();await p.waitForFunction(()=>{const v=document.querySelector('.story-film video');return v&&v.readyState>=2&&v.videoWidth>0;});await p.locator('.story-film .film-skip').click();
 await p.locator('.cert-paper').waitFor();await p.screenshot({path:'.tmp/qa/certificate.png'});await bounds('certificate');
+await p.getByRole('button',{name:'닫기',exact:true}).click();assert.equal(new URL(p.url()).hash,'#map');await p.goto(QA+'/#certificate');await p.locator('.cert-paper').waitFor(); // 2026-12-24: 닫아도 인증서를 다시 열 수 있다
 // Reopening a completed task starts a new experiment, without auto-awarding stale drafts.
 for(const stage of STAGES){
  const date=await p.evaluate(async id=>(await import('/src/state.js')).store.save.evidence[id][0].date,stage.id);

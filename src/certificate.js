@@ -59,5 +59,5 @@ export function renderCertificate(host,navigate){
  const png=button('PNG 저장',async()=>{
   if(png.disabled)return;png.disabled=true;message.textContent='';
   try{await saveCertificatePng(paper,'기체-도시-복구-인증서.png');}catch{message.textContent='PNG를 저장하지 못했어요. 다시 눌러 주세요.';}finally{png.disabled=false;}
- },'button secondary');actions.append(png);
+ },'button secondary');actions.append(png,button('닫기',()=>navigate({screen:'map'}),'button secondary')); // 왼쪽 위 뒤로 단추처럼 지도로 간다
 }
