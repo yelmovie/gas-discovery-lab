@@ -16,12 +16,12 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
  const steps=hints.filter(Boolean),tried=new Set(),choicesAt=`.${slot.classList[0]} .choice-group`;let level=0,done=false,stage=seen?'seen':'apply',picked,arcadeOff=false;
  const spotting=()=>stage==='seen'&&!!seen.spots,next=()=>ctx.nextAction?.(spotting()?seen.target:choicesAt);
  function ask(){
-  // 12-22 2차: task.arcade가 있으면 생활 속 예를 보기 대신 직접 달려 확인한다(공기 대시). 끝까지 가면 정답을 고른 것과 같이 이어지고, 「보기로 답하기」나 불러오기 실패면 보기로 돌아온다.
+  // 12-22 2차: task.arcade가 있으면 생활 속 예를 고르기 전에 직접 달려 확인한다(공기 대시). 12-25: 달리기가 끝나도 답은 채워지지 않고, 같은 질문의 답을 학생이 고른다.
   if(stage==='apply'&&task.arcade&&!arcadeOff){
    const host=slot.closest('.activity-host');if(host){
     slot.hidden=false;slot.innerHTML=`<div class="transfer-question"><h3>${escapeHTML(task.transfer)}</h3><p>직접 달려서 확인해요.</p></div>`;ctx.nextAction?.([]);
     const back=()=>{arcadeOff=true;if(!done&&!ctx.signal.aborted){ask();next();}};
-    import('../run-stage/air-dash.js').then(m=>m.mountAirDash(host,task.arcade,ctx,{onClassic:back,onDone:()=>{if(done||ctx.signal.aborted)return;picked=task.answer;if(basis){sound();stage='basis';ask();next();return;}done=true;slot.querySelector('.transfer-question')?.remove();onCorrect(picked);}})).catch(back); // 12-22: 달리기를 끝내면 「직접 달려서 확인해요」 카드만 내린다(결과 카드와 같은 뜻이 두 번 남지 않게). 칸은 결과가 들어갈 수 있어 숨기지 않는다
+    import('../run-stage/air-dash.js').then(m=>m.mountAirDash(host,task.arcade,ctx,{onClassic:back,onDone:back})).catch(back);
     return;
    }
   }

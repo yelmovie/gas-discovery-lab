@@ -149,7 +149,7 @@
 .weight-layout .scale-jar .prop{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .weight-layout .scale-jar.off-scale{width:min(36cqw,calc(var(--scale-size) * .62));height:min(36cqw,calc(var(--scale-size) * .62));left:19%;bottom:18%;transform:translateX(-50%);opacity:1}
 .weight-layout .scale-jar.off-scale::after{content:none}
-.weight-layout .scale-readout{position:absolute;z-index:4;left:calc(64% - var(--scale-size) * .08);bottom:calc(4% + var(--scale-size) * .25 - .5em - 5px);transform:translateX(-50%);font:clamp(18px,calc(var(--scale-size) * .12),34px)/1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:76px;width:max(calc(var(--scale-size) * .36),7.4ch);padding:4px 2px;border:1px solid #a3b9a9;border-radius:5px;background:#21433f;color:#e9ffe6;box-shadow:inset 0 1px 4px #102a2860}
+.weight-layout .scale-readout{position:absolute;z-index:4;/* 저울 그림의 표시창 한가운데와 크기 */left:calc(64% - var(--scale-size) * .106);bottom:calc(4% + var(--scale-size) * .233);transform:translateX(-50%);translate:0 50%;display:grid;place-items:center;min-height:calc(var(--scale-size) * .141);font:clamp(18px,calc(var(--scale-size) * .12),34px)/1 var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:76px;width:max(calc(var(--scale-size) * .423),7.4ch);padding:0 2px;border:1px solid #a3b9a9;border-radius:5px;background:#21433f;color:#e9ffe6;box-shadow:inset 0 1px 4px #102a2860}
 .weight-layout .records-panel{display:flex;flex-direction:column;justify-content:flex-start;align-self:center;height:auto;min-height:0;gap:var(--space-3)}
 .weight-layout .weight-actions{display:grid;gap:6px;flex:none}
 .weight-layout .level-row{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:7px;font-size:clamp(18px,1.1vw,21px);min-height:44px}
@@ -340,7 +340,7 @@
 .weight-layout:has(>.records-panel[hidden])>.scale-panel{grid-column:1/-1}
 .weight-layout:has(>.records-panel[hidden]) .scale-scene{--scale-size:min(40cqw,78cqh)}
 .weight-layout:has(>.records-panel[hidden]) :is(.scale-art,.scale-jar:not(.off-scale)){left:50%}
-.weight-layout:has(>.records-panel[hidden]) .scale-readout{left:calc(50% - var(--scale-size) * .08)}
+.weight-layout:has(>.records-panel[hidden]) .scale-readout{left:calc(50% - var(--scale-size) * .106)}
 .weight-layout:has(>.records-panel[hidden]) .scale-jar.off-scale{left:max(calc(var(--scale-size) * .33),calc(50% - var(--scale-size) * .9))}
 /* 넓은 화면에서는 기록이 생긴 뒤에도 저울을 가운데에 두고, 기록·예상 카드는 오른쪽 좁은 칸에 겹쳐 놓는다.
    12-22: 의뢰를 끝낸 화면도 같은 자리에 둔다(끝나는 순간 저울이 실험대 왼쪽 끝으로 밀려났다). 좁은·낮은 가로 화면은 원래 두 칸 배치 그대로다. */
@@ -350,7 +350,7 @@
  .activity-screen .activity-host .weight-layout>.records-panel{grid-column:2;grid-row:1;z-index:5}
  .activity-screen .activity-host .weight-layout .scale-scene{--scale-size:min(36cqw,78cqh)}
  .activity-screen .activity-host .weight-layout :is(.scale-art,.scale-jar:not(.off-scale)){left:50%}
- .activity-screen .activity-host .weight-layout .scale-readout{left:calc(50% - var(--scale-size) * .08)}
+ .activity-screen .activity-host .weight-layout .scale-readout{left:calc(50% - var(--scale-size) * .106)}
  .activity-screen .activity-host .weight-layout .scale-jar.off-scale{left:max(calc(var(--scale-size) * .33),calc(50% - var(--scale-size) * .9))}
 }
 /* 조작 띠: 내용 폭만큼만 차지하는 반투명 띠로 줄여 실험대를 가리지 않게 하고 저울 아래 가운데에 둔다(낮은 화면의 옆 배치는 그대로). */
@@ -370,7 +370,7 @@
  .activity-screen .activity-host .weight-layout>.records-panel{grid-column:2;grid-row:1;z-index:5;align-self:start}
  .activity-screen .activity-host .weight-layout .scale-scene{--scale-size:min(40cqw,34cqh)}
  .activity-screen .activity-host .weight-layout :is(.scale-art,.scale-jar:not(.off-scale)),.activity-screen .activity-host .weight-layout .scale-scene::before{left:50%}
- .activity-screen .activity-host .weight-layout .scale-readout{left:calc(50% - var(--scale-size) * .08)}
+ .activity-screen .activity-host .weight-layout .scale-readout{left:calc(50% - var(--scale-size) * .106)}
  .activity-screen .activity-host .weight-layout .scale-jar.off-scale{left:max(calc(var(--scale-size) * .33),calc(50% - var(--scale-size) * .9))}
 }
 .weight-layout .scale-jar.off-scale::before{content:"";position:absolute;z-index:-1;left:50%;bottom:3%;width:62%;height:11%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#0b2f3673,#0b2f362e 60%,transparent);pointer-events:none}
@@ -393,7 +393,7 @@
 .weigh-pic .prop{position:absolute;left:50%;transform:translateX(-50%);object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #092f3666)}
 .weigh-pic .weigh-scale{bottom:0;width:100%;height:auto;aspect-ratio:1}
 .weigh-pic .weigh-jar{z-index:1;bottom:42.6%;width:62%;height:auto;aspect-ratio:1}
-.weigh-readout{position:absolute;z-index:2;left:42%;bottom:calc(var(--weigh-size) * .25 - .5em - 5px);translate:-50% 0;min-width:7.4ch;padding:4px 2px;border:1px solid #a3b9a9;border-radius:5px;background:#21433f;color:#e9ffe6;box-shadow:inset 0 1px 4px #102a2860;text-align:center;white-space:nowrap;font:clamp(18px,calc(var(--weigh-size) * .085),34px)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.weigh-readout{position:absolute;z-index:2;left:39.4%;bottom:calc(var(--weigh-size) * .233);translate:-50% 50%;display:grid;place-items:center;min-width:calc(var(--weigh-size) * .423);min-height:calc(var(--weigh-size) * .141);padding:0 2px;border:1px solid #a3b9a9;border-radius:5px;background:#21433f;color:#e9ffe6;box-shadow:inset 0 1px 4px #102a2860;text-align:center;white-space:nowrap;font:clamp(18px,calc(var(--weigh-size) * .085),34px)/1 var(--font-display);font-variant-numeric:tabular-nums}
 .weigh-same{align-self:center;display:grid;justify-items:center;gap:2px;min-width:92px;min-height:92px;padding:10px 12px;border:2px solid var(--glass-line);border-radius:22px;background:var(--glass-reading);color:var(--teal-950);box-shadow:var(--shadow);font:700 clamp(18px,1.5vw,22px)/1.25 var(--font-body);white-space:nowrap;cursor:pointer}
 .weigh-same b{font:700 clamp(30px,3vw,44px)/1 var(--font-display)}
 .weigh-compare button:disabled{opacity:1} /* 틀린 뒤에도 두 숫자를 다시 볼 수 있게 흐리게 하지 않는다 */
@@ -403,6 +403,8 @@
 /* 누를 곳 강조(금색)를 칸 전체에 칠하면 저울이 카드에 갇혀 보인다. 테두리 빛만 남겨 실험대 위에 놓인 모습을 지킨다. */
 .activity-screen .activity-host button.weigh-side.is-next-action,.activity-screen .activity-host button.weigh-side.is-next-action:hover:not(:disabled){background:#fffdf01f;outline:3px solid #f2c65a;outline-offset:0;box-shadow:0 0 22px #f3c25f99}
 @media (orientation:portrait){.weigh-compare{--weigh-size:min(35cqw,40cqh)}.weigh-side{margin-bottom:9cqh}}
+/* 휴대폰을 세로로 들면 저울 두 대를 크게 나란히 두고 「둘이 같아요」는 아래로 내린다. */
+@media (orientation:portrait) and (max-width:600px){.weigh-compare{--weigh-size:43cqw;container-type:inline-size;align-self:start;grid-template-columns:auto auto;gap:14px 6px;height:auto}.weigh-side{margin-bottom:0;padding:6px 2px}.weigh-tag{padding:2px 8px}.weigh-same{grid-row:2;grid-column:1/-1;justify-self:center;grid-auto-flow:column;align-items:center;gap:10px;min-height:56px;padding:6px 20px}}
 
 /* 2026-12-22: 이어진 칸은 색만이 아니라 굵은 테두리와 바람 방향 화살표로도 보인다(색을 구분하기 어려운 학생·햇빛 아래 태블릿). */
 .flow-layout .pipe-cell.has-flow { box-shadow: inset 0 0 0 3px var(--teal-600); }
@@ -416,3 +418,40 @@
 /* 힌트를 열면 연결이 끊긴 첫 칸에 점선 테두리를 두른다(힌트를 닫으면 사라진다). */
 /* 길잡이 강조(금색 테두리)와 겹쳐도 보이도록 테두리가 아니라 칸 안쪽 가상 요소로 그린다. */
 .flow-layout .pipe-cell.is-break::after { content: ""; position: absolute; inset: 4px; z-index: 3; border: 4px dashed #b5432b; border-radius: 8px; pointer-events: none; }
+
+/* 12-25: 바람 동력소 3번, 깃털로 새는 틈 찾기. 관은 이미 이어져 있어서 칸 테두리를 없애고 한 줄로 보이게 한다. 자리(--x, --y)는 칸 단위다. */
+.leak-layout .leak-board { position: relative; background: #f7f3e4f2; touch-action: none; cursor: pointer; }
+.leak-layout .leak-board .pipe-cell { border: 0; background: none; box-shadow: none; padding: 0; }
+.leak-layout .leak-board .pipe-cell .pipe-figure { width: calc(100% + var(--space-1)); max-width: none; height: calc(100% + var(--space-1)); margin: calc(var(--space-1) / -2); }
+.leak-layout.is-weak .pipe-water { opacity: .75; animation: air-dash 1.6s linear infinite; }
+.leak-layout.is-strong .pipe-water { opacity: 1; stroke-width: 8; animation: air-dash .45s linear infinite; }
+.leak-layout :is(.leak-joint, .leak-tool.is-out) { left: calc(var(--x) / 3 * 100%); top: calc(var(--y) / 3 * 100%); }
+.leak-layout .leak-joint { position: absolute; z-index: 1; width: max(44px, 17%); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; }
+.leak-layout[data-tool="plug"] .leak-joint { border: 3px dashed #a8641a; }
+.leak-layout .leak-tool { position: absolute; z-index: 3; left: calc(-1 * var(--pipe-gap) - var(--pipe-end-size) / 2); display: grid; place-items: center; min-width: 44px; padding: 0; border: 0; background: none; translate: -50% 0; touch-action: none; cursor: grab; }
+.leak-layout .leak-tool img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 4px #0b3a4666); }
+.leak-layout button:disabled { opacity: 1; cursor: default; } /* 다 막은 뒤에도 마개와 펌프를 흐리게 하지 않는다 */
+.leak-layout .leak-tool.is-held { z-index: 5; cursor: grabbing; }
+.leak-layout .leak-tool:not(.is-held) { transition: left .25s ease, top .25s ease; }
+.leak-layout .leak-feather { top: 39%; height: 38%; aspect-ratio: 148 / 360; }
+.leak-layout .leak-feather img:not(.leak-gust) { transform-origin: 50% 97%; }
+.leak-layout .leak-feather .leak-gust { align-self: start; width: 190%; max-width: none; height: auto; margin: -34% 0 0 60%; opacity: calc(var(--pull, 0) * .95); }
+.leak-layout .leak-feather.is-shaking img:not(.leak-gust) { animation: feather-sway .2s ease-in-out infinite alternate; }
+.leak-layout .leak-plug { z-index: 2; top: 82%; width: max(44px, 17%); aspect-ratio: 1; }
+.leak-layout .leak-plug.is-out { translate: -50% -50%; }
+.leak-layout .leak-plug[aria-disabled="true"] { opacity: .45; cursor: default; }
+.leak-layout .leak-tool[aria-pressed="true"] img:not(.leak-gust) { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #f3c25f); }
+.leak-layout .leak-pump { border: 0; background: none; font: inherit; cursor: pointer; }
+.leak-layout .leak-pump.is-pumping .prop { animation: pump-press .35s ease-out; }
+.leak-layout .fan-target.is-slow .fan-rotor-art { animation: spin 6s linear infinite; }
+.leak-layout .fan-target.device-powered .fan-rotor-art { animation: spin .5s linear infinite; }
+#app .leak-layout .leak-tool:not(.is-out).is-next-action, #app .leak-layout .leak-pump.is-next-action .prop { outline: 4px solid #e2a93b; outline-offset: 3px; border-radius: 18px; background: #f6d58e55; box-shadow: 0 0 18px 4px #f3c25fb0; animation: none; }
+#app .leak-layout :is(.leak-tool.is-out, .leak-pump).is-next-action { outline: 0; background: none; box-shadow: none; animation: none; }
+/* 낮은 화면은 도구를 펌프 왼쪽에, 세로 화면은 판 아래에 둔다(펌프와 겹치지 않게). */
+@media (max-height: 500px) { .leak-layout .leak-tool:not(.is-out) { left: calc(-1 * var(--pipe-gap) - var(--pipe-end-size) * 1.5); } .leak-layout .leak-feather:not(.is-out) { top: 6%; } .leak-layout .leak-plug:not(.is-out) { top: 58%; } }
+@media (orientation: portrait) { .leak-layout .leak-feather:not(.is-out) { left: 24%; top: 110%; } .leak-layout .leak-plug:not(.is-out) { left: 62%; top: 120%; } }
+@keyframes feather-sway { from { transform: rotate(calc(-4deg - var(--pull, 0) * 13deg)); } to { transform: rotate(calc(4deg + var(--pull, 0) * 13deg)); } }
+@keyframes pump-press { 40% { transform: translateY(5%) scaleY(.9); } }
+.reduce-motion .leak-layout :is(.leak-feather img, .fan-rotor-art, .prop, .pipe-water) { animation: none !important; }
+.reduce-motion .leak-layout .leak-feather.is-shaking img:not(.leak-gust) { transform: rotate(16deg); }
+@media (prefers-reduced-motion: reduce) { .leak-layout :is(.leak-feather img, .fan-rotor-art, .prop, .pipe-water) { animation: none !important; } .leak-layout .leak-feather.is-shaking img:not(.leak-gust) { transform: rotate(16deg); } }

@@ -20,6 +20,13 @@ export function voiceForText(host, text, signal) {
   const line = voiceLines.find(line => line.text === text);
   if (line) attachVoice(host, line.id, signal);
 }
+// 나오던 말이 끝난 뒤 run을 부른다(12-25). 적어도 ms는 기다리고, 소리를 받아 오다 멈춰도 5초만 더 기다린다. 돌려준 함수를 부르면 그만둔다.
+export function afterVoice(ms, run) {
+  let timer = 0;
+  const check = left => { if (left && narration.state.status === 'playing') timer = setTimeout(check, 200, left - 1); else run(); };
+  timer = setTimeout(check, ms, 25);
+  return () => clearTimeout(timer);
+}
 // Modal video/settings interrupt the current dialogue without restarting it on close.
 document.addEventListener('gas-dialog-open', () => narration.stop());
 document.addEventListener('play', event => { if (event.target instanceof HTMLMediaElement) narration.stop(); }, true);

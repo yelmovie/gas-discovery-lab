@@ -101,3 +101,13 @@ test('an old save without rounds loads unchanged, and evidence that carries roun
  assert.deepEqual(validateSave(JSON.parse(JSON.stringify(save))).evidence.weight[0].details.rounds.map(r=>[r.round,r.label]),[[1,'공기 넣기 전'],[2,'공기 넣은 뒤']]);
  assert.equal(APP.saveKey,'gas-city-adventure-v1');assert.equal(freshSave().version,1);
 });
+// 12-25: 배송소는 두 기체를 시험해야 고를 수 있고, 바람 3번은 깃털이 새는 이음매에서만 흔들린다.
+import {canSendGas,pipeJoints,leakPull} from '../src/model.js';
+test('a gas can be sent only after two different gases were tested',()=>{assert.equal(canSendGas([]),false);assert.equal(canSendGas(['oxygen']),false);assert.equal(canSendGas(['oxygen','oxygen']),false);assert.equal(canSendGas(['oxygen','carbon']),true);});
+test('flow-3: the pipe is already joined and the feather moves at the leaking joint only',()=>{
+ const task=STAGES[0].tasks[2],{types,solved}=PIPE_PATTERNS[task.pattern],cells=types.map((type,i)=>({type,rotation:solved[i]})),{ok,path}=tracePipe(cells),joints=pipeJoints(cells,path);
+ assert.equal(task.id,'flow-3');assert.equal(task.leak,true);assert.equal(ok,true);assert.equal(joints.length,path.length+1);
+ assert.deepEqual([joints[0],joints.at(-1)],[{x:0,y:.5},{x:3,y:2.5}]);
+ for(const leak of joints)assert.deepEqual(joints.filter(j=>leakPull(j,leak)>0),[leak]);
+ assert.deepEqual(STAGES[0].tasks.filter(t=>!t.leak).map(t=>t.id),['flow-1','flow-2','flow-4'],'관 돌리기는 세 번');
+});

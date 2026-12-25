@@ -585,7 +585,8 @@
    "createdAt": "2026-11-21",
    "qualityMethod": "Whisper large-v3-turbo Korean ASR and FFmpeg objective metrics; not a listening guarantee",
    "requestId": "s8VvVQywC09M5COHIhFw",
-   "replaced": "2026-11-21 학습 문구 제안 1 적용(3-2b): 예전 Qwen3-TTS 판과 11-18 ElevenLabs 판을 새 녹음으로 바꿈"
+   "replaced": "2026-11-21 학습 문구 제안 1 적용(3-2b): 예전 Qwen3-TTS 판과 11-18 ElevenLabs 판을 새 녹음으로 바꿈",
+   "supersededBy": "2026-12-25: 배송소가 시험부터 하고 고르는 활동으로 바뀌어 화면 글을 바꾸고 같은 포포 목소리로 다시 녹음함. 지금 쓰는 글·파일은 docs/VOICE-FILL-20261118.json의 같은 key(el-retry-delivery-reason-v3.mp3)"
   },
   {
    "id": "map-next-flow",

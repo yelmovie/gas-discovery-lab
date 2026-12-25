@@ -1,9 +1,10 @@
-// 「공기 대시」 옆 달리기 화면(2026-12-22 2차). 생활 속 예 질문(보기 고르기) 대신 직접 달려 확인한다.
+// 「공기 대시」 옆 달리기 화면(2026-12-22 2차). 생활 속 예 질문에 답하기 전에 직접 달려 확인한다.
+// 12-25: 자막은 일어난 일까지만 말한다. 결론은 달리기가 끝난 뒤 학생이 처음 질문의 답을 골라서 낸다.
 // 걷기·점프 물리는 산길(mountain-rules), 방향 버튼은 지도(map-controls), 버튼 모양은 산길 CSS를 그대로 쓴다.
 import {createRunner,advanceRunner,groundAt} from './mountain-rules.js';
-import {weightCourse,windCourse,createDash,touchPumps,onPlate,fanGust,syncCourse,reachedGoal,ballGrams,GUST_RANGE} from './air-dash-rules.js';
+import {weightCourse,windCourse,createDash,plateAt,weighBall,carryBall,pumpBall,leakAir,fanGust,syncCourse,reachedGoal,ballGrams,GUST_RANGE,DASH_TEXT} from './air-dash-rules.js';
 import {bindDirectionPad,mapKeyDirection} from '../map-controls.js';
-import {voiceForText} from '../game-voices.js';
+import {afterVoice,voiceForText} from '../game-voices.js';
 import {announce} from '../ui.js';
 import {icon} from '../icons.js';
 import {sound,cue,footstep} from '../audio.js';
@@ -11,16 +12,7 @@ import {sound,cue,footstep} from '../audio.js';
 let sheet;
 const stylesheet=()=>sheet??=new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./run-stage.css',import.meta.url);link.onload=resolve;link.onerror=()=>{sheet=undefined;link.remove();reject(new Error('run-stage.css'));};document.head.append(link);});
 const image=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error(src));img.src=src;});
-const ART={student:'/assets/student-walk.webp',pump:'/assets/prop-pump.webp',scale:'/assets/prop-scale.webp',fan:'/assets/prop-fan.webp',grass:'/assets/run-stage/trail-grass.webp',rock:'/assets/run-stage/rock-face.webp',stone:'/assets/run-stage/stone-steps.webp',log:'/assets/run-stage/log-bridge.webp',gust:'/assets/visuals/air-gust-v1.webp',cloud:'/assets/run-stage/cloud.webp',backdrop:'/assets/run-stage/mountain-backdrop.webp'};
-
-export const DASH_TEXT={
- weight:{place:'공 무게 저울 문',intro:'축구공에 공기를 더 넣으면 무게는 어떻게 될까요? 펌프를 모아 공에 공기를 넣고, 공을 저울 발판에 올려 문을 열어요.',action:'공 올리기',
-  light:'공이 아직 가벼워 문이 덜 열렸어요. 지나온 길에 남은 펌프를 찾아 공기를 더 모아요.',open:'공이 무거워져 저울 발판이 내려가고 문이 열렸어요!',
-  end:'공기를 더 넣은 공이 조금 무거워졌어요. 공기에도 무게가 있어요.'},
- wind:{place:'바람개비 다리',intro:'부채를 부쳐 바람개비 쪽으로 바람을 보내면 어떻게 될까요? 바람개비 앞에서 부채질해 다리를 놓아요.',action:'부채질',
-  back:'바람이 반대쪽으로 갔어요. 바람개비를 바라보고 부채질해요.',far:'바람개비에 조금 더 가까이 가서 부채질해요.',spin:'바람에 밀려 바람개비가 돌고 다리가 놓였어요!',
-  end:'바람에 밀려 바람개비가 돌아갔어요. 공기는 이동하며 물체를 밀 수 있어요.'}
-};
+const ART={student:'/assets/student-walk.webp',pump:'/assets/prop-pump.webp',scale:'/assets/prop-scale.webp',fan:'/assets/prop-fan.webp',grass:'/assets/run-stage/trail-grass.webp',rock:'/assets/run-stage/rock-face.webp',stone:'/assets/run-stage/stone-steps.webp',log:'/assets/run-stage/log-bridge.webp',gust:'/assets/visuals/air-gust-v1.webp',cloud:'/assets/run-stage/cloud.webp',backdrop:'/assets/run-stage/mountain-backdrop.webp',ball:'/assets/run-stage/dash-ball.webp',flag:'/assets/run-stage/dash-flag.webp',bush:'/assets/run-stage/dash-bush.webp',gate:'/assets/run-stage/dash-gate.webp',blades:'/assets/run-stage/dash-blades.webp',pinwheel:'/assets/run-stage/pinwheel.webp'};
 
 /** host(.activity-host)를 덮는 달리기 화면을 연다. 끝까지 가면 onDone(), 「보기로 답하기」를 누르면 onClassic(). */
 export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
@@ -33,18 +25,23 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
   <div class="run-top"><span class="run-place">${text.place}</span><span class="air-dash-meter" aria-live="polite"></span><button type="button" class="button secondary run-classic">보기로 답하기</button></div>
   <p class="run-speech" role="status"></p>
   <div class="run-pad air-dash-pad" role="group" aria-label="이동 방향"><button type="button" data-run-dir="left" aria-label="왼쪽으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="right" aria-label="오른쪽으로 걷기">${icon('arrow')}</button></div>
-  <div class="run-actions"><button type="button" class="run-record air-dash-act" aria-label="${text.action}">${icon(kind==='weight'?'check':'sound')}<span>${text.action}</span></button><button type="button" class="run-jump" aria-label="점프">${icon('arrow')}<span>점프</span></button></div>`;
+  <div class="run-actions"><button type="button" class="run-record air-dash-act" aria-label="${text.action}">${icon(kind==='weight'?'check':'leaf')}<span>${text.action}</span></button><button type="button" class="run-jump" aria-label="점프">${icon('arrow')}<span>점프</span></button></div>`;
  // 활동 칸이 화면 아래로 이어져도 버튼이 잘리지 않게, 머리말 아래부터 화면 끝까지 덮는다.
  const place=()=>{root.style.top=`${Math.max(0,Math.round(host.getBoundingClientRect().top))}px`;};
  (host.closest('#app')||document.body).append(root);place();
  ctx.signal.addEventListener('abort',()=>{local.abort();root.remove();},{once:true});window.addEventListener('resize',place,{signal});
  const canvas=root.querySelector('canvas'),g=canvas.getContext('2d'),speech=root.querySelector('.run-speech'),meter=root.querySelector('.air-dash-meter'),act=root.querySelector('.air-dash-act');
- let said='',finished=false,facing=1,walk=0,gusts=[],plateDip=0,clock=0,cam=0;
+ let said='',finished=false,facing=1,walk=0,gusts=[],clock=0,cam=0,kick=0,aside=null,turns=(course.pinwheels||[]).map(()=>0);
+ const dips=(course.gates||[]).map(()=>0),rise=(course.gates||[]).map(()=>3.8); /* 화면에만 쓰는 부드러운 움직임: 발판이 내려간 깊이, 문이 올라온 높이 */
+ // 무게 코스의 행동 버튼은 하나다. 올린 공이 가벼워 문이 덜 열리면 같은 버튼으로 공기를 넣는다.
+ const pumping=()=>dash.on!==null&&!dash.open[dash.on],canWeigh=()=>{const i=plateAt(course,runner);return i>=0&&dash.on===null&&!dash.open[i];};
  function say(line,{voice=false}={}){if(line===said)return;said=line;speech.textContent=line;speech.hidden=!line;if(line)announce(line);if(voice)voiceForText(speech,line,signal);}
  function paintMeter(){
-  meter.textContent=kind==='weight'?`공기 ${dash.air}/${course.fullAir}칸 · 공 ${ballGrams(dash).toFixed(1)} g`:`돌린 바람개비 ${dash.spun.length}/${course.pinwheels.length}`;
-  root.dataset.f=runner.f.toFixed(2);root.dataset.y=runner.y.toFixed(2);root.dataset.ground=String(runner.ground);root.dataset.facing=String(facing);root.dataset.air=String(dash.air);root.dataset.spun=String(dash.spun.length);root.dataset.plate=String(dash.ballOnPlate);
-  act.disabled=finished||(kind==='weight'&&(dash.ballOnPlate||!onPlate(course,runner)));
+  const scales=dash.weighed.map((g,i)=>`${i?'둘째':'첫'} 저울 ${g.toFixed(1)} g`).join(' · ');
+  meter.textContent=kind==='weight'?scales||'공을 잴 저울 2개':`놓은 다리 ${dash.spun.length}/${course.pinwheels.length}`;
+  Object.assign(root.dataset,{f:runner.f.toFixed(2),y:runner.y.toFixed(2),ground:String(runner.ground),facing:String(facing),air:String(dash.air),spun:String(dash.spun.length),plate:dash.on===null?'':String(dash.on),open:String(dash.open.filter(Boolean).length)});
+  const label=pumping()?text.pump:text.action;if(act.getAttribute('aria-label')!==label){act.setAttribute('aria-label',label);act.querySelector('span').textContent=label;}
+  act.disabled=finished||(kind==='weight'&&!pumping()&&!canWeigh());
  }
  say(text.intro);paintMeter();
 
@@ -68,10 +65,9 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
 
  function doAction(){
   if(kind==='weight'){
-   if(dash.ballOnPlate||!onPlate(course,runner))return;
-   dash.ballOnPlate=true;syncCourse(course,dash);sound('measure');
-   say(dash.air>=course.fullAir?text.open:text.light);
-   if(dash.air<course.fullAir){setTimeout(()=>{if(!finished){dash.ballOnPlate=false;syncCourse(course,dash);paintMeter();}},1600);}
+   if(pumping()){pumpBall(course,dash);kick=1;cue('pump');gusts.push({f:course.gates[dash.on].pump+.5,dir:1,life:.35,y:course.gates[dash.on].floor+.7});say(pumping()?text.more:text.open);}
+   else if(canWeigh()){weighBall(course,dash,plateAt(course,runner));aside=course.gates[dash.on].f0+.3;sound('measure');say(pumping()?text.light:text.open);}
+   syncCourse(course,dash);
   }else{
    gusts.push({f:runner.f+facing*.6,dir:facing,life:0});cue('air');
    const hit=fanGust(course,dash,runner,facing);
@@ -90,35 +86,45 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
   const u=h/8,floorY=h*.72,X=f=>(f-cam)*u+w*.33,Y=y=>floorY-y*u;
   const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#5fb3ea');sky.addColorStop(1,'#d8f1f6');g.fillStyle=sky;g.fillRect(0,0,w,h);
   // 원경은 한 장씩 좌우로 뒤집어 이어 붙여 이음매가 보이지 않게 한다.
-  const bw=h*1.6,bh=bw*art.backdrop.height/art.backdrop.width,shift=cam*u*.25,first=Math.floor(shift/bw)-1;for(let i=first;i<first+Math.ceil(w/bw)+3;i++){const x=i*bw-shift;g.save();if(i%2){g.translate(x+bw,0);g.scale(-1,1);g.drawImage(art.backdrop,0,h*.12,bw,bh);}else g.drawImage(art.backdrop,x,h*.12,bw,bh);g.restore();}
+  const bh=h,bw=bh*art.backdrop.width/art.backdrop.height,shift=cam*u*.25,first=Math.floor(shift/bw)-1;for(let i=first;i<first+Math.ceil(w/bw)+3;i++){const x=i*bw-shift;g.save();if(i%2){g.translate(x+bw,0);g.scale(-1,1);g.drawImage(art.backdrop,0,0,bw,bh);}else g.drawImage(art.backdrop,x,0,bw,bh);g.restore();}
   for(const [cf,cy,s] of [[2,.14,1.6],[14,.08,2],[26,.18,1.4],[40,.1,1.8]]){const x=(cf-cam*.5)*u+w*.33;g.globalAlpha=.9;g.drawImage(art.cloud,x,h*cy,s*u,s*u*.6);g.globalAlpha=1;}
+  // 바람개비 기둥은 골짜기 바닥까지 내려간다. 땅과 다리가 그 앞을 가린다.
+  course.pinwheels?.forEach(p=>{const k=u*.8/112;g.drawImage(art.pinwheel,106,226,18,90,X(p.f)-9*k,Y(p.y),18*k,h-Y(p.y));});
   for(const p of course.platforms){
-   const top=p.id==='plate'?p.top-plateDip:p.top,x0=X(p.f0),x1=X(p.f1),y=Y(top);if(x1<0||x0>w)continue;
-   const tex=p.kind==='gate'?art.rock:p.kind==='stone'?art.stone:p.kind==='bridge'?art.log:art.grass;
-   g.fillStyle=g.createPattern(art.rock,'repeat');g.fillRect(x0,y+u*.25,x1-x0,h-y);
-   g.fillStyle=g.createPattern(tex,'repeat');g.fillRect(x0,y,x1-x0,p.kind==='gate'?Math.max(u*.25,(p.top-1.2)*u+u*.25):u*.3);
-   if(p.kind==='gate'){g.strokeStyle='#5b4a33';g.lineWidth=3;g.strokeRect(x0,y,x1-x0,(p.top-1.2)*u+u*.25);}
+   const n=Number(p.id.split('-')[1])-1,top=p.kind==='gate'?course.gates[n].floor:p.kind==='plate'?p.top-dips[n]:p.top,x0=X(p.f0),x1=X(p.f1),y=Y(top);if(x1<0||x0>w)continue;
+   const tex=p.kind==='gate'||p.kind==='stone'?art.stone:p.kind==='bridge'?art.log:art.grass;
+   if(p.kind!=='bridge'){g.fillStyle=g.createPattern(art.rock,'repeat');g.fillRect(x0,y+u*.25,x1-x0,h-y);}
+   g.fillStyle=g.createPattern(tex,'repeat');g.fillRect(x0,y,x1-x0,u*.3);
+   if(p.kind==='gate'){g.save();g.beginPath();g.rect(x0-u*.1,0,x1-x0+u*.2,y+2);g.clip();g.drawImage(art.gate,x0-u*.03,y-rise[n]*u,u*1.06,u*3.8);g.restore();} /* 문은 아래로 미끄러져 내려간다 */
    if(p.kind==='bridge'){g.fillStyle='#8a6a43';g.fillRect(x0,y-3,x1-x0,6);}
   }
   if(kind==='weight'){
-   course.pumps.forEach((p,i)=>{if(dash.taken.includes(i))return;const bob=Math.sin(clock*3+i)*.08*u;g.drawImage(art.pump,X(p.f)-u*.45,Y(p.y)-u*.9+bob,u*.9,u*.9);});
-   const px=X((course.plate.f0+course.plate.f1)/2);g.drawImage(art.scale,px-u*.9,Y(1.2-plateDip)-u*.55,u*1.8,u*.9);
-   g.fillStyle='#173f42';g.font=`600 ${Math.round(u*.28)}px sans-serif`;g.textAlign='center';const label=dash.ballOnPlate?`${ballGrams(dash).toFixed(1)} g`:'0.0 g',ly=Y(1.2-plateDip)-u*(dash.ballOnPlate?1.25:.75),lw=g.measureText(label).width+u*.3;g.fillStyle='#fff9e6';g.fillRect(px-lw/2,ly-u*.3,lw,u*.42);g.fillStyle='#173f42';g.fillText(label,px,ly);
-   if(dash.ballOnPlate)ball(px,Y(1.2-plateDip)-u*.7,u*.32);
-   flag(course.goal);
+   course.gates.forEach((c,i)=>{if(c.pump)g.drawImage(art.pump,X(c.pump)-u*.8,Y(c.floor)-u*1.55*(1-kick*.12),u*1.6,u*1.6*(1-kick*.12));if(dash.on!==i)scale(c,i);});
+   g.drawImage(art.flag,X(course.goal)-u*.1,Y(1.2)-u*2.35,u*.96,u*2.4);
   }else{
-   course.pinwheels.forEach((p,i)=>pinwheel(X(p.f),Y(p.y),u*.55,dash.spun.includes(i)?clock*9:0));
+   course.pinwheels.forEach((p,i)=>pinwheel(X(p.f),Y(p.y),u*.8,turns[i]));
    g.drawImage(art.fan,X(course.goal)-u*.6,Y(2)-u*1.2,u*1.2,u*1.2);
   }
-  gusts=gusts.filter(s=>s.life<.7);for(const s of gusts){g.globalAlpha=1-s.life/.7;const x=X(s.f+s.dir*s.life*GUST_RANGE*1.4);g.save();g.translate(x,Y(runner.y+.9));if(s.dir<0)g.scale(-1,1);g.drawImage(art.gust,-u*.9,-u*.4,u*1.8,u*.8);g.restore();g.globalAlpha=1;}
+  gusts=gusts.filter(s=>s.life<.7);for(const s of gusts){g.globalAlpha=1-s.life/.7;const x=X(s.f+s.dir*s.life*GUST_RANGE*1.4);g.save();g.translate(x,Y(s.y??runner.y+.9));if(s.dir<0)g.scale(-1,1);g.drawImage(art.gust,-u*.9,-u*.4,u*1.8,u*.8);g.restore();g.globalAlpha=1;}
   // 학생: 걷기 그림 4×4(1행 왼쪽, 2행 오른쪽). 무게 코스에서는 공을 들고 간다.
-  const row=facing<0?1:2,col=runner.ground?(walk>0?Math.floor(walk*8)%4:0):1,sw=art.student.width/4,sh=art.student.height/4,size=u*1.7;
-  g.drawImage(art.student,col*sw,row*sh,sw,sh,X(runner.f)-size/2,Y(runner.y)-size*.95,size,size);
-  if(kind==='weight'&&!dash.ballOnPlate)ball(X(runner.f)+facing*u*.45,Y(runner.y)-u*.75,u*(.2+dash.air*.035));
+  const on=plateAt(course,runner),feet=runner.y-(on<0?0:dips[on]),row=facing<0?1:2,col=runner.ground?(walk>0?Math.floor(walk*8)%4:0):1,sw=art.student.width/4,sh=art.student.height/4,size=u*1.7;
+  g.drawImage(art.student,col*sw,row*sh,sw,sh,X(runner.f)-size/2,Y(feet)-size*.95,size,size);
+  if(dash.on!==null)scale(course.gates[dash.on],dash.on); /* 공을 올린 저울은 학생보다 앞에 보인다 */
+  else if(kind==='weight')ball(X(runner.f)+facing*u*.45,Y(feet)-u*.62);
+  // 덤불은 학생 앞에 그려 덤불 속을 헤치고 지나가는 것으로 보인다.
+  if(course.thorns)for(let f=course.thorns.f0,i=0;f<course.thorns.f1-.4;f+=1.2,i++){const x=X(f)+u*.85;if(x<-u||x>w+u)continue;g.save();g.translate(x,Y(1.2)+u*.08);if(i%2)g.scale(-1,1);g.drawImage(art.bush,-u*.85,-u*1.05,u*1.7,u*1.13);g.restore();}
  }
- function ball(x,y,r){g.fillStyle='#fff';g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.strokeStyle='#26363a';g.lineWidth=Math.max(2,r*.12);g.stroke();g.fillStyle='#26363a';g.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;g.lineTo(x+Math.cos(a)*r*.38,y+Math.sin(a)*r*.38);}g.fill();}
- function pinwheel(x,y,r,turn){g.fillStyle='#6b4b2a';g.fillRect(x-r*.06,y,r*.12,r*2.2);g.save();g.translate(x,y);g.rotate(turn);for(const [i,c] of ['#ff7a59','#ffd23f','#3fb6a8','#7a8cff'].entries()){g.rotate(Math.PI/2);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(r,-r*.15);g.lineTo(r*.2,-r);g.closePath();g.fill();}g.restore();g.fillStyle='#fff';g.beginPath();g.arc(x,y,r*.12,0,Math.PI*2);g.fill();}
- function flag(f){const x=(f-cam)*(canvas.clientHeight/8)+canvas.clientWidth*.33,u=canvas.clientHeight/8,y=canvas.clientHeight*.72-1.2*u;g.fillStyle='#6b4b2a';g.fillRect(x,y-u*1.6,4,u*1.6);g.fillStyle='#ffd23f';g.beginPath();g.moveTo(x+4,y-u*1.6);g.lineTo(x+u*.8,y-u*1.35);g.lineTo(x+4,y-u*1.1);g.fill();}
+ // 저울 그림(362칸)의 숫자 칸은 가로 .396 세로 .765, 접시는 세로 .55 자리다.
+ function scale(c,i){
+  const u=canvas.clientHeight/8,size=u*1.9,x=(c.f1-.83-cam)*u+canvas.clientWidth*.33-size/2,y=canvas.clientHeight*.72-(c.floor-dips[i])*u-size*.94,on=dash.on===i;
+  g.drawImage(art.scale,x,y,size,size);if(on)ball(x+size*.48,y+size*.55);
+  const text=on?`${ballGrams(dash).toFixed(1)} g`:'0.0 g';let px=size*.125;g.textAlign='center';g.textBaseline='middle';g.font=`700 ${px}px sans-serif`;px*=Math.min(1,size*.38/g.measureText(text).width);g.font=`700 ${px}px sans-serif`;
+  g.fillStyle='#7df0d2';g.fillText(text,x+size*.396,y+size*.768);
+ }
+ // 공기가 빠질수록 공이 작아지고 아래로 처진다.
+ function ball(x,bottom){const u=canvas.clientHeight/8,k=dash.air/4,wide=u*(.6+.12*k),tall=wide*(.76+.24*k);g.drawImage(art.ball,x-wide/2,bottom-tall,wide,tall);}
+ // 기둥은 땅보다 먼저 그려 두고, 날개만 여기서 돌린다(가운데 단추 111,112).
+ function pinwheel(x,y,r,turn){const k=r/112;g.save();g.translate(x,y);g.rotate(turn);g.drawImage(art.blades,-111*k,-112*k,art.blades.width*k,art.blades.height*k);g.restore();}
 
  // ── 한 프레임 ──
  let last=performance.now();
@@ -127,15 +133,20 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;for(const s of gusts)s.life+=dt;
   if(!blocked()){
    let dir=0;for(const k of held){if(k.endsWith('left'))dir-=1;if(k.endsWith('right'))dir+=1;}dir=Math.sign(dir);
-   if(dir)facing=dir;walk=dir&&runner.ground?walk+dt:0;
+   if(dir)facing=dir;
+   /* 공을 올리면 저울 옆으로 비켜서서 숫자가 보이게 한다. 학생이 움직이면 바로 그만둔다 */
+   if(aside!==null){const d=aside-runner.f;if(dir||Math.abs(d)<.05)aside=null;else runner.f+=Math.sign(d)*Math.min(Math.abs(d),dt*5);}
+   walk=(dir||aside!==null)&&runner.ground?walk+dt:0;
    const events=advanceRunner(runner,{x:0,f:dir,jump:jumpQueued},dt,course);jumpQueued=false;
    if(events.jumped)sound('rotate');if(events.landed&&dir)footstep?.();
    if(events.respawned)say(kind==='weight'?'괜찮아요, 앞 지점에서 다시 가요.':'괜찮아요. 바람개비에 바람을 보내 다리를 놓아요.');
-   if(touchPumps(course,dash,runner).length){cue('pump');say(`공에 공기가 들어갔어요. 공 ${ballGrams(dash).toFixed(1)} g, 조금 무거워졌어요.`);}
-   if(kind==='weight'&&!dash.ballOnPlate&&onPlate(course,runner)&&said!==text.open&&said!==text.light&&!said.startsWith('저울'))say(`저울 발판이에요. ${text.action} 버튼으로 공을 올려요.`);
-   if(reachedGoal(course,runner)){finished=true;cue('success');say(text.end,{voice:true});setTimeout(()=>{if(!ctx.signal.aborted){close();onDone();}},3200/(ctx.getPlaybackSpeed?.()||1));}
+   if(leakAir(course,dash,runner,dt)){cue('air');gusts.push({f:runner.f,dir:-facing,life:.2});say(text.leak);}
+   carryBall(course,dash,runner);syncCourse(course,dash);
+   if(kind==='weight'&&canWeigh())say(text.step);
+   if(reachedGoal(course,runner)){finished=true;cue('success');say(text.end,{voice:true});afterVoice(3200/(ctx.getPlaybackSpeed?.()||1),()=>{if(!signal.aborted){close();onDone();}});}
   }
-  plateDip+=((dash.ballOnPlate?Math.min(.5,dash.air*.12):0)-plateDip)*Math.min(1,dt*6);
+  dips.forEach((d,i)=>{dips[i]+=((dash.on===i?.08+dash.air*.06:0)-d)*Math.min(1,dt*6);rise[i]+=(course.platforms.find(p=>p.id===`gate-${i+1}`).top-course.gates[i].floor-rise[i])*Math.min(1,dt*7);});
+  turns=turns.map((a,i)=>dash.spun.includes(i)?a+dt*7:a);kick=Math.max(0,kick-dt*4);
   cam+=((runner.f)-cam)*Math.min(1,dt*5);
   draw();paintMeter();
   requestAnimationFrame(frame);

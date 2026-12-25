@@ -80,7 +80,7 @@ try{
   await pick(p,task.choices.find(x=>x!==task.answer));await phase(p,'run');assert.equal(await p.locator('.discovery-result').count(),0);
   await p.locator('.run-record').click();await phase(p,'compare');assert.equal(await p.locator('.run-prediction-note').isHidden(),true,'the note waits again until what was seen is chosen');
   await pick(p,seenAnswer('climate',task));assert.equal(await p.locator('.run-compare .transfer-question').textContent(),task.transfer,'the same question returns');
-  await pick(p,task.answer);assert.equal(await p.locator('.discovery-result').count(),0,'the basis comes before completion');await pick(p,CLIMATE_BASIS.answer);await p.locator('.discovery-result').waitFor(); // 12-12 오후 근거
+  await pick(p,task.answer);if(task.askBasis){assert.equal(await p.locator('.discovery-result').count(),0,'the basis comes before completion');await pick(p,CLIMATE_BASIS.answer);}await p.locator('.discovery-result').waitFor(); // 12-22 2차: 근거는 첫 의뢰에만
   const save=await saved(p),record=save.evidence.climate.find(e=>e.taskId===task.id);
   assert.equal(record.summary,task.why);assert.equal(record.details.mode,'pressure');assert.deepEqual(record.details.records,expected);assert.equal(record.details.transfer,task.answer);
   assert.equal(save.drafts[task.id],undefined,'the draft is cleared on completion');
@@ -109,7 +109,7 @@ try{
   assert.equal(await p.locator('.run-record').isDisabled(),false,'the on-screen buttons reach the summit');
   await p.locator('.run-record').tap();await phase(p,'compare');
   assert.equal(await p.locator('.run-prediction-note').textContent(),'예상대로 봉지가 더 부풀었어요.');
-  await pick(p,seenAnswer('climate',task),'tap');await pick(p,task.answer,'tap');await pick(p,CLIMATE_BASIS.answer,'tap');await p.locator('.discovery-result').waitFor();
+  await pick(p,seenAnswer('climate',task),'tap');await pick(p,task.answer,'tap');if(task.askBasis)await pick(p,CLIMATE_BASIS.answer,'tap');await p.locator('.discovery-result').waitFor();
   assert.deepEqual((await saved(p)).evidence.climate.find(e=>e.taskId===task.id).details.records,expected);
   console.log('touch run: pad, jump, respawn and record');await c.close();
  }
@@ -121,7 +121,7 @@ try{
   assert.equal(await p.locator('.run-stage').count(),0);assert.equal(await p.locator('canvas').count(),0,'the 3D canvas is released');
   await p.locator('.mountain-stations [data-station="summit"]').click();await p.locator('.mountain-record').click();
   await shot(p,'9-classic');
-  await pick(p,seenAnswer('climate',task));await pick(p,task.answer);await pick(p,CLIMATE_BASIS.answer);await p.locator('.discovery-result').waitFor();
+  await pick(p,seenAnswer('climate',task));await pick(p,task.answer);if(task.askBasis)await pick(p,CLIMATE_BASIS.answer);await p.locator('.discovery-result').waitFor();
   assert.deepEqual((await saved(p)).evidence.climate.find(e=>e.taskId===task.id).details.records,expected);
   await open(p);await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'predict');
   await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').click();

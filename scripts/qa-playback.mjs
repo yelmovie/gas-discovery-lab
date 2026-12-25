@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
-import {calm,pick,seenAnswer,classicDash} from './qa-pace.mjs';
+import {calm,pick,seenAnswer,classicDash,sendGas} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=process.cwd(),out='.tmp/qa/playback';await fs.mkdir(out,{recursive:true});
@@ -41,7 +41,8 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await evidence(t)).date,'before','Observing cannot award a correct answer');
    const after=await draft(t);
    // 바람길은 관을 돌리기 전에는 초안을 저장하지 않는다(2026-11-16). 초안이 없으면 처음 배치 그대로다.
-   if(s.id==='flow')assert.deepEqual((after?.cells||createPipePuzzle(t.pattern)).map(x=>x.rotation),(before?.cells||createPipePuzzle(t.pattern)).map(x=>x.rotation),'Replay cannot solve the pipe puzzle');
+   if(t.leak){assert.equal(after,undefined,'Replay never finds the leak');assert.equal(await p.locator('.leak-plug.is-out').count(),0);}
+   else if(s.id==='flow')assert.deepEqual((after?.cells||createPipePuzzle(t.pattern)).map(x=>x.rotation),(before?.cells||createPipePuzzle(t.pattern)).map(x=>x.rotation),'Replay cannot solve the pipe puzzle');
    if(s.id==='climate'){
     assert.equal(await p.locator('.transfer-slot .choice').count(),t.choices.length);assert.equal(await p.locator('.transfer-slot .choice[aria-pressed=true]').count(),0);
     assert.ok(after.records.some(x=>x.condition===t.target));
@@ -50,7 +51,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    }
    if(s.id==='delivery'){
     assert.equal(after.selected,null);assert.equal(after.reason,null);assert.deepEqual(after.read,[]);assert.equal(await p.locator('.is-observing').count(),0);
-    await p.locator(`.gas-card[data-gas=${t.gas}]`).tap();if(t.id==='delivery-4'){await p.locator('.facility-request').focus();await p.keyboard.press('Enter');}await pick(p,t.reason,'tap');if(t.test){await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never runs the tank test');await p.locator('.gas-test-tank').click({force:true});for(let n=0;n<4;n++)await p.locator('.gas-test-rig').press('Enter');}await p.locator('.discovery-result').waitFor();
+    assert.equal(after.tested,undefined);assert.equal(await p.locator('.gas-result.is-known').count(),0,'Replay never runs a test');await sendGas(p,t,'tap');await pick(p,t.reason,'tap');await p.locator('.discovery-result').waitFor();
    }
   }
  }
@@ -61,7 +62,7 @@ await open('climate',0);await calm(p);await predictFirst(p);await p.getByRole('c
 assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'paused');const held=await p.locator('.condition-slider').inputValue();await p.waitForTimeout(1000);assert.equal(await p.locator('.condition-slider').inputValue(),held);
 await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').tap();await settled();assert.equal(await p.locator('.discovery-result').count(),0);
 // Trusted user input must discard a queued observation before selecting a gas.
-await open('delivery',0);await play();await p.waitForTimeout(100);await p.locator('.gas-card[data-gas=oxygen]').tap();assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'idle');await p.waitForTimeout(1200);assert.equal((await draft(STAGES[3].tasks[0])).selected,'oxygen');
+await open('delivery',0);await play();await p.waitForTimeout(100);await p.locator('.gas-card[data-gas=oxygen]').tap();assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'idle');await p.waitForTimeout(1200);assert.equal(await p.locator('.gas-bench .gas-scene[data-gas=oxygen]').count(),1);
 // Leaving an experiment stops its queue, including pending saves and awards.
 await open('weight',0);await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('0.5');await p.locator('.autoplay-button').tap();await p.getByRole('button',{name:'홈으로 가기'}).tap();
 const left=await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1'));await p.waitForTimeout(2100);assert.equal(await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1')),left);

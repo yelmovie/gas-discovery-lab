@@ -231,3 +231,13 @@
 | 파일 | 도구·소재 | 원본·기록 | 상태 |
 |---|---|---|---|
 | `public/assets/audio/voices/el-villain-2-3-v2.mp3`, `el-villain-2-4-v2.mp3`, `el-villain-2-5-v2.mp3`(바람 훼방꾼, 맞을 때 두 줄과 물러날 때 한 줄) | ElevenLabs `eleven_v4`, 목소리 Harry(장부의 `el-*.mp3` 줄과 같은 목소리·요금제) | 2026-12-25. 줄마다 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json`. 예전 `el-villain-2-3~5.mp3`는 지우지 않고 쓰지 않음 | 자체 대사, 실제 사람 목소리 복제 없음 |
+
+## 2026-12-25 고도화(배송소 시험, 새는 틈 찾기, 공기 대시)
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/visuals/test-{bench,pouch-fresh,pouch-brown,pouch-flat,clock,clock-hand,robot-rest,robot-green,robot-amber,candle,flame,smoke,jug}-v1.webp`, `test-bottle-{full,dent,flat}-v2.webp`, `leak-{feather,plug}-v1.webp`, `example-soccer-leak-v1.webp`, `public/assets/run-stage/dash-{ball,flag,bush,gate}.webp` | Codex 기본 imagegen(GPT 이미지, `gpt-imagegen` 스킬), 원본 9장. 참고 그림은 모두 이 프로젝트의 것 | 프롬프트·원본·SHA-256 `assets/generated/PROMPT-15-upgrade-20261225.txt`, 자르기 `scripts/upgrade-art.cjs` | 자체 생성, 글자 없음 |
+| `public/assets/run-stage/dash-blades.webp` | 산길의 `run-stage/pinwheel.webp`에서 막대를 지우고 날개만 남김 | 같은 문서 | 기존 그림 고침 |
+| `public/assets/audio/voices/el-seen-*.mp3` 10줄, `el-retry-gas-{nitrogen,oxygen,carbon}-v2.mp3`, `el-retry-delivery-reason-v3.mp3`(포포), `el-dash-weight-v2.mp3`(루미), `el-dash-wind-v2.mp3`(에어) | ElevenLabs `eleven_v4`, 목소리 Hun·Sora·Klamon(장부의 `el-*.mp3` 줄과 같은 목소리·요금제) | 2026-12-25. 줄마다 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json` | 자체 대사, 실제 사람 목소리 복제 아님 |
+
+- 쓰지 않게 되어 남겨 둔 파일(지우지 않음): `test-ember-*`·`test-lime-*`·`test-bottle-{before,after}-v1.webp`, `example-soccer-pump-v1.webp`, `el-test-{ember,bottle,lime}.mp3`, `el-dash-{weight,wind}.mp3`, `el-retry-gas-{nitrogen,oxygen,carbon}.mp3`, `el-retry-delivery-reason-v2.mp3`.

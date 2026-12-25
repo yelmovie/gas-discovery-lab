@@ -20,3 +20,28 @@ export const hasPrediction=(stageId,task)=>(stageId==='weight'&&task.predict===t
 export async function predictFirst(page,stageId,task,how='click'){if(hasPrediction(stageId,task))await paced(page,page.locator('.weight-predict .choice, .climate-predict .choice, .delivery-predict .choice').first(),how);}
 /** 12-22 2차: 공기 대시(생활 속 예를 달려서 확인)는 qa-student-review가 직접 달린다. 다른 점검은 「보기로 답하기」로 예전 보기를 연다. */
 export const classicDash=context=>context.addInitScript(()=>{new MutationObserver(()=>document.querySelector('.air-dash .run-classic')?.click()).observe(document,{childList:true,subtree:true});});
+/** 12-25: 배송소 시험 하나. 통을 시험대에 올리고 시험대를 세 번 누르면(끌어서 해도, Enter로 해도 같다) 통 아래에 결과 그림이 남는다. */
+export async function testGas(page,gas,how='click'){
+ const result=page.locator(`.gas-result[data-gas=${gas}]`),scene=page.locator('.gas-bench .gas-scene');await result[how]();await scene.waitFor();
+ for(let n=0;n<3;n++){await scene[how]();await page.waitForTimeout(40);}
+ await page.locator(`.gas-result[data-gas=${gas}].is-known`).waitFor();
+}
+/** 다른 기체 하나와 알맞은 기체를 시험한 뒤, 알맞은 기체를 시설로 보낸다. 성질 고르기는 남겨 둔다. */
+export const otherGas=task=>task.gas==='oxygen'?'carbon':'oxygen';
+export async function sendGas(page,task,how='click'){
+ for(const gas of [otherGas(task),task.gas])await testGas(page,gas,how);
+ await page.locator(`.gas-card[data-gas=${task.gas}]`)[how]();
+ if(task.id==='delivery-4')await page.locator('.facility-request')[how](); // 4번은 살펴본 뒤 공급관에 넣어야 실린다(2026-11-21부터)
+ await page.locator('.gas-card.selected').waitFor();
+}
+/** 12-25: 바람 3번. 깃털을 이음매마다 대 보아 흔들리는 자리를 찾고, 마개를 끼운 뒤 펌프를 누른다. miss면 엉뚱한 자리에 먼저 끼워 본다.깃털이 아래 이음매를 가려도 그 자리를 그대로 누른다(force). */
+export async function plugLeak(page,{how='click',miss=false}={}){
+ const joints=page.locator('.leak-joint'),count=await joints.count();let found=-1;
+ for(let i=0;i<count&&found<0;i++){await joints.nth(i)[how]({force:true});if(await page.locator('.leak-feather.is-shaking').count())found=i;}
+ if(found<0)throw Error('깃털이 흔들리는 이음매를 찾지 못했다');
+ for(const spot of miss?[(found+1)%count,found]:[found]){
+  await page.locator('.leak-plug')[how]();await (spot===found?page.locator('.leak-feather'):joints.nth(spot))[how]({force:true}); // 흔들리는 깃털 한가운데를 눌러도 깃털 끝이 닿은 이음매에 끼워진다
+  await page.locator('.leak-pump')[how]();if(spot!==found)await page.locator('.fan-target.is-slow').waitFor();
+ }
+ return found;
+}

@@ -2,8 +2,10 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {playWorkshop} from './qa-workshop.mjs';
+import {testGas,otherGas,plugLeak} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES} from '../src/data.js';
+import {voiceLines} from '../src/voice-lines.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import assert from 'node:assert/strict';
@@ -46,7 +48,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.goto(`${QA}/#stage/${stage.id}/${i}`);await p.locator('.activity-screen').waitFor();await p.waitForTimeout(300);
  if(stage.id==='flow'){
   if(task.predict)await p.locator('.pipe-cell').first().click();
-  const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=p.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}
+  if(task.leak)await plugLeak(p);else{const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=p.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}}
  }else if(stage.id==='weight'){
   if(!task.prepared){await p.locator('[data-action=level]').click();await p.locator('[data-action=zero]').click();await drag('.scale-jar','.scale-scene');}
   await predictFirst(p);for(let n=0;n<task.minDelta;n++)await p.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();await p.locator('.record-button').click();
@@ -58,11 +60,11 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.locator('.look-again').click(); // 12-11: 틀리면 부피 막대를 다시 눌러야 보기가 열린다
  await p.getByRole('button',{name:task.answer,exact:true}).click();
  }else if(stage.id==='delivery'){
-  if(i===0){
- await p.locator('.gas-card').filter({hasText:'산소'}).click();await p.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-gas-oxygen');
- await p.locator('.gas-card').filter({hasText:'질소'}).click();await p.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');
- }
- const names={nitrogen:'질소',oxygen:'산소',carbon:'이산화 탄소'};await p.locator('.gas-card').filter({hasText:names[task.gas]}).click();await p.getByRole('button',{name:task.reason,exact:true}).click();
+  // 12-25: 두 기체를 시험하면 그때마다 본 것을 말하고, 틀리게 보내면 그 기체의 시험 그림을 다시 보라고 말한다.
+  for(const gas of [otherGas(task),task.gas]){await testGas(p,gas);await voice(voiceLines.find(line=>line.text===task.test.seen[gas]).id);}
+  if(i===0){await p.locator('.gas-card[data-gas=oxygen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').first().click();await voice('retry-gas-oxygen');
+   await p.locator('.gas-card[data-gas=nitrogen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');}
+  await p.locator(`.gas-card[data-gas=${task.gas}]`).click();if(i===3)await p.locator('.facility-request').click();await p.getByRole('button',{name:task.reason,exact:true}).click();
  }else await playWorkshop(p,i);
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
  assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');

@@ -1,0 +1,79 @@
+기체 도시 대작전 · 고도화 새 그림 프롬프트 (2026-12-25)
+도구: Codex 기본 imagegen(GPT 이미지), `gpt-imagegen` 스킬. 그림마다 1장, 모두 첫 결과를 썼다. 참고 그림(-i)은 모두 이 프로젝트의 것이다.
+까닭: 배송소를 「시험부터 하고 고르기」로, 바람 3번을 「새는 틈 찾아 막기」로 바꾸고, 공기 대시의 공·깃발·바람개비·덤불·저울 문을 코드로 그린 도형 대신 이 게임 화풍의 그림으로 바꿨다(고도화 15번 할 일 1·2·4).
+가공: `scripts/upgrade-art.cjs`가 한 장에 나란히 그린 물건을 하나씩 잘라 줄인다. 상태가 바뀌는 그림(봉지·로봇·물병)은 같은 크기로 잘라 겹쳐도 어긋나지 않는다. 깃털은 위아래를 뒤집었다. 바람개비 날개(`run-stage/dash-blades.webp`)는 새로 그리지 않고 산길의 `run-stage/pinwheel.webp`에서 막대만 지웠다. 원본은 `asset-bank/original/generated-20261225/`(Git 제외).
+
+[물건 공통 문장] Style: match the reference images exactly: polished 3D-painted children's game asset, smooth glossy surfaces, deep teal, warm cream and brass metal, soft studio light from the upper left, crisp clean silhouette. Straight front view, no perspective tilt. Every object is completely visible with a clear margin, nothing is cropped. Fully transparent background, no ground, no cast shadow, no frame, no text, no letters, no numbers, no logo, no people, no animals.
+[한 줄로 놓기] One wide 3:2 image. The objects stand in one horizontal row with very wide empty gaps between them, they never touch or overlap.
+
+[dash] 공기 대시: 축구공, 도착 깃발, 가시덤불
+원본 asset-bank/original/generated-20261225/dash.png (1536×1024, SHA-256 2c801494bf7de641a6cad45a49b25d4208f4f67c202566f6ad7f19b0266e3265)
+화면용 public/assets/run-stage/dash-ball.webp (177×180, SHA-256 160d9ffefd9fa0d15f5d344b3dff9b847a5cb13a3b1b69fb02d83934a7628fd5)
+화면용 public/assets/run-stage/dash-flag.webp (168×420, SHA-256 512818e30f569957840ac2c6169c74f4745ed471c543f4382f592a984b728148)
+화면용 public/assets/run-stage/dash-bush.webp (361×240, SHA-256 e6d24f42a5e05be5add438f9a0f5fda70c2c840dfe6d8f61e246e011a988ea06)
+참고 그림: asset-bank/original/generated-20261117/run-fence.png, soccer.png(화면용 그림을 PNG로 바꾼 것)
+[한 줄로 놓기] Exactly three separate objects for a sunny side-scrolling mountain trail game. (left) one classic black and white soccer ball, a perfect circle, well inflated. (middle) one goal flag: a tall slim brown wooden pole with a small brass ball on top and a bright yellow triangular pennant flying to the RIGHT. (right) one low round thorny bramble bush: dark green leaves, curved brown stems with a few big clearly visible pointed thorns, a flat bottom. [물건 공통 문장]
+
+[tools] 배송소 1번 시계판과 바늘, 바람 3번 깃털과 마개
+원본 asset-bank/original/generated-20261225/tools.png (1536×1024, SHA-256 ec89765f1d10cb3f4dc0b5b479037885eb0f0311107cf140bb1ee4d8b793d768)
+화면용 public/assets/visuals/test-clock-v1.webp (314×320, SHA-256 9d37120f7eed09424841f895b8a7462b0a4a8e99c3fa03ee246e56c7e044141d)
+화면용 public/assets/visuals/test-clock-hand-v1.webp (58×260, SHA-256 3982b8ddc33314dff4e8e53e04daec2259f2142f2d81e70f6c8712590ea49802)
+화면용 public/assets/visuals/leak-feather-v1.webp (148×360, SHA-256 9318547b40cf859861e0072729f0fe5a8fd227c815d0f7aa8eb9746d09028c16)
+화면용 public/assets/visuals/leak-plug-v1.webp (215×220, SHA-256 31eebdbf3876451fd4aac1db1297958d4e43de24383aafb2f178f4326c428ebc)
+참고 그림: asset-bank/original/balloon-car.png, asset-bank/original/pipe-straight-v1.png
+[한 줄로 놓기] Exactly four separate objects. (1) a round clock face: cream dial, thick brass rim, twelve simple dark tick marks, NO hands and NO numbers. (2) one single slim brass clock hand pointing straight up, with a small round brass ring at its bottom end. (3) one soft white feather hanging straight down, its quill tip at the TOP and its fluffy end at the BOTTOM, with a slight teal tint at the fluffy end. (4) one round teal rubber plug seen exactly from the front: a thick teal rubber disc with a brass ring and a small brass knob in its center. [물건 공통 문장]
+
+[pouch] 배송소 1번 사과 봉지 세 상태
+원본 asset-bank/original/generated-20261225/pouch.png (1536×1024, SHA-256 84d17af68883938763fee3acf6285823e3ad7a047aab1c9eb965498981de9df1)
+화면용 public/assets/visuals/test-pouch-fresh-v1.webp (370×480, SHA-256 f0ae65ed566d512356e648316686f90d4fa888af915bb0df817a6055e704d648)
+화면용 public/assets/visuals/test-pouch-brown-v1.webp (370×480, SHA-256 353b35af53761301b566f6e19721e6c52a45f80549a738ec8f86aaad6978ee78)
+화면용 public/assets/visuals/test-pouch-flat-v1.webp (370×480, SHA-256 00f140e22453ec8dcf959fc37890bbd39d8d0166a19d5eae3e3d30799748f213)
+참고 그림: bottle.png(화면용 그림을 PNG로 바꾼 것), jar.png(화면용 그림을 PNG로 바꾼 것)
+[한 줄로 놓기] The same clear plastic zip pouch shown exactly three times, same size, same front view, same height. (left) the pouch is puffed up round and full like a small pillow and holds one big fresh apple slice: creamy white flesh, a thin red peel edge, two dark seeds. (middle) exactly the same puffed pouch and the same apple slice, but the flesh of the slice has turned dull BROWN all over. (right) exactly the same pouch with the same fresh creamy WHITE apple slice, but now the pouch has collapsed: the clear plastic is wrinkled and drawn in tightly around the slice, with no air left. Realistic clear shiny plastic with soft teal-grey outlines so it reads on a light background. [물건 공통 문장]
+
+[robot] 배송소 2번 숨쉬기 로봇 세 상태
+원본 asset-bank/original/generated-20261225/robot.png (1536×1024, SHA-256 ae976098a5bbc296db3f7f6690d1e81e0a01635392fb341207b22a5101a4da67)
+화면용 public/assets/visuals/test-robot-rest-v1.webp (344×560, SHA-256 2ab23d1d162a6982b204264e6efd6259c58a21f695ef2b1735d7695a71da6c06)
+화면용 public/assets/visuals/test-robot-green-v1.webp (344×560, SHA-256 ad229832d7d78c06e6d763a36f2ec46b2241f35641499c72035af3580c28f13e)
+화면용 public/assets/visuals/test-robot-amber-v1.webp (344×560, SHA-256 96ed2887aefce997513f43b9fbd2efcdadc2c275938909c82203bebd532217aa)
+참고 그림: asset-bank/original/air-core.png, asset-bank/original/balloon-car.png
+[한 줄로 놓기] The same cute small breathing-practice robot shown exactly three times, same size, same standing pose, same straight front view, full body from head to feet. Round cream head with two big round eyes and a small mouth, small teal ear caps, cream and teal body with brass joints, short arms at its sides, short legs with teal feet. In its chest there is one very large round clear glass window with a thick brass rim; behind the glass the chest is EMPTY, a plain dark teal hollow. One round signal lamp sits on top of its head. (left) resting: the lamp is dull grey and off, the eyes look calm, small straight mouth. (middle) lively: the lamp glows bright GREEN, the eyes are wide open and shining, a big smile. (right) tired: the lamp glows AMBER YELLOW, the eyelids droop half closed, a small wavy mouth. [물건 공통 문장]
+
+[candle] 배송소 4번 초, 불꽃, 연기, 유리컵
+원본 asset-bank/original/generated-20261225/candle.png (1536×1024, SHA-256 4b23d054bcc779f4a136d7caa0a092afd469177171ee8b3b1f31da0b2f0e3abc)
+화면용 public/assets/visuals/test-candle-v1.webp (255×260, SHA-256 0b05f37752e145d401cd99e8527f4f94a1a4fa78258270d838d6beb19e115e6b)
+화면용 public/assets/visuals/test-flame-v1.webp (147×280, SHA-256 7fc200ca856b47ae44097292a4c00c61feb1cc8599866a1e117117e3909e0a1d)
+화면용 public/assets/visuals/test-smoke-v1.webp (112×360, SHA-256 19c638768c4d55a66610c9bbeb826a13d0109de2eb6625537f3761bfae4344b0)
+화면용 public/assets/visuals/test-jug-v1.webp (380×320, SHA-256 bfb7a4c760f1df64a330d92f27e71dd849f875f3865ea46efece5ce90e8c18a3)
+참고 그림: jar.png(화면용 그림을 PNG로 바꾼 것), asset-bank/original/balloon-car.png
+[한 줄로 놓기] Exactly four separate objects. (1) one short thick cream candle standing on a small round brass dish, NOT burning, with a short black wick on top. (2) one single candle flame alone, without any candle: a smooth teardrop flame, bright yellow core, orange edge, pointing straight up. (3) one thin curling wisp of light grey smoke alone, rising straight up. (4) one clear glass measuring jug, empty, with its pouring spout on the LEFT side and its handle on the RIGHT side, thin teal rim. [물건 공통 문장]
+
+[gate] 공기 대시: 저울 문
+원본 asset-bank/original/generated-20261225/gate.png (1024×1536, SHA-256 774586f4184971f5bde5dc3c830ad56b697222120af1f8db0f9a85b7f6a1dcf0)
+화면용 public/assets/run-stage/dash-gate.webp (178×640, SHA-256 117d0b925b0f5a2c4de357dcd848094bd4c0d0b8c85e21b60fd9af7b20f7ce42)
+참고 그림: asset-bank/original/generated-20261117/run-stone-steps.png, asset-bank/original/air-core.png
+One tall portrait 2:3 image. One single very tall and narrow sliding gate slab for a side-scrolling game, standing exactly upright, about four times taller than wide: a solid cream stone panel framed on all four sides by thick brass with rivets, one teal enamel band across the upper third and one across the lower third, a round brass emblem with a simple downward arrow relief in the middle. Perfect rectangle with a flat top and a flat bottom. [물건 공통 문장]
+
+[bench] 배송소 시험대 바탕
+원본 asset-bank/original/generated-20261225/bench.png (1448×1086, SHA-256 a3a961260c89fe6602684aa38bd0d7f0e410515b301e18ee74403859531af8a3)
+화면용 public/assets/visuals/test-bench-v1.webp (1100×825, SHA-256 1eadee990326e7fdba05bb8f5a05ce7227cda7810394089d9a82b98ffb5f09ed)
+참고 그림: public/assets/visuals/facility-soda-v1.webp, public/assets/visuals/facility-snack-v1.webp
+One wide 4:3 background picture for a children's science game: an EMPTY experiment table. The lower 38 percent of the picture is the clean flat top of one wide sturdy warm wooden table with a brass edge, seen from the front and very slightly from above, running across the full width, completely empty, nothing stands on it. Behind the table: a softly blurred cozy steampunk gas workshop wall in warm cream and light copper, a few blurred brass pipes and round gauges at the far left and right edges, soft sunlight from a window at the upper left. The middle of the picture is calm, bright and plain light cream so that objects placed there are easy to see. Style: match the reference images: polished 3D-painted storybook look, warm light. No people, no animals, no text, no letters, no numbers, no logo, no frame.
+
+[bottle] 배송소 3번 물병 세 상태
+원본 asset-bank/original/generated-20261225/bottle.png (1536×1024, SHA-256 844e946d8ad873453e6fa7b08084d9bd3fbf7c3958adbbd3b4f36b1f07edf935)
+화면용 public/assets/visuals/test-bottle-full-v2.webp (260×640, SHA-256 5afcd964b294ef25a90fdadbdf403ae7dbd72a2cd30d068ff3b8fe5ae903f532)
+화면용 public/assets/visuals/test-bottle-dent-v2.webp (260×640, SHA-256 9a29e6d3ba63b7d806f7dfab0cf472fa687129c903486e02653c003652597bf9)
+화면용 public/assets/visuals/test-bottle-flat-v2.webp (260×640, SHA-256 e3b3e34d483cc197e0237364429841880d905e23baab29372240298190b8f13b)
+참고 그림: public/assets/visuals/test-bottle-before-v1.webp, public/assets/visuals/test-bottle-after-v1.webp, asset-bank/original/generated-20261225/pouch.png
+[한 줄로 놓기] The same clear plastic drinking bottle with a cream screw cap, half filled with clear light-blue water, shown exactly three times, same height of cap, same size, same straight front view, standing upright on its flat bottom. (left) a perfectly smooth full bottle. (middle) exactly the same bottle, now slightly squeezed: its sides bend gently inward with two or three soft dents. (right) exactly the same bottle, now strongly crumpled: the sides are sucked deeply inward, many sharp folds, narrow waist, still standing upright, water still inside, cap still closed. Realistic clear shiny plastic with soft teal-grey outlines so it reads on a light background. [물건 공통 문장]
+
+[leakball] 무게 2번 생활 속 예: 공기가 빠지는 축구공
+원본 asset-bank/original/generated-20261225/leakball.png (1254×1254, SHA-256 4fc7a9dd7dca92614fc9c7f789f50c43419ff91bbfaa8d761e7e6945ed1c4b5f)
+화면용 public/assets/visuals/example-soccer-leak-v1.webp (480×480, SHA-256 2748e7ca4567a6112f8d398cd6254d972842b5fc1a566c2a9493938b6a170355)
+참고 그림: asset-bank/original/generated-20261201/example-soccer-pump-v1.png
+One square 1:1 picture. Exactly the same place, light, camera and painting style as the reference image: the same warm wooden table, the same softly blurred kitchen shelf behind it. On the table lies only the SAME classic black and white soccer ball, placed in the middle and a little larger; the hand pump and its hose are gone. The small brass air valve on the right side of the ball is open, and a clearly visible soft stream of air puffs out of it to the right: three thin curved pale-blue wind lines and a tiny puff. The ball has lost some air: it sags a little, slightly flattened on top with two or three soft dents, but it is still clearly a soccer ball. No pump, no hose, no text, no letters, no numbers, no logo, no people, no hands, no animals.
+
+[blades] 산길 바람개비의 날개만
+화면용 public/assets/run-stage/dash-blades.webp (232×222, SHA-256 376a625b3a2eb065f5df3bdf91f3e6fe37723864b8a514b748b3a3d0cec46d80)
+원본 public/assets/run-stage/pinwheel.webp (SHA-256 c92101c571dcf7b71965c3ee18f632ca3a531d305bd5a95cf4eadf6345ac9556)

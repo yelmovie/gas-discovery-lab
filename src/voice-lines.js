@@ -122,26 +122,26 @@ export const voiceLines = [
   {
     "id": "retry-gas-nitrogen",
     "speaker": "포포",
-    "text": "질소 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?",
-    "src": "/assets/audio/voices/el-retry-gas-nitrogen.mp3"
+    "text": "질소를 넣었던 그림을 다시 봐요. 시설이 부탁한 일과 맞나요?",
+    "src": "/assets/audio/voices/el-retry-gas-nitrogen-v2.mp3"
   },
   {
     "id": "retry-gas-oxygen",
     "speaker": "포포",
-    "text": "산소 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?",
-    "src": "/assets/audio/voices/el-retry-gas-oxygen.mp3"
+    "text": "산소를 넣었던 그림을 다시 봐요. 시설이 부탁한 일과 맞나요?",
+    "src": "/assets/audio/voices/el-retry-gas-oxygen-v2.mp3"
   },
   {
     "id": "retry-gas-carbon",
     "speaker": "포포",
-    "text": "이산화 탄소 카드의 두 성질을 다시 읽어 봐요. 시설이 부탁한 일과 맞는 성질이 있나요?",
-    "src": "/assets/audio/voices/el-retry-gas-carbon.mp3"
+    "text": "이산화 탄소를 넣었던 그림을 다시 봐요. 시설이 부탁한 일과 맞나요?",
+    "src": "/assets/audio/voices/el-retry-gas-carbon-v2.mp3"
   },
   {
     "id": "retry-delivery-reason",
     "speaker": "포포",
-    "text": "고른 기체 카드에 적힌 성질 두 가지 중, 이 시설에 필요한 것은 어느 쪽일까요?",
-    "src": "/assets/audio/voices/el-retry-delivery-reason-v2.mp3"
+    "text": "시험 그림을 다시 봐요. 본 것과 맞고, 시설에 필요한 성질은 어느 것일까요?",
+    "src": "/assets/audio/voices/el-retry-delivery-reason-v3.mp3"
   },
   {
     "id": "map-next-flow",
@@ -684,34 +684,76 @@ export const voiceLines = [
     "src": "/assets/audio/voices/el-villain-5-5.mp3"
   },
   {
-    "id": "test-ember",
+    "id": "seen-pouch-nitrogen",
     "speaker": "포포",
-    "text": "불씨가 확 살아나 불꽃이 커졌어요. 산소는 다른 물질이 타는 것을 도와요.",
-    "src": "/assets/audio/voices/el-test-ember.mp3"
+    "text": "사과도 봉지도 그대로예요.",
+    "src": "/assets/audio/voices/el-seen-pouch-nitrogen.mp3"
   },
   {
-    "id": "test-bottle",
+    "id": "seen-pouch-oxygen",
     "speaker": "포포",
-    "text": "물병이 안쪽으로 찌그러졌어요. 이산화 탄소가 물에 녹아 병 속 기체가 줄었어요.",
-    "src": "/assets/audio/voices/el-test-bottle.mp3"
+    "text": "사과가 갈색으로 변했어요.",
+    "src": "/assets/audio/voices/el-seen-pouch-oxygen.mp3"
   },
   {
-    "id": "test-lime",
+    "id": "seen-pouch-carbon",
     "speaker": "포포",
-    "text": "맑던 석회수가 뿌옇게 흐려졌어요. 이산화 탄소는 석회수를 뿌옇게 만들어요.",
-    "src": "/assets/audio/voices/el-test-lime.mp3"
+    "text": "사과는 그대로인데 봉지가 쪼그라들었어요.",
+    "src": "/assets/audio/voices/el-seen-pouch-carbon.mp3"
+  },
+  {
+    "id": "seen-robot-nitrogen",
+    "speaker": "포포",
+    "text": "가슴은 부풀었지만 초록 불이 안 켜져요.",
+    "src": "/assets/audio/voices/el-seen-robot-nitrogen.mp3"
+  },
+  {
+    "id": "seen-robot-oxygen",
+    "speaker": "포포",
+    "text": "초록 불이 켜지고 로봇이 웃어요.",
+    "src": "/assets/audio/voices/el-seen-robot-oxygen.mp3"
+  },
+  {
+    "id": "seen-bottle-nitrogen",
+    "speaker": "포포",
+    "text": "물병이 그대로예요.",
+    "src": "/assets/audio/voices/el-seen-bottle-nitrogen.mp3"
+  },
+  {
+    "id": "seen-bottle-carbon",
+    "speaker": "포포",
+    "text": "물병이 안쪽으로 찌그러졌어요.",
+    "src": "/assets/audio/voices/el-seen-bottle-carbon.mp3"
+  },
+  {
+    "id": "seen-candle-nitrogen",
+    "speaker": "포포",
+    "text": "촛불이 그대로 타요.",
+    "src": "/assets/audio/voices/el-seen-candle-nitrogen.mp3"
+  },
+  {
+    "id": "seen-candle-oxygen",
+    "speaker": "포포",
+    "text": "촛불이 더 크게 타올라요.",
+    "src": "/assets/audio/voices/el-seen-candle-oxygen.mp3"
+  },
+  {
+    "id": "seen-candle-carbon",
+    "speaker": "포포",
+    "text": "촛불이 꺼졌어요.",
+    "src": "/assets/audio/voices/el-seen-candle-carbon.mp3"
   },
   {
     "id": "dash-weight",
     "speaker": "루미",
-    "text": "공기를 더 넣은 공이 조금 무거워졌어요. 공기에도 무게가 있어요.",
-    "src": "/assets/audio/voices/el-dash-weight.mp3"
+    "text": "저울 문을 모두 지났어요! 이제 처음 질문에 답해 봐요.",
+    "src": "/assets/audio/voices/el-dash-weight-v2.mp3"
   },
   {
     "id": "dash-wind",
     "speaker": "에어",
-    "text": "바람에 밀려 바람개비가 돌아갔어요. 공기는 이동하며 물체를 밀 수 있어요.",
-    "src": "/assets/audio/voices/el-dash-wind.mp3"
+    "text": "다리를 모두 건넜어요! 이제 처음 질문에 답해 봐요.",
+    "src": "/assets/audio/voices/el-dash-wind-v2.mp3"
   },
   {
     "id": "ws-rocket-build",

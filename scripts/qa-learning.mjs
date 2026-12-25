@@ -2,10 +2,11 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES,GASES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
-import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,SCALE_SAME,classicDash} from './qa-pace.mjs';
+import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,SCALE_SAME,classicDash,testGas,otherGas,plugLeak} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
+import {voiceLines} from '../src/voice-lines.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -20,7 +21,11 @@ async function drag(from,to){const a=await p.locator(from).boundingBox(),z=await
 async function bounds(label){const x=await p.evaluate(()=>({panels:[...document.querySelectorAll('.activity-host .lab-panel')].map(e=>({name:e.className,overflow:e.scrollHeight-e.clientHeight})),dialogs:[...document.querySelectorAll('dialog[open]')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,overflow:e.scrollHeight-e.clientHeight};})}));report.push({label,...x});}
 for(const stage of STAGES)for(const task of stage.tasks){
  const i=stage.tasks.indexOf(task);await p.goto(`${QA}/#stage/${stage.id}/${i}`);await p.locator('.activity-screen').waitFor();await p.waitForTimeout(300);
- if(stage.id==='flow'){
+ if(stage.id==='flow'&&task.leak){
+  // 12-25: 새는 틈 찾기. 깃털이 흔들리기 전에는 마개를 쓸 수 없고, 엉뚱한 자리에 끼우면 팬이 그대로 느리다.
+  await p.locator('.leak-plug').click({force:true});assert.equal(await p.locator('.leak-plug').getAttribute('aria-pressed'),'false','깃털로 찾기 전에는 마개를 쓸 수 없다');
+  assert.equal(await p.locator('.fan-target.is-slow').count(),1,'처음에는 팬이 느리다');await plugLeak(p,{miss:true});
+ }else if(stage.id==='flow'){
   if(task.predict){await p.locator('.pipe-cell').first().click();assert.equal(await p.locator('.pipe-cell.is-predicted').count(),1,'첫 누름은 예측만 하고 관을 돌리지 않는다');}
   const solved=PIPE_PATTERNS[task.pattern].solved,rotations=async()=>p.evaluate(async id=>(await import('/src/state.js')).store.save.drafts[id]?.cells?.map(c=>c.rotation),task.id);
   const solve=async(now)=>{for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-now[j]+4)%4;k++){const cell=p.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await cell.click();}};
@@ -62,16 +67,21 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,task.answer);
   if(task.askBasis){assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');await pick(p,CLIMATE_BASIS.answer);} // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='delivery'){
-  const names={nitrogen:'질소',oxygen:'산소',carbon:'이산화 탄소'};const card=p.locator('.gas-card').filter({hasText:names[task.gas]});if(task.id==='delivery-4'){await card.click();assert.equal(await p.locator('.reason-slot .choice[aria-pressed=true]').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'4번은 눌러서는 실리지 않고 살펴보기만');await drag(`.gas-card[data-gas="${task.gas}"]`,'.facility-request');await p.locator('.gas-card.selected').waitFor();}else await card.click();
+  // 12-25: 두 기체를 시험해야 고를 수 있다. 하나만 시험하고 통을 누르면 실리지 않고 시험대로 간다.
+  const card=p.locator(`.gas-card[data-gas=${task.gas}]`);await testGas(p,otherGas(task));
+  await p.locator(`.bench-note [data-voice-id="${voiceLines.find(v=>v.text===task.test.seen[otherGas(task)]).id}"][data-state=playing]`).waitFor({timeout:3000}); // 결과 목소리가 안내에 끊기지 않고 나온다(글이 같은 두 기체는 녹음 하나를 같이 쓴다)
+  await card.click();
+  assert.equal(await p.locator('.gas-card.selected').count(),0,'한 기체만 시험하고는 고를 수 없다');assert.equal(await p.locator('.reason-slot:not(.delivery-predict)').isHidden(),true);
+  for(let n=0;n<3;n++)await p.locator('.gas-bench .gas-scene').press('Enter');await p.locator('.gas-result.is-known').nth(1).waitFor();
+  assert.equal((await p.locator('.bench-note').textContent()).trim().startsWith(task.test.seen[task.gas]),true,'시험한 뒤 본 것을 말한다');
+  if(task.id==='delivery-4'){await card.click();await p.locator(`.gas-result[data-gas=${otherGas(task)}]`).click();await p.locator('.facility-request').click();assert.equal(await p.locator('.gas-card.selected').count(),0,'다른 결과를 다시 보면 살펴보던 통은 내려놓는다');await card.click();assert.equal(await p.locator('.reason-slot .choice[aria-pressed=true]').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'4번은 눌러서는 실리지 않고 살펴보기만');await drag(`.gas-card[data-gas="${task.gas}"]`,'.facility-request');await p.locator('.gas-card.selected').waitFor();}else await card.click();
   // 2026-12-12: 틀리면 실은 기체가 내려지고, 기체 통을 다시 눌러야 보기가 열린다(2번에서 틀려 본다).
   if(i===1){await pick(p,GASES.find(g=>g.id===task.gas).facts.find(f=>f!==task.reason));assert.equal(await p.locator('.discovery-result').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'틀리면 기체가 내려진다');assert.equal(await p.locator('.mission-direction [data-voice-id="retry-delivery-reason"]').count(),1,'예전 녹음 안내가 그대로 나온다');assert.equal(await p.locator('.reason-slot:not(.delivery-predict)').isHidden(),true);await card.click();}
   await pick(p,task.reason);
-  // 12-22 2차: 근거 고르기 대신 2~4번은 직접 시험(키보드로 시험대 조작).
-  if(task.test){await p.locator('.gas-test-tank').click({force:true});for(let n=0;n<4;n++)await p.locator('.gas-test-rig').press('Enter');}
  }else await playWorkshop(p,i,{detour:true,miss:true,onStep:name=>name==='question'?bounds(task.id+'-question'):undefined}); // 12-24: 공작소는 장치 놀이로 바뀌었다
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
  // 12-25: 무게와 바람도 틀린 횟수가 성취 기록에 남는다(이 점검에서 일부러 틀린 횟수+1).
- {const missed={'flow-1':2,'flow-2':1,'flow-4':3,'weight-1':3,'weight-2':2}[task.id];if(missed)assert.equal(await p.evaluate(async id=>(await import('/src/state.js')).store.save.achievement[id].tries,task.id),missed,`${task.id} 시도 횟수`);}
+ {const missed={'flow-1':2,'flow-2':1,'flow-3':2,'flow-4':3,'weight-1':3,'weight-2':2}[task.id];if(missed)assert.equal(await p.evaluate(async id=>(await import('/src/state.js')).store.save.achievement[id].tries,task.id),missed,`${task.id} 시도 횟수`);}
  assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');
  assert.equal(await p.evaluate(async id=>Boolean((await import('/src/state.js')).store.save.drafts[id]),task.id),false,'A replay must start with a new draft');
  assert.equal(await p.locator('.discovery-result').evaluate(el=>el===document.activeElement),true);

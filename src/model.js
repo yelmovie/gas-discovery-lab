@@ -41,6 +41,10 @@ export function tracePipe(cells){
 }
 /** 이어진 칸마다 공기가 나가는 쪽(0 위·1 오른쪽·2 아래·3 왼쪽). 바람 방향 화살표에 쓴다(2026-12-22). */
 export function flowExits(cells,path){const exits=new Map();let enter=3;for(const cell of path){const exit=ports(cells[cell].type,cells[cell].rotation).find(d=>d!==enter);exits.set(cell,exit);enter=(exit+2)%4;}return exits;}
+/** 이어진 관의 이음매 자리(칸 단위: 왼쪽 위 0,0 ~ 오른쪽 아래 3,3). 새는 틈은 이 가운데 한 곳이다(2026-12-25). */
+export function pipeJoints(cells,path){const at=(cell,side)=>({x:cell%3+[.5,1,.5,0][side],y:Math.floor(cell/3)+[0,.5,1,.5][side]}),exits=flowExits(cells,path);return [at(path[0],3),...path.map(cell=>at(cell,exits.get(cell)))];}
+/** 깃털이 흔들리는 세기(0~1). 틈에서 반 칸 안쪽일 때만 흔들려서 옆 이음매와 헷갈리지 않는다. */
+export function leakPull(tip,joint){return Math.max(0,1-Math.hypot(tip.x-joint.x,tip.y-joint.y)/.5);}
 // 회차별 증거(2026-12-22): 무게는 넣기(빼기) 전·후, 부피는 처음 조건·바꾼 조건을 잰 순서대로 1회차·2회차…로 읽는다.
 // 옛 저장의 증거도 같은 모양(before/after, records)이라 고치지 않고 그대로 읽힌다.
 // 공기 공작소(2026-12-24)는 장치를 시험한 차례가 회차다: 무엇을 바꾸었고(label) 어떻게 되었는지(value).
@@ -80,6 +84,8 @@ export function compareMeasurements(a,b,task){
 }
 export function volumeFor(mode,condition){return mode==='temperature'?[.72,1,1.3][condition]:[1.35,1,.66][condition];}
 export function validVolumePair(records,task){const baseline=task.baseline??1;return baseline!==task.target&&Array.isArray(records)&&records.some(r=>r.condition===baseline)&&records.some(r=>r.condition===task.target);}
+// 배송소(12-25): 두 기체를 견주어 본 뒤에야 보낼 기체를 고른다.
+export const canSendGas=tested=>new Set(tested).size>=2;
 export function validateDelivery(gas,reason,task){if(gas!==task.gas)return {ok:false,kind:'gas'};if(reason!==task.reason)return {ok:false,kind:'reason'};return {ok:true};}
 export function completeStage(save,id){const stage=STAGES.find(s=>s.id===id);if(!stage)return false;const ids=new Set((save.evidence?.[id]||[]).map(e=>e.taskId));return stage.tasks.every(t=>ids.has(t.id));}
 export function isStageOpen(save,index){if(!Number.isInteger(index)||index<0||index>=STAGES.length)return false;return save.settings?.adminUnlockAll===true||index===0||completeStage(save,STAGES[index-1].id);}

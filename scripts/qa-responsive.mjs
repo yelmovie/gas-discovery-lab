@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,pick,predictFirst,seenAnswer,classicDash} from './qa-pace.mjs';
+import {calm,pick,predictFirst,seenAnswer,classicDash,testGas,otherGas,sendGas,plugLeak} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -80,7 +80,7 @@ function audit(){
       if(r.left<parent.left-2||r.right>parent.right+2)add('text-outside-label',el,node.textContent.trim().slice(0,45));
       const clipping=permanentlyClipped(el,r);if(clipping)add('clipped-text',el,String(clipping));
       const button=el.closest('button');
-      if(button)for(const art of button.querySelectorAll('.icon,.radio-dot,.prop')){
+      if(button&&!el.matches('.weigh-readout'))for(const art of button.querySelectorAll('.icon,.radio-dot,.prop')){ // 저울 숫자는 저울 그림의 표시창 위에 얹는다
         const a=art.getBoundingClientRect();
         if(Math.min(r.right,a.right)-Math.max(r.left,a.left)>2&&Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top)>2)add('icon-text-overlap',button,art.className?.baseVal??art.className);
       }
@@ -154,11 +154,12 @@ for(const [width,height] of viewports){
       }
       if(stage.id==='delivery'){
         await page.locator('.gas-card').first().click();
-        await check(null,'investigated',i===0);
+        await check(null,'test-bench',true); // 12-25: 통을 누르면 시험대로 간다
       }
       if(process.env.QA_COMPLETE==='1'){
         const task=stage.tasks[i];
-        if(stage.id==='flow'){
+        if(task.leak){await plugLeak(page);
+        }else if(stage.id==='flow'){
           const cells=createPipePuzzle(task.pattern),solution=PIPE_PATTERNS[task.pattern].solved;
           // 바람은 처음부터 흐르고, 길이 이어지면 바로 완료된다(2026-11-16).
           if(task.predict)await page.locator('.pipe-cell').first().click();
@@ -180,9 +181,7 @@ for(const [width,height] of viewports){
           await pick(page,seenAnswer(stage.id,task));await check(null,'transfer-question',true);
           await pick(page,task.answer);if(task.askBasis){await check(null,'basis-question',true);await pick(page,CLIMATE_BASIS.answer);}
         }else if(stage.id==='delivery'){
-          await page.locator(`.gas-card[data-gas=${task.gas}]`).click();
-          if(task.id==='delivery-4')await page.locator('.facility-request').click(); // 4번은 살펴본 뒤 공급관에 넣어야 실린다(2026-11-21부터)
-          await pick(page,task.reason);if(task.test){await page.locator('.gas-test-tank').click({force:true});await check(null,'gas-test',true);for(let n=0;n<4;n++)await page.locator('.gas-test-rig').press('Enter');} // 12-12 오후 근거
+          await testGas(page,otherGas(task));await check(null,'gas-seen',true);await sendGas(page,task);await check(null,'reason-question',true);await pick(page,task.reason);
         }else await playWorkshop(page,i,{onStep:name=>check(null,name,name==='question'||i===0)});
         await page.locator('.discovery-result').waitFor();
         await check(null,'complete',i===0);

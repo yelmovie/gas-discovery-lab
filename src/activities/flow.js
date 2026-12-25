@@ -5,7 +5,9 @@ import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
 import {mountTransfer} from './transfer.js';
+import {mountLeak} from './leak.js';
 export function mountFlow(host,task,ctx){
+ if(task.leak)return mountLeak(host,task,ctx);
  const draft=ctx.draft||{},initial=createPipePuzzle(task.pattern);
  const cells=Array.isArray(draft.cells)&&draft.cells.length===9&&draft.cells.every((c,i)=>c?.type===initial[i].type&&Number.isInteger(c.rotation))?draft.cells.map(c=>({...c,rotation:((c.rotation%4)+4)%4})):initial;
  let resumeAsk=null,solved=false,testing=true,leaks=Number.isInteger(draft.leaks)&&draft.leaks>0?draft.leaks:0,turns=Number.isFinite(draft.turns)?Math.max(0,draft.turns):0,completionTimer=0;

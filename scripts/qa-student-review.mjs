@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
+import {calm,seenAnswer,SEEN_SAME,hasPrediction,otherGas} from './qa-pace.mjs';
 import {playDash} from './qa-air-dash.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -20,7 +20,7 @@ const save=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),KEY);
 const checkpoint=async name=>{await context.storageState({path:`${OUT}/student-${name}.json`});};
 const shot=async name=>{await page.screenshot({path:`${OUT}/${name}.png`});};
 const center=async loc=>{await loc.waitFor({state:'visible'});const r=await loc.boundingBox();assert.ok(r);return {x:r.x+r.width/2,y:r.y+r.height/2};};
-async function tap(loc){await loc.waitFor({state:'visible'});await loc.evaluate(el=>{const r=el.getBoundingClientRect();if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});});assert.equal(await loc.isEnabled(),true);await page.waitForTimeout(120);if(await loc.evaluate(el=>el.matches('.choice')))await calm(page); // 고르기·밸브는 한 박자 쉬고 누른다(2026-12-12 연타 무시)
+async function tap(loc){await loc.waitFor({state:'visible'});await loc.evaluate(el=>{const r=el.getBoundingClientRect();if(!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});});assert.equal(await loc.isEnabled(),true);await page.waitForTimeout(120);if(await loc.evaluate(el=>el.matches('.choice,.weigh-compare button')))await calm(page); // 고르기·밸브는 한 박자 쉬고 누른다(2026-12-12 연타 무시)
  let hit=false;for(let i=0;i<30;i++){hit=await loc.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});if(hit)break;await page.waitForTimeout(80);}assert.equal(hit,true,'the physical touch point must hit its target');const p=await center(loc);await page.touchscreen.tap(p.x,p.y);await page.waitForTimeout(100);}
 const button=name=>page.getByRole('button',{name,exact:true});
 async function hold(loc,ms){const p=await center(loc);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...p,id:1}]});await page.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(100);}
@@ -28,8 +28,8 @@ async function drag(from,to){const a=await center(from),b=await center(to);await
 const rgb=s=>s.match(/[\d.]+/g).map(Number);
 function contrast(a,b){const lum=c=>c.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 async function skipMatrix(label){for(const [width,height] of [[1280,800],[1024,768],[1024,600]]){await page.setViewportSize({width,height});const colors=await page.locator('.film-skip').evaluate(el=>({fg:getComputedStyle(el).color,bg:getComputedStyle(el).backgroundColor}));const ratio=contrast(rgb(colors.fg),rgb(colors.bg));assert.ok(ratio>=4.5);assert.equal(rgb(colors.bg)[3]??1,1);await shot(`${label}-${width}x${height}`);mark(`${label} contrast`,{width,height,...colors,ratio});}await page.setViewportSize({width:Number(process.env.QA_W||1024),height:Number(process.env.QA_H||768)});}
-async function arrive(stage){await page.locator('.map-next').waitFor();await page.waitForTimeout(400);await tap(page.locator('.map-next'));await page.waitForURL(u=>u.hash===`#stage/${stage.id}`,{timeout:20000});await tap(page.locator('.stage-start .button').first());await page.locator('.activity-screen').waitFor();}
-async function mapReward(stage){await page.locator('.map-canvas').waitFor();const attack=page.getByRole('button',{name:new RegExp(stage.name+'.*악당 공격')});await attack.waitFor({timeout:15000});for(let i=0;i<3;i++){await tap(attack);await page.waitForTimeout(470);}await page.locator('.rc-take.is-ready').waitFor({timeout:15000});await tap(page.locator('.rc-take'));if(stage.id==='engineering'){await button('멋져요!').waitFor();await page.waitForFunction(()=>document.activeElement?.textContent==='멋져요!');await tap(button('멋져요!'));}await page.locator('#app[inert]').waitFor({state:'detached'});await page.waitForTimeout(400);mark('map reward closed',{stage:stage.id});}
+async function arrive(stage){await page.locator('.map-next').waitFor();await page.waitForTimeout(400);await tap(page.locator('.map-next'));await page.waitForURL(u=>u.hash.startsWith(`#stage/${stage.id}`),{timeout:20000});/* 하던 의뢰가 있으면 지도에서 바로 그 의뢰로 간다 */const start=page.locator('.stage-start .button').first();await start.or(page.locator('.activity-screen')).first().waitFor();if(await start.count())await tap(start);await page.locator('.activity-screen').waitFor();}
+async function mapReward(stage){await page.locator('.map-canvas').waitFor();const attack=page.getByRole('button',{name:new RegExp(stage.name+'.*악당 공격')});await attack.waitFor({timeout:15000});for(let i=0;i<3;i++){await tap(attack);await page.waitForTimeout(470);}await page.locator('.rc-take.is-ready').waitFor({timeout:15000});await tap(page.locator('.rc-take'));const {mapHits}=await save();if(STAGES.every(s=>mapHits[s.id]===3)){/* 카드 다섯 장을 다 모은 저장에서만 축하 창이 뜬다 */await button('멋져요!').waitFor();await page.waitForFunction(()=>document.activeElement?.textContent==='멋져요!');await tap(button('멋져요!'));}await page.locator('#app[inert]').waitFor({state:'detached'});await page.waitForTimeout(400);mark('map reward closed',{stage:stage.id});}
 async function mountain(){
  await page.locator('.run-stage[data-phase=predict]').waitFor();assert.equal(await page.locator('.climate-constants').textContent(),'공기 양·온도는 그대로');await tap(button('줄어들어요'));
  assert.equal((await save()).drafts['climate-4'].records.length,1);
@@ -43,20 +43,45 @@ async function mountain(){
  await tap(page.locator('.run-record'));await tap(button(SEEN_SAME));assert.equal(await page.locator('.discovery-result').count(),0);await page.locator('.run-stage[data-phase=run]').waitFor();await checkpoint('mountain-compare');await page.reload();await page.locator('.run-stage[data-phase=run]').waitFor();assert.equal((await save()).drafts['climate-4'].misses,1);assert.equal((await save()).drafts['climate-4'].records.length,1);
  await page.locator('.run-record:enabled').waitFor();await tap(page.locator('.run-record'));await tap(button(seenAnswer('climate',STAGES[2].tasks[3])));await tap(button(STAGES[2].tasks[3].answer));if(STAGES[2].tasks[3].askBasis)await tap(button(CLIMATE_BASIS.answer));
 }
+// 손가락 하나로 점들을 따라간다. at(i)는 i번째 점에 닿은 뒤 부르고, true면 거기서 손을 뗀다.
+async function trace(points,{wait=24,at=()=>false}={}){
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...points[0],id:1}]});
+ for(const [i,point] of points.entries()){if(i)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,id:1}]});await page.waitForTimeout(wait);if(await at(i))break;}
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(120);
+}
+// 12-25: 배송소 시험. 의뢰마다 다른 손짓(돌리기·누르기·흔들기·붓기)을 그대로 한다.
+async function testByTouch(task,gas){
+ await tap(page.locator(`.gas-result[data-gas=${gas}]`));const {gesture}=task.test;
+ if(gesture==='turn'){const c=await center(page.locator('.gas-bench .gs-clock')),r=(await page.locator('.gas-bench .gs-clock').boundingBox()).width*.34;await trace(Array.from({length:27},(_,i)=>({x:c.x+r*Math.sin(i/12.5*Math.PI),y:c.y-r*Math.cos(i/12.5*Math.PI)})));}
+ else if(gesture==='press')for(let n=0;n<3;n++){await hold(page.locator('.gas-bench .gs-bellows'),n?300:900);/* 한 번은 오래 눌렀다 뗀다: 터치에서는 click이 오지 않는다 */await page.waitForTimeout(300);}
+ else if(gesture==='shake'){const c=await center(page.locator('.gas-bench .gs-bottle'));await trace(Array.from({length:18},(_,i)=>({x:c.x+(i%2?40:-40),y:c.y})));}
+ else{const c=await center(page.locator('.gas-bench .gs-jug')),w=(await page.locator('.gas-bench .gas-scene').boundingBox()).width;await trace(Array.from({length:40},(_,i)=>({x:c.x-w*.32*Math.min(1,i/9),y:c.y})),{wait:50});}
+ await page.locator(`.gas-result[data-gas=${gas}].is-known`).waitFor();await shot(`${task.id}-test-${gas}`);
+}
+// 12-25: 바람 3번. 깃털을 끌어 이음매를 하나씩 지나가다 흔들리는 자리에서 손을 떼고, 마개를 끌어다 끼운다.
+async function plugByTouch(task){
+ const box=await page.locator('.leak-feather').boundingBox(),grab={x:box.x+box.width/2,y:box.y+box.height*.7},shaking=page.locator('.leak-feather.is-shaking');
+ const joints=await page.locator('.leak-joint').evaluateAll(list=>list.map(el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}));let found=null;
+ await trace([grab,...joints.map(j=>({x:j.x+grab.x-box.x-box.width/2,y:j.y+grab.y-box.y}))],{wait:90,at:async i=>{if(i&&await shaking.count())found=joints[i-1];return Boolean(found);}});
+ assert.ok(found,'깃털이 흔들리는 이음매가 있다');await shot(`${task.id}-found`);
+ const plug=await center(page.locator('.leak-plug'));await trace(Array.from({length:14},(_,i)=>({x:plug.x+(found.x-plug.x)*i/13,y:plug.y+(found.y-plug.y)*i/13})));
+ assert.equal(await page.locator('.leak-plug.is-out').count(),1);assert.equal(await page.locator('.discovery-result').count(),0);await tap(page.locator('.leak-pump'));
+}
 async function solve(stage,task,index){
- if(stage.id==='flow'){
+ if(task.leak)await plugByTouch(task);
+ else if(stage.id==='flow'){
   const cells=createPipePuzzle(task.pattern),solved=PIPE_PATTERNS[task.pattern].solved;
   if(task.predict)await tap(page.locator('.pipe-cell').first());
   for(let j=0;j<9;j++)for(let k=0;k<(solved[j]-cells[j].rotation+4)%4;k++){const cell=page.locator('.pipe-cell').nth(j);if(await cell.isDisabled())break;await tap(cell);}
   if(task.seen){await page.locator('.evidence-slot .choice-group').waitFor();await tap(button(task.seen.answer));} // 12-12부터 본 것 고르기(바람 1~3번)
-  if(task.transfer){if(task.arcade){await playDash(page,{shot:OUT});await checkpoint(`dash-${task.id}`);}else{await page.locator('.evidence-slot .choice-group').waitFor();await tap(button(task.answer));}} // 12-01부터 있는 생활 속 예(바람 4번)
+  if(task.transfer){if(task.arcade){await playDash(page,{shot:OUT});assert.equal(await page.locator('.discovery-result').count(),0,'달리기가 끝나도 답은 채워지지 않는다');await checkpoint(`dash-${task.id}`);}await page.locator('.evidence-slot .choice-group').waitFor();await tap(button(task.answer));} // 12-25: 달린 뒤 처음 질문에 답한다(바람 4번)
  }else if(stage.id==='weight'){
   if(!task.prepared){await tap(page.locator('[data-action=level]'));await tap(page.locator('[data-action=zero]'));await drag(page.locator('.scale-jar'),page.locator('.scale-scene'));}
   if(index===0){await predictFirst(page,stage.id,task);await tap(page.locator('.record-button'));assert.equal(await page.locator('.discovery-result').count(),0);}
   else await predictFirst(page,stage.id,task);
   for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
   await page.locator('.weigh-compare').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);await tap(button(seenAnswer(stage.id,task))); // 12-25부터 저울 두 대에서 더 무거운 쪽 짚기
-  if(task.transfer){if(task.arcade){await playDash(page,{shot:OUT});await checkpoint(`dash-${task.id}`);}else await tap(button(task.answer));} // 결론(1~3번)·생활 속 예(4번)
+  if(task.transfer){if(task.arcade){await playDash(page,{shot:OUT,early:true});const seen=await page.locator('.choice').allTextContents();await page.waitForTimeout(3600);assert.deepEqual(await page.locator('.choice').allTextContents(),seen,'끝에서 「보기로 답하기」를 누르면 질문이 다시 바뀌지 않는다');assert.equal(await page.locator('.discovery-result').count(),0,'달리기가 끝나도 답은 채워지지 않는다');await checkpoint(`dash-${task.id}`);}await tap(button(task.answer));} // 12-25: 달린 뒤 처음 질문에 답한다(무게 2번)
   if(task.askBasis)await tap(button(WEIGHT_BASIS.answer)); // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='climate'){
   if(task.runStage){await checkpoint('before-mountain');await mountain();}
@@ -66,15 +91,14 @@ async function solve(stage,task,index){
    await move();await button(seen).waitFor();if(index===0){await tap(button(SEEN_SAME));await redo();}await tap(button(seen));
    if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));await redo();await tap(button(seen));}await tap(button(task.answer));if(task.askBasis)await tap(button(CLIMATE_BASIS.answer));} // 12-12 오후: 다시 한 뒤에는 본 것부터, 결론 뒤 근거
  }else if(stage.id==='delivery'){
-  if(index===0){await predictFirst(page,stage.id,task);await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);} // 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
-  if(index===3)await drag(page.locator(`[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
+  if(index===0)await predictFirst(page,stage.id,task);
+  // 12-25: 두 기체를 시험해야 보낼 수 있다. 하나만 시험하고 통을 누르면 시험대로 갈 뿐 실리지 않는다.
+  await testByTouch(task,otherGas(task));assert.equal(await page.locator('.gas-card.selected').count(),0);await testByTouch(task,task.gas);
+  if(index===0){await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);} // 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
+  if(index===3)await drag(page.locator(`.gas-card[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
   // 12-12부터: 틀리면 실은 기체가 내려져 기체 통을 다시 눌러야 보기가 열린다.
   if(index===0){await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.gas-card.selected').count(),0);await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));}
   await tap(button(task.reason));
-  // 12-22 2차: 근거 고르기 대신 직접 시험(기체 통을 시험대로 끌고, 꾹 누르거나 흔든다).
-  if(task.test){const rig=page.locator('.gas-test-rig');await drag(page.locator('.gas-test-tank'),rig);await page.locator('.gas-test-rig[data-stage=loaded]').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);
-   if(task.test.gesture==='hold')await hold(rig,1400);else{const a=await center(rig);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...a,id:1}]});for(let i=0;i<16;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(i%2?60:-60),y:a.y,id:1}]});await page.waitForTimeout(30);}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
-   await page.locator('.gas-test-rig[data-stage=done]').waitFor();await shot(task.id+'-test');}
  }else await playWorkshop(page,index,{how:'tap',detour:true,miss:index===0,onStep:name=>name==='failed'?shot(`engineering-${index+1}-failed`):undefined});
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
 }
