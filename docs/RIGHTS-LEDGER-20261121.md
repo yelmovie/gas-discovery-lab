@@ -225,3 +225,9 @@
 | `ws-plant-happy.webp`, `ws-plant-hot.webp`, `ws-plant-cold.webp`(화분 3장) | 같음. 시든 화분·언 화분은 앞에서 만든 화분 그림을 참고로 붙임 | 같음 | 자체 생성, 글자 없음 |
 | `audio/voices/el-ws-*.mp3` 31줄, `el-concept-engineering-1~3.mp3`(에어, 같은 이름으로 바꿈), `el-villain-5-1.mp3`·`el-villain-5-3.mp3`(바람 훼방꾼, 같은 이름으로 바꿈) | ElevenLabs `eleven_v4`, 목소리 Klamon·Harry(장부의 `el-*.mp3` 줄과 같은 목소리·요금제) | 2026-12-24. 줄마다 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json` | 자체 대사, 실제 사람 목소리 복제 없음 |
 | `concepts-v2/engineering.*`(공기의 성질로 움직이는 장치) | 자체 모션 그래픽(`films/films.data.mjs`, HyperFrames). 그림은 위 소품과 기존 `air-core`·`thermal-balloon-v1`·`empty-bottle-v1`·`air-gust-v1` | 2026-12-24. 해시 `concepts-v2/manifest.json` | 자체 제작 |
+
+## 2026-12-25 무게 연구소 악당 대사 3줄
+
+| 파일 | 도구·소재 | 원본·기록 | 상태 |
+|---|---|---|---|
+| `public/assets/audio/voices/el-villain-2-3-v2.mp3`, `el-villain-2-4-v2.mp3`, `el-villain-2-5-v2.mp3`(바람 훼방꾼, 맞을 때 두 줄과 물러날 때 한 줄) | ElevenLabs `eleven_v4`, 목소리 Harry(장부의 `el-*.mp3` 줄과 같은 목소리·요금제) | 2026-12-25. 줄마다 요청 ID·받아쓰기·SHA-256 `docs/VOICE-FILL-20261118.json`. 예전 `el-villain-2-3~5.mp3`는 지우지 않고 쓰지 않음 | 자체 대사, 실제 사람 목소리 복제 없음 |

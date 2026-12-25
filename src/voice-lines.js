@@ -578,20 +578,20 @@ export const voiceLines = [
   {
     "id": "villain-2-3",
     "speaker": "바람 훼방꾼",
-    "text": "앗, 내가 올려 둔 추가 흔들려!",
-    "src": "/assets/audio/voices/el-villain-2-3.mp3"
+    "text": "앗, 내 배 속 공기까지 재려고?",
+    "src": "/assets/audio/voices/el-villain-2-3-v2.mp3"
   },
   {
     "id": "villain-2-4",
     "speaker": "바람 훼방꾼",
-    "text": "저울이 제대로 비교하잖아!",
-    "src": "/assets/audio/voices/el-villain-2-4.mp3"
+    "text": "저울 숫자가 쑥 올라가잖아!",
+    "src": "/assets/audio/voices/el-villain-2-4-v2.mp3"
   },
   {
     "id": "villain-2-5",
     "speaker": "바람 훼방꾼",
-    "text": "쳇, 모형 추는 모두 회수할게!",
-    "src": "/assets/audio/voices/el-villain-2-5.mp3"
+    "text": "쳇, 저울은 돌려줄게. 바람 빼고 가볍게 도망가자!",
+    "src": "/assets/audio/voices/el-villain-2-5-v2.mp3"
   },
   {
     "id": "villain-3-1",
