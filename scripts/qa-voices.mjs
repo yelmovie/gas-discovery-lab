@@ -63,7 +63,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
   // 12-25: 두 기체를 시험하면 그때마다 본 것을 말하고, 틀리게 보내면 그 기체의 시험 그림을 다시 보라고 말한다.
   for(const gas of [otherGas(task),task.gas]){await testGas(p,gas);await voice(voiceLines.find(line=>line.text===task.test.seen[gas]).id);}
   if(i===0){await p.locator('.gas-card[data-gas=oxygen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').first().click();await voice('retry-gas-oxygen');
-   await p.locator('.gas-card[data-gas=nitrogen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');}
+   await relook(p,'nitrogen');await p.locator('.gas-card[data-gas=nitrogen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');await relook(p,task.gas);}
   await p.locator(`.gas-card[data-gas=${task.gas}]`).click();if(i===3)await p.locator('.facility-request').click();await p.getByRole('button',{name:task.reason,exact:true}).click();
  }else await playWorkshop(p,i);
  await p.locator('.discovery-result').waitFor();await bounds(task.id);

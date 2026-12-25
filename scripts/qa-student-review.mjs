@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,seenAnswer,SEEN_SAME,hasPrediction,otherGas} from './qa-pace.mjs';
+import {calm,seenAnswer,SEEN_SAME,hasPrediction,otherGas,relook} from './qa-pace.mjs';
 import {playDash} from './qa-air-dash.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -94,10 +94,10 @@ async function solve(stage,task,index){
   if(index===0)await predictFirst(page,stage.id,task);
   // 12-25: 두 기체를 시험해야 보낼 수 있다. 하나만 시험하고 통을 누르면 시험대로 갈 뿐 실리지 않는다.
   await testByTouch(task,otherGas(task));assert.equal(await page.locator('.gas-card.selected').count(),0);await testByTouch(task,task.gas);
-  if(index===0){await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);} // 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
+  if(index===0){await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);await relook(page,task.gas,'tap');await shot(`${task.id}-look-again`);} // 12-26: 틀리면 시험 그림을 다시 봐야 통이 실린다. 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
   if(index===3)await drag(page.locator(`.gas-card[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
   // 12-12부터: 틀리면 실은 기체가 내려져 기체 통을 다시 눌러야 보기가 열린다.
-  if(index===0){await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.gas-card.selected').count(),0);await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));}
+  if(index===0){await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.gas-card.selected').count(),0);await relook(page,task.gas,'tap');await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));}
   await tap(button(task.reason));
  }else await playWorkshop(page,index,{how:'tap',detour:true,miss:index===0,onStep:name=>name==='failed'?shot(`engineering-${index+1}-failed`):undefined});
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');

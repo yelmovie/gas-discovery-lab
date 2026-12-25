@@ -34,6 +34,13 @@ export async function sendGas(page,task,how='click'){
  if(task.id==='delivery-4')await page.locator('.facility-request')[how](); // 4번은 살펴본 뒤 「기체 넣는 곳」에 넣어야 실린다(2026-11-21부터)
  await page.locator('.gas-card.selected').waitFor();
 }
+/** 12-26: 배송소에서 틀린 뒤. 통만 눌러서는 실리지 않는 것을 보고(쉬는 통은 aria-disabled라 force로 누른다), 빛나는 시험 그림을 다시 봐서 통을 되돌린다. */
+export async function relook(page,gas,how='click'){
+ await page.locator(`.gas-card[data-gas=${gas}]`)[how]({force:true});await page.waitForTimeout(150);
+ if(await page.locator('.gas-card.selected, .gas-card.is-observing').count())throw Error('시험 그림을 다시 보기 전에 기체가 실렸다');
+ await page.locator('.gas-result.is-next-action').first()[how]();await page.locator('.gas-bench .bench-note.is-seen').waitFor();
+ if(await page.locator('.gas-card[aria-disabled=true]').count())throw Error('그림을 다시 봤는데 통이 돌아오지 않았다');
+}
 /** 12-25: 바람 3번. 깃털을 이음매마다 대 보아 흔들리는 자리를 찾고, 마개를 끼운 뒤 펌프를 누른다. miss면 엉뚱한 자리에 먼저 끼워 본다.깃털이 아래 이음매를 가려도 그 자리를 그대로 누른다(force). */
 export async function plugLeak(page,{how='click',miss=false}={}){
  const joints=page.locator('.leak-joint'),count=await joints.count();let found=-1;
