@@ -55,7 +55,7 @@ async function solve(stage,task,index){
   if(index===0){await predictFirst(page,stage.id,task);await tap(page.locator('.record-button'));assert.equal(await page.locator('.discovery-result').count(),0);}
   else await predictFirst(page,stage.id,task);
   for(let n=0;n<task.minDelta;n++)await tap(page.locator(`[data-action=${task.direction>0?'add':'remove'}]`));await tap(page.locator('.record-button'));
-  await page.locator('.weight-transfer .choice-group').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);await tap(button(seenAnswer(stage.id,task))); // 12-12부터 저울에서 본 것 고르기
+  await page.locator('.weigh-compare').waitFor();assert.equal(await page.locator('.discovery-result').count(),0);await tap(button(seenAnswer(stage.id,task))); // 12-25부터 저울 두 대에서 더 무거운 쪽 짚기
   if(task.transfer){if(task.arcade){await playDash(page,{shot:OUT});await checkpoint(`dash-${task.id}`);}else await tap(button(task.answer));} // 결론(1~3번)·생활 속 예(4번)
   if(task.askBasis)await tap(button(WEIGHT_BASIS.answer)); // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='climate'){

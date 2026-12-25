@@ -338,6 +338,6 @@ html body .concept-dialog.film-captions .concept-caption{position:absolute!impor
  .finale-duel .duel-claim+h2{display:none}
 }
 /* 12-22 2차: 오답 뒤 지우기 전 1.3초, 방금 기록을 깜빡여 보여 준다. */
-.activity-host.is-reviewing :is(.measurement-card.selected, .volume-record.recorded, .pipe-cell.has-flow, .run-compare .volume-records) { animation: review-pulse .62s ease-in-out 2; }
+.activity-host.is-reviewing :is(.measurement-card.selected, .weigh-readout, .volume-record.recorded, .pipe-cell.has-flow, .run-compare .volume-records) { animation: review-pulse .62s ease-in-out 2; }
 @keyframes review-pulse { 50% { box-shadow: 0 0 0 5px #f2b843; transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .activity-host.is-reviewing * { animation: none !important; } }

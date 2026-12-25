@@ -173,7 +173,7 @@ for(const [width,height] of viewports){
           await predictFirst(page,stage.id,task);for(let n=0;n<task.minDelta;n++)await page.locator(`[data-action=${task.direction>0?'add':'remove'}]`).click();
           await page.locator('.record-button').click();
           // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 고르고, 4번은 이어서 생활 속 예를 고른다.
-          await page.locator('.weight-transfer .choice-group').waitFor();await check(null,'seen-question',true);await pick(page,seenAnswer(stage.id,task));
+          await page.locator('.weigh-compare').waitFor();await check(null,'seen-question',true);await pick(page,seenAnswer(stage.id,task));
           if(task.transfer){await check(null,'transfer-question',true);await pick(page,task.answer);}
           if(task.askBasis){await check(null,'basis-question',true);await pick(page,WEIGHT_BASIS.answer);} // 12-12 오후 근거
         }else if(stage.id==='climate'){

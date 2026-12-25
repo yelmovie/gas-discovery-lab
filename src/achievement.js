@@ -6,8 +6,6 @@ import {DUEL_CLAIMS} from './finale-duel-rules.js';
 const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const TASK_IDS=new Set(STAGES.flatMap(s=>s.tasks.map(t=>t.id)));
-// 오답 횟수를 attempts로 넘기는 시설만 시도 횟수로 센다(바람 동력소는 관을 돌린 횟수, 무게 연구소는 오답 개념이 없다).
-const TRY_STAGES=new Set(['climate','delivery','engineering']);
 const count=(n,max=99)=>Number.isInteger(n)&&n>=0?Math.min(n,max):0;
 // 성취기준 문장을 아이 말로 옮긴 것(원문은 data.js STANDARDS).
 export const KID_STANDARDS={'4과15-01':'공기에도 무게가 있다는 것을 실험으로 설명해요','4과15-02':'따뜻하게 하거나 누르면 공기의 부피가 달라지는 것을 보고, 생활 속 예를 찾아요','4과15-03':'여러 가지 기체의 성질을 조사하고 쓰임을 찾아요','4과15-04':'공기의 성질로 움직이는 장치를 설계하고 만들어요'};
@@ -24,9 +22,10 @@ export function noteHint(save,taskId,level){
  if(!TASK_IDS.has(taskId))return;const a=(save.achievement??={}),e=(a[taskId]??={live:0});e.live=Math.max(e.live||0,Math.min(3,Math.max(1,level|0)));
 }
 // 의뢰를 끝낼 때: 이번 판(시도·도움)을 남기고, 다시 하면 더 적게 도움받은 판을 남긴다.
-export function recordRun(save,stageId,taskId,details={}){
+// 다섯 시설 모두 details.attempts에 「틀린 횟수+1」을 넘긴다(12-25). 바람 동력소는 관을 돌린 횟수가 아니라 공기를 보냈는데 샌 횟수로 센다.
+export function recordRun(save,taskId,details={}){
  if(!TASK_IDS.has(taskId))return;const a=(save.achievement??={}),e=a[taskId]??{live:0};
- const tries=TRY_STAGES.has(stageId)&&Number.isFinite(details.attempts)?Math.max(1,Math.trunc(details.attempts)):1,hints=e.live||0;
+ const tries=Number.isFinite(details.attempts)?Math.max(1,Math.trunc(details.attempts)):1,hints=e.live||0;
  const better=!e.runs||helpOf({tries,hints})<helpOf(e)||(helpOf({tries,hints})===helpOf(e)&&tries<e.tries);
  a[taskId]={live:0,runs:(e.runs||0)+1,...(better?{tries,hints}:{tries:e.tries,hints:e.hints})};
 }

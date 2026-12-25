@@ -380,6 +380,30 @@
 /* 견주기·적용 질문: 글이 배경 그림 위에 바로 놓여 읽기 어렵지 않게 읽기용 카드에 담는다. */
 .weight-layout .weight-transfer{padding:10px 12px;border:1px solid var(--glass-line);border-radius:14px;background:var(--glass-reading);box-shadow:var(--shadow)}
 
+/* 2026-12-25: 다시 잰 뒤 「본 것」은 글 보기 대신 저울 그림에서 짚는다. 먼저 잰 저울은 왼쪽, 나중에 잰 저울은 오른쪽이고 같으면 가운데를 누른다.
+   저울 한 대의 짜임(용기·숫자판 자리)은 위 .scale-scene과 같은 비율이다. */
+.weight-layout.is-comparing .scale-scene{display:none}
+.weight-layout.is-comparing .weight-actions{visibility:hidden}
+.weight-layout.is-comparing>.scale-panel{grid-column:1/-1}
+.weigh-compare{--weigh-size:min(28cqw,calc((96cqh - 46px) * .9));container-type:size;grid-row:1;grid-column:1/-1;display:grid;grid-template-columns:auto auto auto;place-content:end center;align-items:end;gap:clamp(6px,2vw,26px);width:100%;height:100%;min-width:0;min-height:0}
+.weigh-side{display:grid;justify-items:center;align-content:end;gap:6px;margin-bottom:4cqh;padding:6px 6px 0;border:0;border-radius:22px;background:none;color:var(--teal-950);cursor:pointer;touch-action:manipulation}
+.weigh-tag{padding:2px 12px;border-radius:999px;border:1px solid #8fc0a4;background:#d8efe1;color:#245a47;font-weight:800;font-size:max(18px,min(1.5vw,22px));line-height:1.35;white-space:nowrap}
+.weigh-pic{position:relative;display:block;width:var(--weigh-size);height:calc(var(--weigh-size) * 1.08)}
+.weigh-pic::before{content:"";position:absolute;left:7%;bottom:-1%;width:86%;height:13%;border-radius:50%;background:radial-gradient(closest-side,#0b2f3680,#0b2f3633 60%,transparent)}
+.weigh-pic .prop{position:absolute;left:50%;transform:translateX(-50%);object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #092f3666)}
+.weigh-pic .weigh-scale{bottom:0;width:100%;height:auto;aspect-ratio:1}
+.weigh-pic .weigh-jar{z-index:1;bottom:42.6%;width:62%;height:auto;aspect-ratio:1}
+.weigh-readout{position:absolute;z-index:2;left:42%;bottom:calc(var(--weigh-size) * .25 - .5em - 5px);translate:-50% 0;min-width:7.4ch;padding:4px 2px;border:1px solid #a3b9a9;border-radius:5px;background:#21433f;color:#e9ffe6;box-shadow:inset 0 1px 4px #102a2860;text-align:center;white-space:nowrap;font:clamp(18px,calc(var(--weigh-size) * .085),34px)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.weigh-same{align-self:center;display:grid;justify-items:center;gap:2px;min-width:92px;min-height:92px;padding:10px 12px;border:2px solid var(--glass-line);border-radius:22px;background:var(--glass-reading);color:var(--teal-950);box-shadow:var(--shadow);font:700 clamp(18px,1.5vw,22px)/1.25 var(--font-body);white-space:nowrap;cursor:pointer}
+.weigh-same b{font:700 clamp(30px,3vw,44px)/1 var(--font-display)}
+.weigh-compare button:disabled{opacity:1} /* 틀린 뒤에도 두 숫자를 다시 볼 수 있게 흐리게 하지 않는다 */
+.weigh-compare button:not(:disabled):active{transform:translateY(2px)}
+.weigh-compare button:focus-visible{outline:4px solid #bc8c35;outline-offset:3px}
+.weigh-compare button.is-picked{background:#fff3cfcc;box-shadow:0 0 0 4px #e2a93b}
+/* 누를 곳 강조(금색)를 칸 전체에 칠하면 저울이 카드에 갇혀 보인다. 테두리 빛만 남겨 실험대 위에 놓인 모습을 지킨다. */
+.activity-screen .activity-host button.weigh-side.is-next-action,.activity-screen .activity-host button.weigh-side.is-next-action:hover:not(:disabled){background:#fffdf01f;outline:3px solid #f2c65a;outline-offset:0;box-shadow:0 0 22px #f3c25f99}
+@media (orientation:portrait){.weigh-compare{--weigh-size:min(35cqw,40cqh)}.weigh-side{margin-bottom:9cqh}}
+
 /* 2026-12-22: 이어진 칸은 색만이 아니라 굵은 테두리와 바람 방향 화살표로도 보인다(색을 구분하기 어려운 학생·햇빛 아래 태블릿). */
 .flow-layout .pipe-cell.has-flow { box-shadow: inset 0 0 0 3px var(--teal-600); }
 .flow-layout .pipe-cell.has-flow.is-predicted { box-shadow: inset 0 0 0 3px #d4a447, inset 0 0 0 6px var(--teal-600); }

@@ -60,7 +60,7 @@ export function award(stage,task,summary,details={}){
  const bestAttempts=attempts?Math.min(attempts,Number.isFinite(previous.bestAttempts)?previous.bestAttempts:Infinity):previous.bestAttempts;
  const record={taskId:task.id,summary:summary.slice(0,600),details:{...details,firstTry:previous.firstTry===true||details.firstTry===true,...(bestAttempts?{bestAttempts}:{})},date:new Date().toISOString()};
  record.firstObservation=old?.firstObservation||{summary:old?.summary??record.summary,details:JSON.parse(JSON.stringify(old?.details??record.details)),date:old?.date??record.date};
- if(at<0)list.push(record);else list[at]=record;recordRun(store.save,stage.id,task.id,details);persist();return true;
+ if(at<0)list.push(record);else list[at]=record;recordRun(store.save,task.id,details);persist();return true;
 }
 export function resetProgress(storage){
  if(store.demo){store.problem='시연을 종료한 뒤 학생 기록을 초기화해 주세요.';return false;}

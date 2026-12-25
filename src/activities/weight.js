@@ -1,16 +1,18 @@
 import {WEIGHT_BASIS} from '../data.js';
 import {touchDrag,repeatPress} from '../touch.js';
 import {massFor,compareMeasurements} from '../model.js';
-import {button,message,prop,choices} from '../ui.js';
+import {button,message,prop,choices,html} from '../ui.js';
+import {tooFast} from '../tap-pace.js';
 import {predictionNote,mountTransfer} from './transfer.js';
 import {icon} from '../icons.js';
 import {sound} from '../audio.js';
 // 재기 전에 고르는 예상. 틀려도 불이익은 없고, 결과에서 본 것과 견준다. 의뢰는 넣기·빼기 한 번씩(2026-12-18, 같은 실험이 되풀이돼 지루하다는 의견).
 const PREDICTIONS=[{value:'bigger',label:'늘어나요'},{value:'same',label:'그대로예요'},{value:'smaller',label:'줄어들어요'}],SEEN={bigger:'저울의 숫자가 늘었어요',smaller:'저울의 숫자가 줄었어요'};
-// 다시 잰 뒤 먼저 묻는 「본 것」(2026-12-12). 틀리면 나중 기록을 지우고 학생이 직접 공기를 바꿔 다시 잰다(그동안 자동재생은 쉰다).
-const SEEN_OPTIONS=[{value:'bigger',label:'늘었어요'},{value:'same',label:'그대로였어요'},{value:'smaller',label:'줄었어요'}];
+// 다시 잰 뒤 먼저 묻는 「본 것」(2026-12-12). 12-25: 글 보기 대신 저울 두 대를 나란히 놓고 더 무거운 쪽을 짚는다. 왼쪽이 먼저 잰 저울, 오른쪽이 나중에 잰 저울이고 자리는 섞지 않는다.
+// 틀리면 나중 기록을 지우고 학생이 직접 공기를 바꿔 다시 잰다(그동안 자동재생은 쉰다).
+const SPOTS=[{value:'smaller',label:'왼쪽 저울이 더 무거워요'},{value:'same',label:'둘이 같아요'},{value:'bigger',label:'오른쪽 저울이 더 무거워요'}];
 export function mountWeight(host,task,ctx){
- const draft=ctx.draft||{};const fresh=!ctx.draft,ready=task.prepared===true;let level=Number.isFinite(draft.level)?draft.level:ready?0:task.level,zero=draft.zero===true||(fresh&&ready),onScale=draft.onScale===true||(fresh&&ready),air=Number.isFinite(draft.air)?draft.air:task.initial,tare=Number.isInteger(draft.tare)?draft.tare:ready?1:0,records=Array.isArray(draft.records)?draft.records.slice(0,8):[],selected=[],completed=false,asking=false,redoing=false,resumeAsk=null,applying=false,prediction=PREDICTIONS.some(o=>o.value===draft.prediction)?draft.prediction:null,visibleStart=Math.max(0,(draft.records?.length||0)-2);
+ const draft=ctx.draft||{};const fresh=!ctx.draft,ready=task.prepared===true;let level=Number.isFinite(draft.level)?draft.level:ready?0:task.level,zero=draft.zero===true||(fresh&&ready),onScale=draft.onScale===true||(fresh&&ready),air=Number.isFinite(draft.air)?draft.air:task.initial,tare=Number.isInteger(draft.tare)?draft.tare:ready?1:0,records=Array.isArray(draft.records)?draft.records.slice(0,8):[],selected=[],completed=false,asking=false,comparing=false,redoing=false,resumeAsk=null,applying=false,prediction=PREDICTIONS.some(o=>o.value===draft.prediction)?draft.prediction:null,visibleStart=Math.max(0,(draft.records?.length||0)-2);
  host.innerHTML=`<div class="weight-layout">
   <section class="scale-panel" aria-label="같은 용기의 무게 실험">
    <div class="scale-scene">
@@ -83,13 +85,24 @@ export function mountWeight(host,task,ctx){
   ctx.guide?.(...step,['같은 용기와 같은 저울로 비교해야 해요.','빈 저울의 0점과 수평을 먼저 확인해요.',`공기 ${task.minDelta}칸 이상을 ${task.direction>0?'넣고':'빼고'} 다시 재어 보아요. 펌프 버튼을 길게 눌러도 돼요.`]);
   ctx.nextAction?.(completed?[]:level!==0?'[data-action="level"]':!zero?onScale?'[data-action="place"]':'[data-action="zero"]':!onScale?'.scale-jar':predicting()&&baseline?'.weight-predict .choice-group':canCompare?'.record-button':`[data-action="${task.direction>0?'add':'remove'}"]`);
  }
+ // 2026-12-22: 기록마다 잰 순서(1회차·2회차…)를 적고, 비교하는 두 기록에는 넣기(빼기) 전·후를 덧붙인다.
+ function tagOf(i){const order=[...selected].sort((x,y)=>x-y),[before,after]=task.direction>0?['넣기 전','넣은 뒤']:['빼기 전','뺀 뒤'],role=order[0]===i?before:order.length===2&&order[1]===i?after:'';return `${roundOf(i)}회차${role?` · ${role}`:''}`;}
+ /** 저울 두 대를 나란히 놓고 더 무거운 쪽을 짚게 한다. 두 숫자의 차이는 짚은 뒤에 보여 준다(미리 보이면 답이 된다). */
+ function showScales(choose){
+  hideScales();comparing=true;renderRecords();host.querySelector('.weight-layout').classList.add('is-comparing');ctx.guide?.('본 것 짚기','더 무거운 쪽을 눌러 봐요.');
+  const [first,later]=[...selected].sort((x,y)=>x-y),[left,same,right]=SPOTS,mass=i=>`${records[i].mass.toFixed(2)} g`;
+  const scale=(i,spot)=>`<button type="button" class="weigh-side" data-value="${spot.value}" aria-label="${spot.label}"><span class="weigh-tag">${tagOf(i)}</span><span class="weigh-pic">${prop('jar','weigh-jar')}${prop('scale','weigh-scale')}<span class="weigh-readout">${mass(i)}</span></span></button>`;
+  const box=html(`<div class="weigh-compare" role="group" aria-label="왼쪽 ${tagOf(first)} ${mass(first)}, 오른쪽 ${tagOf(later)} ${mass(later)}. 더 무거운 쪽을 눌러 봐요.">${scale(first,left)}<button type="button" class="weigh-same" data-value="${same.value}"><b aria-hidden="true">=</b>${same.label}</button>${scale(later,right)}</div>`);
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(tooFast(box))return;box.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('is-picked');choose(b.dataset.value);});
+  host.querySelector('.scale-panel').prepend(box);
+ }
+ function hideScales(){comparing=false;host.querySelector('.weigh-compare')?.remove();host.querySelector('.weight-layout').classList.remove('is-comparing');}
  function renderRecords(focusIndex=-1){
   list.replaceChildren();
   visibleStart=Math.max(0,Math.min(visibleStart,Math.max(0,records.length-2)));
   const shown=busy()?[...selected].sort((a,b)=>a-b):Array.from({length:Math.min(2,records.length-visibleStart)},(_,n)=>visibleStart+n);
-  // 2026-12-22: 카드마다 잰 순서(1회차·2회차…)를 적고, 비교하는 두 기록에는 넣기(빼기) 전·후를 덧붙인다.
-  const order=[...selected].sort((x,y)=>x-y),[beforeTag,afterTag]=task.direction>0?['넣기 전','넣은 뒤']:['빼기 전','뺀 뒤'];for(const i of shown){const record=records[i],role=order[0]===i?beforeTag:order.length===2&&order[1]===i?afterTag:'',tag=`${roundOf(i)}회차${role?` · ${role}`:''}`,b=button(`<em class="record-tag">${tag}</em><strong>${record.mass.toFixed(2)} g</strong><span>공기 ${record.air}칸${record.valid?'':' · 조건 재확인'}</span>`,()=>{if(busy())return;if(selected.includes(i))selected=selected.filter(x=>x!==i);else selected=[...selected.slice(-1),i];renderRecords(i);if(selected.length===2)compareSelected();},`measurement-card ${selected.includes(i)?'selected':''} ${record.valid?'':'needs-check'}`);b.dataset.record=String(i);b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=busy();list.append(b);}
-  host.querySelector('.records-panel').hidden=!records.length;
+  for(const i of shown){const record=records[i],tag=tagOf(i),b=button(`<em class="record-tag">${tag}</em><strong>${record.mass.toFixed(2)} g</strong><span>공기 ${record.air}칸${record.valid?'':' · 조건 재확인'}</span>`,()=>{if(busy())return;if(selected.includes(i))selected=selected.filter(x=>x!==i);else selected=[...selected.slice(-1),i];renderRecords(i);if(selected.length===2)compareSelected();},`measurement-card ${selected.includes(i)?'selected':''} ${record.valid?'':'needs-check'}`);b.dataset.record=String(i);b.setAttribute('aria-pressed',String(selected.includes(i)));b.disabled=busy();list.append(b);}
+  host.querySelector('.records-panel').hidden=!records.length||comparing;
   host.querySelector('.record-pagination').hidden=records.length<=2||busy();
   host.querySelector('.record-page-count').textContent=`${visibleStart+1}–${Math.min(visibleStart+2,records.length)} / ${records.length}`;
   host.querySelector('.record-prev').disabled=visibleStart===0;
@@ -113,14 +126,13 @@ export function mountWeight(host,task,ctx){
   const slot=host.querySelector('.weight-transfer'),panel=host.querySelector('.records-panel'),note=host.querySelector('.weight-prediction-note');
   // 본 것을 고를 때는 두 기록이 보여야 한다. 기록 목록은 생활 속 예(2번)로 넘어간 뒤에 접는다.
   if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.toggle('has-transfer',applying);resume();return;}
-  let misses=0;slot.hidden=false;
-  ctx.guide?.('본 것 고르기','기록한 두 숫자를 보고 골라요.');
+  let misses=0;
   mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,basis:task.askBasis?WEIGHT_BASIS:null,
-   seen:{question:`공기를 ${task.direction>0?'넣자':'빼자'} 저울의 숫자는?`,options:SEEN_OPTIONS,answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 기록의 숫자를 비교해 봐요.'},
-   onSeen:()=>{const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.(task.transferTitle||'생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
+   seen:{spots:showScales,target:'.weigh-compare button',answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 저울의 숫자를 비교해 봐요.'},
+   onSeen:()=>{hideScales();renderRecords();const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.(task.transferTitle||'생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
    redo:resume=>{
     const first=records[Math.min(...selected)];
-    resumeAsk=resume;redoing=true;asking=false;applying=false;note.hidden=true;records=[first];selected=[0];visibleStart=0;air=first.air;panel.classList.remove('has-transfer');
+    hideScales();resumeAsk=resume;redoing=true;asking=false;applying=false;note.hidden=true;records=[first];selected=[0];visibleStart=0;air=first.air;panel.classList.remove('has-transfer');
     host.querySelectorAll('.weight-actions button').forEach(b=>b.disabled=false);host.querySelector('.scale-jar').removeAttribute('aria-disabled');update();
    },
    onCorrect:value=>{
@@ -129,7 +141,7 @@ export function mountWeight(host,task,ctx){
     const text=`공기를 ${Math.abs(b.air-a.air)}칸 ${task.direction>0?'넣은':'뺀'} 뒤 무게가 ${Math.abs(delta).toFixed(2)} g ${delta>0?'늘었어요':'줄었어요'}. 기체에도 무게가 있어요.`;
     ctx.complete(task.transferWhy?`${text} ${task.transferWhy}`:text,{before:a,after:b,delta,...(prediction?{prediction,predictionMatched:prediction===(delta>0?'bigger':'smaller')}:{}),...(task.transfer?{transfer:value}:{}),attempts:misses+1,firstTry:misses===0});
    }});
-  ctx.nextAction?.('.weight-transfer .choice-group');
+  ctx.nextAction?.('.weigh-compare button');
  }
  host.querySelector('[data-action="level"]').onclick=()=>{if(busy())return;level=0;sound();update();};
  host.querySelector('[data-action="zero"]').onclick=()=>{if(busy()||zero)return;if(onScale){message(feedback,'용기를 내린 빈 저울에서 0점을 맞춰요.');return;}zero=true;tare++;sound();update();};

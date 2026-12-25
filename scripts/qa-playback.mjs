@@ -34,8 +34,8 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    // 자동재생은 준비까지만 하고, 다시 재기는 학생이 직접 누른다(2026-11-16).
    await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing cannot record the comparison');assert.equal((await evidence(t)).date,'before');
    await p.locator('.record-button').tap();
-   // 2026-12-12: 다시 잰 뒤 저울에서 본 것을 묻는다. 자동재생은 고르지 않는다.
-   await p.locator('.weight-transfer .choice-group').waitFor();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers what was seen');assert.equal(await p.locator('.weight-transfer .choice[aria-pressed=true]').count(),0);await pick(p,seenAnswer(s.id,t),'tap');
+   // 12-25: 다시 잰 뒤 저울 두 대에서 더 무거운 쪽을 짚는다. 자동재생은 짚지 않는다.
+   await p.locator('.weigh-compare').waitFor();await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers what was seen');assert.equal(await p.locator('.weigh-compare .is-picked').count(),0);await pick(p,seenAnswer(s.id,t),'tap');
    if(t.transfer){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the transfer question');await pick(p,t.answer,'tap');}if(t.askBasis){await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never answers the basis');await pick(p,WEIGHT_BASIS.answer,'tap');}await p.locator('.discovery-result').waitFor();const e=await evidence(t);assert.equal(e.details.before.valid,true);assert.equal(e.details.after.valid,true);assert.notEqual(e.details.before.air,e.details.after.air);
   }else{
    await settled();assert.equal(await p.locator('.discovery-result').count(),0);assert.equal((await evidence(t)).date,'before','Observing cannot award a correct answer');
