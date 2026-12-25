@@ -29,6 +29,9 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
  }else{
   await play();
   if((s.id==='weight'&&t.predict)||(s.id==='climate'&&!t.runStage)){await settled();const panel=p.locator('.weight-predict, .climate-predict');assert.equal(await panel.isVisible(),true,'Replay stops at the prediction and never picks it');assert.equal(await panel.locator('.choice[aria-pressed=true]').count(),0);await calm(p);await panel.locator('.choice').first().tap();await play();}
+  // 12-25 2차: 배송소 자동재생은 답이 아닌 기체 하나로 시험하는 모습을 먼저 보여 준 뒤에 그 기체의 성질만 보여 준다.
+  if(s.id==='delivery'){if(t.predict){await settled();assert.equal(await p.locator('.gas-bench .gas-scene').count(),0,'Replay stops at the prediction');await calm(p);await p.locator('.delivery-predict .choice').first().tap();await play();}
+   await p.waitForFunction(()=>!document.querySelector('.gas-information').hidden);assert.equal(await p.locator('.bench-note.is-seen').count(),1,'Replay shows the test before a property');assert.equal(await p.locator('.gas-card.is-observing').count(),1);assert.equal(await p.locator(`.gas-card.is-observing[data-gas=${t.gas}]`).count(),0,'Replay never shows the wanted gas first');}
   if(t.runStage){await settled();assert.equal(await p.locator('.discovery-result').count(),0);await pick(p,'더 부풀어요','tap');await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Observing the summit cannot record it');await p.locator('.mountain-record').tap();}
   if(s.id==='weight'){
    // 자동재생은 준비까지만 하고, 다시 재기는 학생이 직접 누른다(2026-11-16).
@@ -62,7 +65,7 @@ await open('climate',0);await calm(p);await predictFirst(p);await p.getByRole('c
 assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'paused');const held=await p.locator('.condition-slider').inputValue();await p.waitForTimeout(1000);assert.equal(await p.locator('.condition-slider').inputValue(),held);
 await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').tap();await settled();assert.equal(await p.locator('.discovery-result').count(),0);
 // Trusted user input must discard a queued observation before selecting a gas.
-await open('delivery',0);await play();await p.waitForTimeout(100);await p.locator('.gas-card[data-gas=oxygen]').tap();assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'idle');await p.waitForTimeout(1200);assert.equal(await p.locator('.gas-bench .gas-scene[data-gas=oxygen]').count(),1);
+await open('delivery',1);await play();await p.locator('.gas-bench .gas-scene[data-gas=nitrogen]').waitFor();await p.locator('.gas-card[data-gas=oxygen]').tap();assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'idle');await p.waitForTimeout(1200);assert.equal(await p.locator('.gas-bench .gas-scene[data-gas=oxygen]').count(),1);
 // Leaving an experiment stops its queue, including pending saves and awards.
 await open('weight',0);await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('0.5');await p.locator('.autoplay-button').tap();await p.getByRole('button',{name:'홈으로 가기'}).tap();
 const left=await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1'));await p.waitForTimeout(2100);assert.equal(await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1')),left);

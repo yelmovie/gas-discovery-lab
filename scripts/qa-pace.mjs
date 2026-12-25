@@ -31,7 +31,7 @@ export const otherGas=task=>task.gas==='oxygen'?'carbon':'oxygen';
 export async function sendGas(page,task,how='click'){
  for(const gas of [otherGas(task),task.gas])await testGas(page,gas,how);
  await page.locator(`.gas-card[data-gas=${task.gas}]`)[how]();
- if(task.id==='delivery-4')await page.locator('.facility-request')[how](); // 4번은 살펴본 뒤 공급관에 넣어야 실린다(2026-11-21부터)
+ if(task.id==='delivery-4')await page.locator('.facility-request')[how](); // 4번은 살펴본 뒤 「기체 넣는 곳」에 넣어야 실린다(2026-11-21부터)
  await page.locator('.gas-card.selected').waitFor();
 }
 /** 12-25: 바람 3번. 깃털을 이음매마다 대 보아 흔들리는 자리를 찾고, 마개를 끼운 뒤 펌프를 누른다. miss면 엉뚱한 자리에 먼저 끼워 본다.깃털이 아래 이음매를 가려도 그 자리를 그대로 누른다(force). */

@@ -14,9 +14,9 @@ export function mountFlow(host,task,ctx){
  host.innerHTML=`<div class="flow-layout">
   <section class="pipe-panel" aria-label="관을 눌러 연결하는 바람길">
    <div class="pipe-station">
-    <div class="pipe-end source-end">${prop('pump','', '공기를 보내는 펌프')}<span class="pipe-port-label">공급부 ${icon('arrow')}</span></div>
+    <div class="pipe-end source-end">${prop('pump','', '공기를 보내는 펌프')}<span class="pipe-port-label">펌프 ${icon('arrow')}</span></div>
     <div class="pipe-grid" role="group" aria-label="3행 3열 관 연결, 누르면 90도 회전"></div>
-    <div class="pipe-end target-end">${fanArtwork('fan-target')}<span class="pipe-port-label">${icon('arrow')} 출구</span></div>
+    <div class="pipe-end target-end">${fanArtwork('fan-target')}<span class="pipe-port-label">${icon('arrow')} 팬</span></div>
    </div>
    <p class="sr-only flow-status" role="status"></p>
   </section>
@@ -40,7 +40,7 @@ export function mountFlow(host,task,ctx){
  const guide=()=>{
   const cell=task.guided&&!predicting()?guidedCell():undefined;
   ctx.nextAction?.(cell===undefined?'.pipe-grid':`.pipe-cell:nth-child(${cell+1})`);
-  if(predicting()){ctx.guide?.('막힌 곳 예측','공기가 더 가지 못할 것 같은 관 한 칸을 눌러 예측해요.',['입구에서 들어온 공기가 어느 쪽으로 나갈지 관 끝을 따라가 봐요.','관 끝이 서로 마주 보지 않으면 공기가 더 가지 못해요.']);return;}
+  if(predicting()){ctx.guide?.('막힌 곳 예측','공기가 더 가지 못할 것 같은 관 한 칸을 눌러 예측해요.',['펌프에서 들어온 공기가 어느 쪽으로 나갈지 관 끝을 따라가 봐요.','관 끝이 서로 마주 보지 않으면 공기가 더 가지 못해요.']);return;}
   if(prediction!==null&&stopAt!==null&&!solved&&turns===0){ctx.guide?.('예측과 비교',prediction===stopAt?`예측한 ${where(stopAt)}에서 공기가 멈췄어요. 관을 돌려 길을 이어요.`:`공기는 ${where(stopAt)}에서 멈췄어요. 내 예측 ${where(prediction)}과 비교하고 관을 돌려 이어요.`,hints);return;}
   ctx.guide?.('바람길 연결','관을 눌러 돌려 펌프와 팬을 이어요.',hints);
  };

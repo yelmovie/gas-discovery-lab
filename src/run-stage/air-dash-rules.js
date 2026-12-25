@@ -60,10 +60,10 @@ export function syncCourse(course,dash){
 export const reachedGoal=(course,runner)=>runner.ground&&runner.f>=course.goal&&groundAt(runner.x,runner.f,course)>-Infinity;
 /** 화면 자막. 일어난 일까지만 말하고 결론은 말하지 않는다(12-25). end는 녹음이 있다. */
 export const DASH_TEXT={
- weight:{place:'공 무게 저울 문',intro:'축구공에서 공기가 빠지면 무게는 어떻게 될까요? 저울 발판에 공을 올려 문을 열며 가요.',action:'공 올리기',pump:'공기 넣기',
+ weight:{place:'공 무게 저울 문',intro:'축구공에서 공기가 빠지면 무게는 어떻게 될까요?\n저울 발판에 공을 올려 문을 열며 가요.',action:'공 올리기',pump:'공기 넣기',
   step:'저울 발판이에요. 공을 올려 봐요.',leak:'앗, 가시에 찔린 공에서 공기가 새요!',light:'저울 문이 덜 열렸어요. 펌프로 공기를 넣어 봐요.',more:'공에 공기를 한 칸 넣었어요.',open:'저울 문이 열렸어요!',
   end:'저울 문을 모두 지났어요! 이제 처음 질문에 답해 봐요.'},
- wind:{place:'바람개비 다리',intro:'부채를 부쳐 바람개비 쪽으로 바람을 보내면 어떻게 될까요? 바람개비 앞에서 부채질해 다리를 놓아요.',action:'부채질',
+ wind:{place:'바람개비 다리',intro:'부채를 부쳐 바람개비 쪽으로 바람을 보내면 어떻게 될까요?\n바람개비 앞에서 부채질해 다리를 놓아요.',action:'부채질',
   back:'바람이 반대쪽으로 갔어요. 바람개비를 바라보고 부채질해요.',far:'바람개비에 조금 더 가까이 가서 부채질해요.',spin:'다리가 놓였어요!',
   end:'다리를 모두 건넜어요! 이제 처음 질문에 답해 봐요.'}
 };

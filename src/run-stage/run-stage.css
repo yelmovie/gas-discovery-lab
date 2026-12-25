@@ -78,6 +78,6 @@
 .run-stage.air-dash .air-dash-pad{grid-template:var(--run-key)/repeat(2,calc(var(--run-key)*1.25));gap:10px}
 .run-stage.air-dash .air-dash-pad [data-run-dir=left]{grid-area:1/1}.run-stage.air-dash .air-dash-pad [data-run-dir=right]{grid-area:1/2}
 .run-stage.air-dash .air-dash-meter{padding:6px 12px;border-radius:10px;background:#fffef7e6;color:#2c524d;font:600 clamp(18px,1.4vw,24px)/1.3 var(--font-body);white-space:nowrap}
-.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 64px)}
+.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 64px);white-space:pre-line}
 .run-stage.air-dash .air-dash-act:disabled{opacity:.55}
 @media (max-height:460px){.run-stage.air-dash{--run-key:52px}.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 52px);font-size:18px;padding:6px 12px;max-width:70%}}

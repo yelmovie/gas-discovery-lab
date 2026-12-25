@@ -447,6 +447,8 @@
 .leak-layout .fan-target.device-powered .fan-rotor-art { animation: spin .5s linear infinite; }
 #app .leak-layout .leak-tool:not(.is-out).is-next-action, #app .leak-layout .leak-pump.is-next-action .prop { outline: 4px solid #e2a93b; outline-offset: 3px; border-radius: 18px; background: #f6d58e55; box-shadow: 0 0 18px 4px #f3c25fb0; animation: none; }
 #app .leak-layout :is(.leak-tool.is-out, .leak-pump).is-next-action { outline: 0; background: none; box-shadow: none; animation: none; }
+/* 옮길 차례인 마개는 깃털보다 앞에 둔다: 바로 위 이음매에서 새면 깃털이 마개를 덮어 잡을 수 없었다(12-25) */
+#app .leak-layout .leak-plug.is-out.is-next-action { z-index: 4; outline: 4px solid #e2a93b; outline-offset: 3px; border-radius: 50%; box-shadow: 0 0 18px 4px #f3c25fb0; }
 /* 낮은 화면은 도구를 펌프 왼쪽에, 세로 화면은 판 아래에 둔다(펌프와 겹치지 않게). */
 @media (max-height: 500px) { .leak-layout .leak-tool:not(.is-out) { left: calc(-1 * var(--pipe-gap) - var(--pipe-end-size) * 1.5); } .leak-layout .leak-feather:not(.is-out) { top: 6%; } .leak-layout .leak-plug:not(.is-out) { top: 58%; } }
 @media (orientation: portrait) { .leak-layout .leak-feather:not(.is-out) { left: 24%; top: 110%; } .leak-layout .leak-plug:not(.is-out) { left: 62%; top: 120%; } }

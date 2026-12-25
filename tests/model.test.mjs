@@ -37,7 +37,7 @@ test('content carries review metadata and every stage standard is a listed code'
 // 2026-12-01 세부 활동 고도화
 import {GASES as POLISH_GASES} from '../src/data.js';
 test('delivery: the reason is one of the two properties on the chosen gas card, and cards state properties, not uses',()=>{
- for(const t of STAGES[3].tasks){const gas=POLISH_GASES.find(g=>g.id===t.gas);assert.ok(gas.facts.includes(t.reason),t.id);assert.ok(t.clue&&!t.clue.includes(gas.name),t.id);}
+ for(const t of STAGES[3].tasks){const gas=POLISH_GASES.find(g=>g.id===t.gas);assert.ok(gas.facts.includes(t.reason),t.id);assert.ok(t.clue&&!t.clue.includes(gas.name),t.id);assert.ok(t.clue.includes('그림')&&!t.clue.includes('성질'),t.id+' 귀띔은 그림에 보이는 것을 짚는다');}
  for(const gas of POLISH_GASES){assert.equal(gas.facts.length,2);for(const fact of gas.facts)assert.ok(!/포장|탄산음료|소화기|과자/.test(fact),fact);}
  const carbon=STAGES[3].tasks.filter(t=>t.gas==='carbon');assert.equal(new Set(carbon.map(t=>t.reason)).size,2,'the two CO2 requests need different properties');
 });
@@ -92,6 +92,12 @@ test('a record made before the workshop was rebuilt keeps the name of the task t
  assert.equal(recordTitle(first,{taskId:first.id,details:{device:'rocket'}}),first.title);
  assert.equal(recordTitle(first,null),first.title);assert.equal(recordTitle(core,{details:{design:{}}}),core.title);
  assert.equal(recordTitle(STAGES[0].tasks[0],{details:{}}),STAGES[0].tasks[0].title);
+ // 12-25: 바람 동력소 3번도 관 잇기에서 새는 틈 찾기로 바뀌었다. 첫 이음매(0)를 막은 기록도 새 기록이다.
+ const leak=STAGES[0].tasks[2];assert.equal(recordTitle(leak,{details:{path:[3,4,5],attempts:1}}),'바람이 새는 곳을 찾아 이어요');assert.equal(recordTitle(leak,{details:{path:[3,4,5],leak:0,plug:0}}),leak.title);
+});
+test('delivery: only one gas gives the wanted picture, and the two tests that look alike are described in the same words',()=>{
+ const alike=({test:{seen}})=>[['nitrogen','oxygen'],['nitrogen','carbon'],['oxygen','carbon']].filter(([a,b])=>seen[a]===seen[b]).map(pair=>pair.join('+'));
+ assert.deepEqual(STAGES[3].tasks.map(alike),[[],['nitrogen+carbon'],['nitrogen+oxygen'],[]]);
 });
 test('an old save without rounds loads unchanged, and evidence that carries rounds survives validation',()=>{
  const save=freshSave(),details={before:{mass:150.24,air:3},after:{mass:150.32,air:4},delta:.08};

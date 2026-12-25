@@ -296,8 +296,8 @@ export const voiceLines = [
   {
     "id": "concept-flow-1",
     "speaker": "에어",
-    "text": "공급부에서 공기를 보내요.",
-    "src": "/assets/audio/voices/el-concept-flow-1.mp3"
+    "text": "펌프에서 공기를 보내요.",
+    "src": "/assets/audio/voices/el-concept-flow-1-v2.mp3"
   },
   {
     "id": "concept-flow-2",

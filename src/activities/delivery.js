@@ -30,8 +30,8 @@ export function mountDelivery(host,task,ctx){
  let gasMisses=0,prediction=gasOf(ctx.draft?.prediction)?ctx.draft.prediction:null;
  // 1번 의뢰(2026-12-01, L1): 시험하기 전에 어떤 기체일지 먼저 예상한다. 막지는 않는다(바로 통을 눌러도 진행되고, 그때는 예상 칸이 사라진다).
  const predicting=()=>task.predict&&!prediction&&!selected&&!previewId&&!bench&&!tested.size&&!delivered;
- // 4번 안전 시설(2026-11-21, 3-3b A17): 고를 때 통을 눌러서는 성질만 살펴보고, 기체는 시설 공급관으로 직접 끌어 넣어야 실린다.
- // 배우는 것: 시험에서 본 것과 성질(불이 타는 것을 돕지 않음)을 근거로 고른 기체를 장치에 손으로 연결해 「성질 → 쓰임」을 잇는다. 키보드는 공급관의 「살펴본 기체 넣기」 버튼.
+ // 4번 안전 시설(2026-11-21, 3-3b A17): 고를 때 통을 눌러서는 성질만 살펴보고, 기체는 시설의 「기체 넣는 곳」으로 직접 끌어 넣어야 실린다.
+ // 배우는 것: 시험에서 본 것과 성질(불이 타는 것을 돕지 않음)을 근거로 고른 기체를 장치에 손으로 연결해 「성질 → 쓰임」을 잇는다. 키보드는 「기체 넣는 곳」(시설 카드)에서 Enter.
  const mustDrag=task.id==='delivery-4';
  host.innerHTML=`<div class="delivery-layout">
   <section class="lab-panel research-panel" aria-label="기체 조사">
@@ -54,7 +54,7 @@ export function mountDelivery(host,task,ctx){
  if(task.predict){const title=document.createElement('h3');title.className='reason-title';title.textContent='어떤 기체일까요?';
   predictSlot.append(title,choices(shuffle(GASES.map(g=>g.name)),name=>{if(prediction||ctx.signal.aborted)return;prediction=GASES.find(g=>g.name===name).id;sound();render();},{terms:ctx.terms}));}
  // 키보드 사용자는 끌어 넣을 자리(시설 카드)에 Tab으로 가서 Enter·Space로 살펴본 기체를 넣는다.
- // 2026-11-30: 끌기가 어려운 손가락·마우스도 같은 진도가 나오게, 살펴본 뒤 공급관(시설 카드)을 눌러도 실린다. 카드만 눌러서는 여전히 실리지 않는다.
+ // 2026-11-30: 끌기가 어려운 손가락·마우스도 같은 진도가 나오게, 살펴본 뒤 「기체 넣는 곳」(시설 카드)을 눌러도 실린다. 카드만 눌러서는 여전히 실리지 않는다.
  const dropZone=host.querySelector('.facility-request');
  if(mustDrag){dropZone.addEventListener('click',()=>{if(previewId)chooseGas(previewId);},{signal:ctx.signal});dropZone.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();if(previewId)chooseGas(previewId);},{signal:ctx.signal});}
  function save(){ctx.saveDraft({selected,reason,read:[...read],...(tested.size?{tested:[...tested]}:{}),...(misses?{misses}:{}),...(prediction?{prediction}:{})});}
@@ -105,13 +105,16 @@ export function mountDelivery(host,task,ctx){
   if(!gas){information.replaceChildren();return;}
   information.innerHTML=`<div class="gas-use-copy" aria-label="${escapeHTML(gas.name)}의 성질"><ul>${gas.facts.map(f=>`<li>${emphasizeConcept(f,ctx.terms)}</li>`).join('')}</ul></div>`;
  }
+ const untested=()=>GASES.filter(g=>!tested.has(g.id)).map(g=>`.gas-card[data-gas="${g.id}"]`);
  function guideSelection(){
   if(predicting()){ctx.guide?.('예상하기','시험하기 전에 예상 하나를 골라요.',['과자가 공기 속 무엇과 만나면 맛이 변할지 떠올려요.','틀려도 괜찮아요. 예상한 뒤 시험해서 확인해요.']);ctx.nextAction?.('.delivery-predict .choice-group');return;}
   const hints=['시설이 무엇을 부탁했는지 먼저 살펴봐요.','시험 그림을 나란히 보고 무엇이 달라졌는지 비교해요.','부탁한 대로 된 시험 그림을 찾아요.'];
   if(bench?.running){ctx.guide?.('시험하기',t.act,hints);ctx.nextAction?.('.gas-bench .gas-scene');return;}
-  if(!canSendGas(tested)){const left=GASES.filter(g=>!tested.has(g.id)).map(g=>`.gas-card[data-gas="${g.id}"]`);ctx.guide?.('시험할 기체 고르기',tested.size?'다른 기체도 하나 더 시험해 봐요.':'기체 통을 눌러 시험대에 올려요.',hints);ctx.nextAction?.(left);return;}
   const placing=mustDrag&&previewId,choosingReason=selected&&!placing;
-  ctx.guide?.(placing?'기체 넣기':choosingReason?'성질 선택':'보낼 기체 고르기',placing?'보낼 기체 통을 공급관에 끌어 넣거나 공급관을 눌러요.':choosingReason?'시험에서 본 것과 맞는 성질을 골라요.':tested.size<GASES.length?'시험 그림을 비교해 보낼 기체를 골라요. 하나 더 시험해도 돼요.':'시험 그림을 비교해, 시설에 보낼 기체 통을 골라요.',hints);
+  // 시험한 두 그림이 같으면 아직 고를 근거가 없다. 남은 기체를 시험하게 한다.
+  const alike=canSendGas(tested)&&!placing&&!choosingReason&&tested.size<GASES.length&&new Set([...tested].map(id=>t.seen[id])).size===1;
+  if(!canSendGas(tested)||alike){ctx.guide?.('시험할 기체 고르기',alike?'두 그림이 같아요. 남은 기체도 시험해 봐요.':tested.size?'다른 기체도 하나 더 시험해 봐요.':'기체 통을 눌러 시험대에 올려요.',hints);ctx.nextAction?.(untested());return;}
+  ctx.guide?.(placing?'기체 넣기':choosingReason?'성질 선택':'보낼 기체 고르기',placing?'기체 통을 「기체 넣는 곳」으로 끌어 넣어요. 그곳을 눌러도 돼요.':choosingReason?'시험에서 본 것과 맞는 성질을 골라요.':tested.size<GASES.length?'시험 그림을 비교해 보낼 기체를 골라요. 하나 더 시험해도 돼요.':'시험 그림을 비교해, 시설에 보낼 기체 통을 골라요.',hints);
   ctx.nextAction?.(placing?'.facility-request':choosingReason?'.reason-slot .choice-group':'.gas-card:not(.is-ruled-out)');
  }
  function render(){
@@ -123,7 +126,7 @@ export function mountDelivery(host,task,ctx){
   guideSelection();
   showInformation();
   port.classList.toggle('ready',Boolean(selected));
-  if(mustDrag){const look=gasOf(previewId);if(canSendGas(tested)){dropZone.tabIndex=0;dropZone.setAttribute('role','button');}dropZone.setAttribute('aria-label',look?`살펴본 ${look.name} 기체를 공급관에 넣기`:canSendGas(tested)?'기체 통을 끌어 넣는 공급관':`${task.facility}의 부탁`);}
+  if(mustDrag){const look=gasOf(previewId);if(canSendGas(tested)){dropZone.tabIndex=0;dropZone.setAttribute('role','button');}dropZone.setAttribute('aria-label',look?`살펴본 ${look.name}를 기체 넣는 곳에 넣기`:canSendGas(tested)?'기체 넣는 곳. 기체 통을 끌어 넣어요.':`${task.facility}의 부탁`);}
   save();
  }
  function showReasons(){
@@ -139,15 +142,17 @@ export function mountDelivery(host,task,ctx){
   if(!result.ok){
    misses++;
    // 무엇을 다시 비교할지 한 줄로 알려 준다.
-   // 기체를 잘못 골랐을 때: 1번째 그 기체의 시험 그림을 다시 보게(기체마다 다른 녹음 문장) → 2번째 비교 단서 → 3번째부터 맞지 않은 기체를 빼고 둘만 견준다.
+   // 기체를 잘못 골랐을 때: 1번째 그 기체의 시험 그림을 다시 보게(기체마다 다른 녹음 문장) → 2번째 어떤 그림을 찾을지 → 3번째부터 맞지 않은 기체를 빼고 둘만 견준다.
+   // 12-25: 알맞은 기체를 아직 시험하지 않았으면 찾을 그림이 없으므로, 2번째부터 남은 기체를 시험하게 한다.
    let hint='시험 그림을 다시 봐요. 본 것과 맞고, 시설에 필요한 성질은 어느 것일까요?',look='.gas-card:not(.is-ruled-out)';
    if(result.kind==='gas'){
     gasMisses++;const wrong=gasOf(selected);
     hint=`${wrong.name}를 넣었던 그림을 다시 봐요. 시설이 부탁한 일과 맞나요?`;look=`.gas-result[data-gas="${wrong.id}"]`;
-    if(gasMisses===2&&task.clue)hint=task.clue;
+    if(gasMisses>1&&!tested.has(task.gas)){hint='남은 기체도 시험해 봐요.';look=untested();}
+    else if(gasMisses===2){hint=task.clue;look='.gas-result.is-known';}
     // 12-12 오후: 「둘만 견준다」는 뜻대로 한 장만 뺀다(전에는 틀릴 때마다 빼 정답 한 장만 남았다).
-    else if(gasMisses>=3&&!cards.querySelector('.is-ruled-out')){cards.querySelector(`.gas-card[data-gas="${wrong.id}"]`).classList.add('is-ruled-out');hint=`${wrong.name}의 성질은 이 쓰임에 알맞지 않았어요. 남은 기체의 성질을 비교해 봐요.`;}
-    else if(gasMisses>=3&&task.clue)hint=task.clue;
+    else if(gasMisses>=3&&!cards.querySelector('.is-ruled-out')){cards.querySelector(`.gas-card[data-gas="${wrong.id}"]`).classList.add('is-ruled-out');hint=`${wrong.name}는 이 부탁에 맞지 않았어요. 남은 기체의 시험 그림을 살펴봐요.`;look='.gas-column:not(:has(.is-ruled-out)) .gas-result';}
+    else if(gasMisses>=3){hint=task.clue;look='.gas-result.is-known';}
    }
    // 2026-12-12: 틀리면 실은 기체를 내린다. 기체 통을 직접 다시 눌러 성질을 읽어야 보기가 다시 열린다.
    selected=null;reason=null;showReasons();render();
@@ -169,7 +174,24 @@ export function mountDelivery(host,task,ctx){
   port.classList.add('connected');sound('connect');if(task.prop==='soda')cue('fizz',{delay:.2});
   ctx.complete(t.learn?`${task.why} ${t.learn}`:task.why,{gas:selected,reason,investigated:[...read],test:t.art,tested:[...tested],attempts:misses+1,firstTry:misses===0,...(prediction?{prediction,predictionMatched:prediction===task.gas}:{})});
  }
- ctx.playback?.({steps:()=>GASES.map(gas=>({label:`${gas.name}의 성질을 살펴봐요.`,target:`.gas-card[data-gas="${gas.id}"]`,run:()=>{if(delivered||ctx.signal.aborted)return;previewId=gas.id;showInformation();},wait:1800})),onStop:()=>{previewId=null;showInformation();if(!delivered&&!ctx.signal.aborted)guideSelection();}});
+ // 자동재생(12-25): 성질은 시험한 기체 것만 보여 준다. 아직 시험한 것이 없으면 답이 아닌 기체 하나로 시험하는 모습을 먼저 보여 준다.
+ // 보여 준 시험은 기록에 남기지 않는다(두 기체는 학생이 직접 시험한다). 예상하기 전이거나 학생이 시험하는 중이면 할 일만 짚는다.
+ let showing=false;
+ const showFacts=gas=>({label:`${gas.name}의 성질을 살펴봐요.`,target:`.gas-card[data-gas="${gas.id}"]`,run:()=>{previewId=gas.id;showInformation();},wait:2200});
+ function showTestSteps(gas){
+  let step=()=>{};const target='.gas-bench .gas-scene';
+  return [
+   {label:`${gas.name} 통을 시험대에 올려요.`,target:`.gas-card[data-gas="${gas.id}"]`,run:()=>{showing=true;sound('connect');const scene=openBench(gas.id,true);run=new AbortController();step=runGasTest(scene,t.gesture,{signal:run.signal,onDone:()=>{const note=benchSlot.querySelector('.bench-note');note.textContent=t.seen[gas.id];note.classList.add('is-seen');sound('measure');}});render();},wait:1600},
+   ...[1,2,3].map(()=>({label:t.act,target,run:()=>{step();},wait:1000})),
+   {label:'달라진 것이 있는지 그림을 살펴봐요.',target,run:()=>{},wait:2200},
+   showFacts(gas)
+  ];
+ }
+ ctx.playback?.({steps:()=>{
+  const stop={run:()=>false},known=GASES.filter(g=>tested.has(g.id));
+  if(predicting()||bench?.running)return [stop];
+  return [...(known.length?known.map(showFacts):showTestSteps(gasOf(task.gas==='oxygen'?'nitrogen':'oxygen'))),...(canSendGas(tested)?[]:[stop])];
+ },onStop:()=>{previewId=null;if(showing){showing=false;closeBench();}if(delivered||ctx.signal.aborted)showInformation();else render();}});
  ctx.signal.addEventListener('abort',closeBench,{once:true});
  render();
 }

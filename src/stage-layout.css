@@ -514,6 +514,7 @@ html body #app .has-film :is(.story-card,.ending-copy) :is(h1,p){text-wrap:balan
 }
 
 #app .activity-screen .mission-guide .mission-direction::before {background:var(--cream-50)}
+#app .activity-screen .mission-direction .npc-dialogue-voice {margin-left:var(--space-2)}
 
 #app .activity-screen .mission-guide .mission-direction:empty,
 #app .activity-screen .mission-guide:has(.mission-direction:empty) {display:none}

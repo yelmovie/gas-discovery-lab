@@ -9,7 +9,7 @@ const SCENES={
  candle:`<span class="gs-object gs-candle">${pic('test-candle-v1','is-candle')}<i class="is-flame">${pic('test-flame-v1')}</i>${pic('test-smoke-v1','is-smoke')}</span>${pic('air-gust-v1','gs-tool gs-fall')}<span class="gs-tool gs-jug">${pic('test-jug-v1')}</span>`
 };
 export function sceneMarkup(art,gas){return `${SCENES[art]}<span class="gs-tank" style="--gas-color:${gas.color}">${pic(`gas-${gas.id}-v1`)}<b>${gas.symbol}</b></span>`;}
-/** 시험 하나를 손으로 해 본다. 돌리기·누르기·흔들기·붓기는 의뢰마다 다르고, 톡톡 세 번 누르기와 Enter로도 똑같이 끝난다. */
+/** 시험 하나를 손으로 해 본다. 돌리기·누르기·흔들기·붓기는 의뢰마다 다르고, 톡톡 세 번 누르기와 Enter로도 똑같이 끝난다. 돌려주는 함수는 한 번 누른 것과 같다(자동재생이 쓴다). */
 export function runGasTest(scene,gesture,{signal,onDone}){
  let p=0,done=false,down=null,travel=0,pouring=0;
  const on=(type,run)=>scene.addEventListener(type,run,{signal});
@@ -35,4 +35,5 @@ export function runGasTest(scene,gesture,{signal,onDone}){
  on('contextmenu',e=>e.preventDefault());
  on('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();step();});
  signal.addEventListener('abort',stop,{once:true});
+ return step;
 }

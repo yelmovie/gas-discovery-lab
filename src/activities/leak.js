@@ -30,7 +30,7 @@ export function mountLeak(host,task,ctx){
  const layout=host.querySelector('.leak-layout'),board=host.querySelector('.leak-board'),feather=host.querySelector('.leak-feather'),stopper=host.querySelector('.leak-plug'),pump=host.querySelector('.leak-pump'),fan=host.querySelector('.fan-target'),status=host.querySelector('.flow-status');
  const hints=['깃털 끝을 관 이음매에 천천히 대 봐요. 공기가 새는 곳에서만 깃털이 흔들려요.','펌프 쪽부터 팬 쪽까지 이음매를 차례로 살펴봐요.','깃털이 흔들린 자리에 마개를 끼우고 펌프를 눌러요.'];
  const say=(step,text,next)=>{ctx.guide?.(step,text,hints);ctx.nextAction?.(next);};
- const guide=()=>!felt?say('새는 틈 찾기','깃털 끝을 관 이음매에 대 봐요. 공기가 새면 흔들려요.','.leak-feather'):plug===null?say('마개 끼우기','깃털이 흔들렸어요. 그 자리에 마개를 끼워요.','.leak-plug'):!air?say('공기 보내기','펌프를 눌러 공기를 다시 보내요.','.leak-pump'):say('다시 찾기','팬이 아직 느려요. 깃털로 한 번 더 찾아봐요.','.leak-feather');
+ const guide=()=>!felt?say('새는 틈 찾기','깃털 끝을 관 이음매에 대 봐요. 공기가 새면 흔들려요.','.leak-feather'):plug===null?say('마개 끼우기','깃털이 흔들렸어요. 그 자리에 마개를 끼워요.','.leak-plug'):!air?say('공기 보내기','펌프를 눌러 공기를 다시 보내요.','.leak-pump'):feather.classList.contains('is-shaking')?say('마개 옮기기','깃털이 흔들려요. 마개를 이 자리로 옮겨요.','.leak-plug'):say('다시 찾기','팬이 아직 느려요. 깃털로 한 번 더 찾아봐요.','.leak-feather');
  const save=()=>ctx.saveDraft({leak,plug,air,leaks});
  const put=(el,at)=>{el.classList.toggle('is-out',Boolean(at));if(at){el.style.setProperty('--x',at.x.toFixed(3));el.style.setProperty('--y',at.y.toFixed(3));}};
  function paint(){
@@ -43,8 +43,8 @@ export function mountLeak(host,task,ctx){
  function sense(){
   const pull=tip&&air&&!done?leakPull(tip,joints[leak]):0,was=feather.classList.contains('is-shaking');
   feather.classList.toggle('is-shaking',pull>0);feather.style.setProperty('--pull',pull.toFixed(2));
-  if(pull>0&&!was){sound('air');status.textContent='깃털이 흔들려요.';if(!felt){felt=true;stopper.setAttribute('aria-disabled','false');guide();}}
-  else if(!pull&&was)status.textContent='깃털이 가만히 있어요.';
+  if(pull>0&&!was){sound('air');status.textContent='깃털이 흔들려요.';felt=true;stopper.setAttribute('aria-disabled','false');guide();}
+  else if(!pull&&was){status.textContent='깃털이 가만히 있어요.';if(plug!==null&&air&&!done)guide();} /* 다시 찾은 틈에서 깃털을 떼면 「이 자리」가 사라지므로 안내도 되돌린다 */
  }
  const holdFeather=at=>{tip=at;put(feather,tip);sense();};
  function fit(i){if(done||!felt)return;plug=i;air=false;tool='feather';sound('connect');save();paint();guide();}

@@ -4,8 +4,8 @@
   "files": [
     {
       "file": "flow.mp4",
-      "bytes": 689413,
-      "sha256": "0210b5dc06947fe449a42859f728e0eb04c602a1540947d794cb2a28e03e1bde",
+      "bytes": 692165,
+      "sha256": "33942c33ee5f4f479a558465fdb9f951c42f79175738629b54a2ba475444f22d",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -13,8 +13,8 @@
     },
     {
       "file": "flow.webm",
-      "bytes": 863352,
-      "sha256": "e5a4ec83e1047ff75be8655da86571679e2c35d658e0734bc3e1376c4233a5c2",
+      "bytes": 864434,
+      "sha256": "6b7e41d8e229b2135657cf310e0eaede9372218f5377d7b0f8216d5acbae5cd1",
       "seconds": 12,
       "width": 1280,
       "height": 720,
