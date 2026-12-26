@@ -67,8 +67,8 @@ export function mountCar(host, task, ctx) {
    blow((puffs() + n) / PUFFS); save(); return true; } });
  S.slider('nozzle', { label: '공기가 나가는 관', tag: '돌리기', tagAt: 'right', stepsAt: 'right', at: () => ({ x: joint().x, y: joint().y, w: reach() * 2 + 30, h: L() * .16 }), range: [-90, 90],
   step: 45, get: () => st.turn, set: v => { st.turn = v; }, valueText: () => out() < -.3 ? '왼쪽을 향해요' : out() > .3 ? '오른쪽을 향해요' : '우리 쪽을 향해요',
-  less: '왼쪽', more: '오른쪽', fromPoint: p => p.x / reach() * 90, off: () => !ready(), onEnd: () => { click(); if (!st.turned && goes()) { st.turned = true; guide(); } save(); } });
- const cork = S.spot('cork', { label: '마개 뽑기', tag: '마개', tagAt: 'bottom', at: () => ({ ...ring(), w: 60, h: 60 }), off: () => !ready(),
+  less: '왼쪽', more: '오른쪽', fromPoint: p => p.x / reach() * 90 * clamp(reach() * 2 * S.view.s / (S.sx(joint().x) - 8), 1, 9), /* 도로 왼쪽 끝은 손가락이 갈 자리가 좁다: 관 가운데를 잡고 화면 끝까지만 끌어도 반대쪽까지 돌게 한다 */ off: () => !ready(), onEnd: () => { click(); if (!st.turned && goes()) { st.turned = true; guide(); } save(); } });
+ const cork = S.spot('cork', { label: '마개 뽑기', tag: '마개', tagAt: 'right', /* 아래로 당기는 손이 이름표 뒤로 숨지 않게 옆에 둔다 */ at: () => ({ ...ring(), w: 60, h: 60 }), off: () => !ready(),
   onDrag: (p, d) => { st.pull = d; if (Math.hypot(d.x, d.y) > 46) pop(); }, onDrop: () => { st.pull = { x: 0, y: 0 }; }, onTap: () => pop() });
 
  // ── 달리기 ──

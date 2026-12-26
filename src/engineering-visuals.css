@@ -25,6 +25,7 @@
 .ws-tag[data-at=left] { right: 100%; top: 50%; transform: translate(calc(6px + var(--shift, 0px)), -50%); }
 .ws-tag[data-at=right] { left: 100%; top: 50%; transform: translate(-6px, -50%); }
 .ws-root[data-layout=wide] .ws-spot[data-spot=start] .ws-tag { left: auto; right: 100%; transform: translate(6px, -50%); } /* 가로 화면은 빗장 왼쪽이 비어 있다 */
+.ws-root[data-device=car] .ws-spot[data-spot=cork] .ws-tag { transform: translate(-6px, -20%); } /* 바로 위의 「돌리기」와 떨어지게 조금 내린다 */
 .ws-spot:disabled .ws-tag, .ws-spot.is-grabbed .ws-tag, .ws-spot.is-open .ws-tag { opacity: 0; pointer-events: none; }
 .ws-card .ws-tag[data-at=fill] { inset: 0; display: grid; place-items: center; margin: 0; padding: 4px 2px; border-width: 3px; border-radius: 16px; font-size: max(14px, calc(25px * var(--ws-s, 1))); line-height: 1.22; text-align: center; opacity: 1; }
 .ws-go .ws-tag { padding: 7px 20px; border-color: #7d3a10; background: #f2694f; color: #fff; font-size: 22px; }
