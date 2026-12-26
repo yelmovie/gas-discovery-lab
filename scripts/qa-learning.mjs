@@ -20,8 +20,8 @@ async function press(selector,ms=1200){const r=await p.locator(selector).boundin
 async function drag(from,to){const a=await p.locator(from).boundingBox(),z=await p.locator(to).boundingBox();await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(z.x+z.width/2,z.y+z.height/2,{steps:12});await p.mouse.up();await p.waitForTimeout(80);}
 async function bounds(label){const x=await p.evaluate(()=>({panels:[...document.querySelectorAll('.activity-host .lab-panel')].map(e=>({name:e.className,overflow:e.scrollHeight-e.clientHeight})),dialogs:[...document.querySelectorAll('dialog[open]')].map(e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,overflow:e.scrollHeight-e.clientHeight};})}));report.push({label,...x});}
 for(const stage of STAGES)for(const task of stage.tasks){
- // 12-25: 새는 틈을 2번째 이음매로 정해 둔다. 바로 아래 3번째에 잘못 끼운 마개가 깃털에 가려 안 잡히던 자리를 늘 확인한다.
- if(task.leak)await p.evaluate(async id=>{const {store}=await import('/src/state.js');store.save.drafts[id]={leak:1};},task.id);
+ // 12-25: 새는 틈을 첫 이음매로 정해 둔다. 바로 아래 이음매에 잘못 끼운 마개가 깃털에 가려 안 잡히던 자리를 늘 확인한다.
+ if(task.leak)await p.evaluate(async id=>{const {store}=await import('/src/state.js');store.save.drafts[id]={leak:0};},task.id);
  const i=stage.tasks.indexOf(task);await p.goto(`${QA}/#stage/${stage.id}/${i}`);await p.locator('.activity-screen').waitFor();await p.waitForTimeout(300);
  if(stage.id==='flow'&&task.leak){
   // 12-25: 새는 틈 찾기. 깃털이 흔들리기 전에는 마개를 쓸 수 없고, 엉뚱한 자리에 끼우면 팬이 그대로 느리다.

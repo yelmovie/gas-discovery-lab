@@ -425,22 +425,24 @@
 .leak-layout .leak-board .pipe-cell .pipe-figure { width: calc(100% + var(--space-1)); max-width: none; height: calc(100% + var(--space-1)); margin: calc(var(--space-1) / -2); }
 .leak-layout.is-weak .pipe-water { opacity: .75; animation: air-dash 1.6s linear infinite; }
 .leak-layout.is-strong .pipe-water { opacity: 1; stroke-width: 8; animation: air-dash .45s linear infinite; }
-.leak-layout :is(.leak-joint, .leak-tool.is-out) { left: calc(var(--x) / 3 * 100%); top: calc(var(--y) / 3 * 100%); }
+.leak-layout :is(.leak-ring, .leak-joint, .leak-tool.is-out) { left: calc(var(--x) / 3 * 100%); top: calc(var(--y) / 3 * 100%); }
 .leak-layout .leak-joint { position: absolute; z-index: 1; width: max(44px, 17%); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; translate: -50% -50%; cursor: pointer; }
-.leak-layout[data-tool="plug"] .leak-joint { border: 3px dashed #a8641a; }
+/* 12-26: 이음매마다 벌어져 보여 다 새는 것 같았다. 일자 관 그림의 금색 고리로 이어 붙이고, 바람과 점선은 깃털이 흔들린 자리 하나에만 남긴다. */
+.leak-layout .leak-ring { position: absolute; width: 5.2%; aspect-ratio: 2 / 3; translate: -50% -50%; rotate: calc(var(--turn) + 90deg); background: url(/assets/visuals/pipe-straight-v1.webp) .9% 50% / 711% 474%; pointer-events: none; }
+.leak-layout[data-tool="plug"] .leak-joint.is-found { border: 3px dashed #a8641a; }
+.leak-layout.is-weak .leak-joint.is-found::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--pipe-board-size) * .22); aspect-ratio: 640 / 278; background: url(/assets/visuals/air-gust-v1.webp) center / contain no-repeat; filter: drop-shadow(0 0 1.5px #0a5568) saturate(1.5); transform-origin: 0 50%; transform: translateY(-50%) rotate(var(--turn)); --leak-turn: var(--turn); animation: pipe-leak-puff 1.3s ease-out infinite; pointer-events: none; }
 .leak-layout .leak-tool { position: absolute; z-index: 3; left: calc(-1 * var(--pipe-gap) - var(--pipe-end-size) / 2); display: grid; place-items: center; min-width: 44px; padding: 0; border: 0; background: none; translate: -50% 0; touch-action: none; cursor: grab; }
 .leak-layout .leak-tool img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 4px #0b3a4666); }
 .leak-layout button:disabled { opacity: 1; cursor: default; } /* 다 막은 뒤에도 마개와 펌프를 흐리게 하지 않는다 */
 .leak-layout .leak-tool.is-held { z-index: 5; cursor: grabbing; }
 .leak-layout .leak-tool:not(.is-held) { transition: left .25s ease, top .25s ease; }
 .leak-layout .leak-feather { top: 39%; height: 38%; aspect-ratio: 148 / 360; }
-.leak-layout .leak-feather img:not(.leak-gust) { transform-origin: 50% 97%; }
-.leak-layout .leak-feather .leak-gust { align-self: start; width: 190%; max-width: none; height: auto; margin: -34% 0 0 60%; opacity: calc(var(--pull, 0) * .95); }
-.leak-layout .leak-feather.is-shaking img:not(.leak-gust) { animation: feather-sway .2s ease-in-out infinite alternate; }
+.leak-layout .leak-feather img { transform-origin: 50% 97%; }
+.leak-layout .leak-feather.is-shaking img { animation: feather-sway .2s ease-in-out infinite alternate; }
 .leak-layout .leak-plug { z-index: 2; top: 82%; width: max(44px, 17%); aspect-ratio: 1; }
 .leak-layout .leak-plug.is-out { translate: -50% -50%; }
 .leak-layout .leak-plug[aria-disabled="true"] { opacity: .45; cursor: default; }
-.leak-layout .leak-tool[aria-pressed="true"] img:not(.leak-gust) { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #f3c25f); }
+.leak-layout .leak-tool[aria-pressed="true"] img { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #f3c25f); }
 .leak-layout .leak-pump { border: 0; background: none; font: inherit; cursor: pointer; }
 .leak-layout .leak-pump.is-pumping .prop { animation: pump-press .35s ease-out; }
 .leak-layout .fan-target.is-slow .fan-rotor-art { animation: spin 6s linear infinite; }
@@ -454,6 +456,6 @@
 @media (orientation: portrait) { .leak-layout .leak-feather:not(.is-out) { left: 24%; top: 110%; } .leak-layout .leak-plug:not(.is-out) { left: 62%; top: 120%; } }
 @keyframes feather-sway { from { transform: rotate(calc(-4deg - var(--pull, 0) * 13deg)); } to { transform: rotate(calc(4deg + var(--pull, 0) * 13deg)); } }
 @keyframes pump-press { 40% { transform: translateY(5%) scaleY(.9); } }
-.reduce-motion .leak-layout :is(.leak-feather img, .fan-rotor-art, .prop, .pipe-water) { animation: none !important; }
-.reduce-motion .leak-layout .leak-feather.is-shaking img:not(.leak-gust) { transform: rotate(16deg); }
-@media (prefers-reduced-motion: reduce) { .leak-layout :is(.leak-feather img, .fan-rotor-art, .prop, .pipe-water) { animation: none !important; } .leak-layout .leak-feather.is-shaking img:not(.leak-gust) { transform: rotate(16deg); } }
+.reduce-motion .leak-layout :is(.leak-feather img, .fan-rotor-art, .prop, .pipe-water), .reduce-motion .leak-joint::after { animation: none !important; }
+.reduce-motion .leak-layout .leak-feather.is-shaking img { transform: rotate(var(--lean)); }
+@media (prefers-reduced-motion: reduce) { .leak-layout :is(.leak-feather img, .fan-rotor-art, .prop, .pipe-water), .leak-joint::after { animation: none !important; } .leak-layout .leak-feather.is-shaking img { transform: rotate(var(--lean)); } }

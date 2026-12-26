@@ -117,3 +117,13 @@ test('flow-3: the pipe is already joined and the feather moves at the leaking jo
  for(const leak of joints)assert.deepEqual(joints.filter(j=>leakPull(j,leak)>0),[leak]);
  assert.deepEqual(STAGES[0].tasks.filter(t=>!t.leak).map(t=>t.id),['flow-1','flow-2','flow-4'],'관 돌리기는 세 번');
 });
+// 12-26: 이음매 여덟 곳이 다 벌어져 보이고 점선도 다 떠서, 새는 곳이 많은 것처럼 보였다.
+test('flow-3: every joint is closed by a ring and only the joint the feather found is marked',async()=>{
+ const read=file=>fs.readFile(new URL(`../src/${file}`,import.meta.url),'utf8'),js=await read('activities/leak.js'),css=await read('flow-weight-visuals.css');
+ assert.match(js,/joints=rings\.slice\(1,-1\)/,'펌프와 팬에 붙은 양 끝은 새지 않는다');
+ assert.match(js,/rings\.map\(ring=>`<i class="leak-ring"/,'양 끝까지 고리로 이어 보인다');
+ assert.match(css,/\.leak-ring \{[^}]*width: [1-9][^}]*pipe-straight/);
+ const marks=css.split('}').map(rule=>rule.split('{')).filter(([where,look=''])=>/\.leak-joint/.test(where)&&/dashed|air-gust/.test(look)).map(([where])=>where);
+ assert.equal(marks.length,2);for(const where of marks)assert.match(where,/\.leak-joint\.is-found(?:::after)? $/,'찾지 않은 이음매에는 점선도 바람도 없다');
+ assert.deepEqual(js.match(/[\w.]+(?=\.classList\.\w+\('is-found')/g),['gap'],'표시는 새는 이음매 하나에만 붙는다');
+});

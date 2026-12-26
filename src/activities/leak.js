@@ -7,8 +7,10 @@ import {SLIP} from '../touch.js';
 // 바람 동력소 3번(12-25): 관은 이미 이어져 있는데 이음매 한 곳에서 공기가 새어 팬이 느리다.
 // 깃털 끝을 이음매에 대 보고, 흔들린 자리에 마개를 끼우고, 펌프로 공기를 다시 보낸다. 새는 곳은 깃털이 흔들릴 때만 알 수 있다.
 export function mountLeak(host,task,ctx){
- const pattern=PIPE_PATTERNS[task.pattern],cells=pattern.types.map((type,i)=>({type,rotation:pattern.solved[i]})),path=tracePipe(cells).path,joints=pipeJoints(cells,path);
- const draft=Number.isInteger(ctx.draft?.leak)?ctx.draft:{},joint=value=>Number.isInteger(value)&&value>=0&&value<joints.length?value:null;
+ const pattern=PIPE_PATTERNS[task.pattern],cells=pattern.types.map((type,i)=>({type,rotation:pattern.solved[i]})),path=tracePipe(cells).path;
+ const rings=pipeJoints(cells,path),joints=rings.slice(1,-1); /* 양 끝은 펌프와 팬에 붙은 자리라 새지 않는다. 팬 쪽 끝을 막으면 팬이 멈춰야 맞다(12-26) */
+ const joint=value=>Number.isInteger(value)&&value>=0&&value<joints.length?value:null,draft=joint(ctx.draft?.leak)===null?{}:ctx.draft;
+ const place=({x,y})=>`--x:${x};--y:${y};--turn:${x===3?90:Number.isInteger(x)?-90:x>2?180:0}deg`; /* 바람은 관 옆으로 나온다: 누운 관은 위로, 선 관은 판 안쪽으로. 팬 쪽 끝 고리(x=3)는 둥근 쪽이 바깥을 본다 */
  const leak=joint(draft.leak)??Math.floor(Math.random()*joints.length);
  let plug=joint(draft.plug),felt=plug!==null,leaks=Number.isInteger(draft.leaks)&&draft.leaks>0?draft.leaks:0;
  let air=plug===null||draft.air===true,tip=null,tool='feather',done=false,timer=0; /* 마개를 끼우면 공기를 멈춰 두었다가 펌프로 다시 보낸다 */
@@ -18,9 +20,10 @@ export function mountLeak(host,task,ctx){
     <button type="button" class="pipe-end source-end leak-pump" aria-label="펌프로 공기 보내기">${prop('pump')}<span class="pipe-port-label">펌프</span></button>
     <div class="pipe-grid leak-board" role="group" aria-label="펌프부터 팬까지 이어진 관">
      ${cells.map((cell,i)=>`<span class="pipe-cell">${path.includes(i)?pipeArtwork(cell.type,cell.rotation,{flow:true}):''}</span>`).join('')}
-     ${joints.map(({x,y},i)=>`<button type="button" class="leak-joint" style="--x:${x};--y:${y}" aria-label="${i+1}번째 이음매"></button>`).join('')}
+     ${rings.map(ring=>`<i class="leak-ring" style="${place(ring)}"></i>`).join('')}
+     ${joints.map((spot,i)=>`<button type="button" class="leak-joint" style="${place(spot)}" aria-label="${i+1}번째 이음매"></button>`).join('')}
      <button type="button" class="leak-tool leak-plug" aria-label="마개"><img src="/assets/visuals/leak-plug-v1.webp" alt="" draggable="false"></button>
-     <button type="button" class="leak-tool leak-feather" aria-label="깃털"><img class="leak-gust" src="/assets/visuals/air-gust-v1.webp" alt="" draggable="false"><img src="/assets/visuals/leak-feather-v1.webp" alt="" draggable="false"></button>
+     <button type="button" class="leak-tool leak-feather" style="--lean:${joints[leak].x>2?-16:16}deg" aria-label="깃털"><img src="/assets/visuals/leak-feather-v1.webp" alt="" draggable="false"></button>
     </div>
     <div class="pipe-end target-end">${fanArtwork('fan-target')}<span class="pipe-port-label">팬</span></div>
    </div>
@@ -28,11 +31,12 @@ export function mountLeak(host,task,ctx){
   </section>
   <div class="evidence-slot"></div>
  </div>`;
- const layout=host.querySelector('.leak-layout'),board=host.querySelector('.leak-board'),feather=host.querySelector('.leak-feather'),stopper=host.querySelector('.leak-plug'),pump=host.querySelector('.leak-pump'),fan=host.querySelector('.fan-target'),status=host.querySelector('.flow-status');
+ const layout=host.querySelector('.leak-layout'),board=host.querySelector('.leak-board'),feather=host.querySelector('.leak-feather'),stopper=host.querySelector('.leak-plug'),pump=host.querySelector('.leak-pump'),fan=host.querySelector('.fan-target'),status=host.querySelector('.flow-status'),gap=host.querySelectorAll('.leak-joint')[leak];
  const hints=['깃털 끝을 관 이음매에 천천히 대 봐요. 공기가 새는 곳에서만 깃털이 흔들려요.','펌프 쪽부터 팬 쪽까지 이음매를 차례로 살펴봐요.','깃털이 흔들린 자리에 마개를 끼우고 펌프를 눌러요.'];
  const say=(step,text,next)=>{ctx.guide?.(step,text,hints);ctx.nextAction?.(next);};
- const guide=()=>!felt?say('새는 틈 찾기','깃털 끝을 관 이음매에 대 봐요. 공기가 새면 흔들려요.','.leak-feather'):plug===null?say('마개 끼우기','깃털이 흔들렸어요. 그 자리에 마개를 끼워요.','.leak-plug'):!air?say('공기 보내기','펌프를 눌러 공기를 다시 보내요.','.leak-pump'):feather.classList.contains('is-shaking')?say('마개 옮기기','깃털이 흔들려요. 마개를 이 자리로 옮겨요.','.leak-plug'):say('다시 찾기','팬이 아직 느려요. 깃털로 한 번 더 찾아봐요.','.leak-feather');
+ const guide=()=>{const shaking=feather.classList.contains('is-shaking');return !felt?say('새는 틈 찾기','깃털 끝을 관 이음매에 대 봐요. 공기가 새면 흔들려요.','.leak-feather'):plug===null||tool==='plug'&&air&&!shaking?say('마개 끼우기','깃털이 흔들렸어요. 그 자리에 마개를 끼워요.','.leak-plug'):!air?say('공기 보내기','펌프를 눌러 공기를 다시 보내요.','.leak-pump'):shaking?say('마개 옮기기','깃털이 흔들려요. 마개를 이 자리로 옮겨요.','.leak-plug'):say('다시 찾기','팬이 아직 느려요. 깃털로 한 번 더 찾아봐요.','.leak-feather');};
  const save=()=>ctx.saveDraft({leak,plug,air,leaks});
+ const mark=()=>{gap.classList.add('is-found');gap.setAttribute('aria-label',`${leak+1}번째 이음매, 깃털이 흔들린 자리`);}; /* 바람과 점선은 찾은 자리 하나에만 */
  const put=(el,at)=>{el.classList.toggle('is-out',Boolean(at));if(at){el.style.setProperty('--x',at.x.toFixed(3));el.style.setProperty('--y',at.y.toFixed(3));}};
  function paint(){
   layout.classList.toggle('is-weak',air&&!done);layout.classList.toggle('is-strong',done);layout.dataset.tool=tool;
@@ -44,7 +48,7 @@ export function mountLeak(host,task,ctx){
  function sense(){
   const pull=tip&&air&&!done?leakPull(tip,joints[leak]):0,was=feather.classList.contains('is-shaking');
   feather.classList.toggle('is-shaking',pull>0);feather.style.setProperty('--pull',pull.toFixed(2));
-  if(pull>0&&!was){sound('air');status.textContent='깃털이 흔들려요.';felt=true;stopper.setAttribute('aria-disabled','false');guide();}
+  if(pull>0&&!was){sound('air');status.textContent='깃털이 흔들려요.';felt=true;mark();stopper.setAttribute('aria-disabled','false');guide();}
   else if(!pull&&was){status.textContent='깃털이 가만히 있어요.';if(plug!==null&&air&&!done)guide();} /* 다시 찾은 틈에서 깃털을 떼면 「이 자리」가 사라지므로 안내도 되돌린다 */
  }
  const holdFeather=at=>{tip=at;put(feather,tip);sense();};
@@ -56,7 +60,7 @@ export function mountLeak(host,task,ctx){
   if(tool==='feather'){sound();holdFeather(i===null?point:joints[i]);if(!feather.classList.contains('is-shaking'))status.textContent=air?'깃털이 가만히 있어요.':'공기를 보내면 깃털로 살펴볼 수 있어요.';}
   else if(i!==null)fit(i);
  }
- function pick(next){if(done)return;if(next==='plug'&&!felt){say('새는 틈 찾기','먼저 깃털로 공기가 새는 자리를 찾아요.','.leak-feather');return;}tool=next;sound();paint();}
+ function pick(next){if(done)return;if(next==='plug'&&!felt){say('새는 틈 찾기','먼저 깃털로 공기가 새는 자리를 찾아요.','.leak-feather');return;}tool=next;sound();paint();if(plug!==null&&air)guide();}
  const take=()=>{plug=null;air=true;save();paint();guide();}; /* 마개를 빼면 공기가 다시 샌다 */
  // 도구를 끄는 동안 그림이 손끝을 따라온다. 이음매 가까이 놓으면 그 이음매에 붙고, 판 밖에 놓으면 제자리로 돌아간다.
  function drag(el,name){
@@ -80,5 +84,6 @@ export function mountLeak(host,task,ctx){
  // 자동재생은 할 일만 짚어 주고 틈을 대신 찾지 않는다.
  ctx.playback?.({steps:()=>done?[]:[{label:'공기가 관을 지나 팬까지 가요.',target:'.leak-board',run:()=>{},wait:900},{label:'깃털로 새는 틈을 직접 찾아 막아요.',target:'.leak-feather',run:()=>false,wait:900}],onStop:()=>{if(!done)guide();}});
  ctx.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+ if(felt)mark();
  paint();guide();
 }

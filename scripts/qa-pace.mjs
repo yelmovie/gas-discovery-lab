@@ -49,7 +49,11 @@ export async function plugLeak(page,{how='click',miss=false}={}){
  for(let i=0;i<count&&found<0;i++){await joints.nth(i)[how]({force:true});if(await page.locator('.leak-feather.is-shaking').count())found=i;}
  if(found<0)throw Error('깃털이 흔들리는 이음매를 찾지 못했다');
  for(const spot of miss?[(found+1)%count,found]:[found]){
-  await page.locator('.leak-plug')[how]();await (spot===found?page.locator('.leak-feather'):joints.nth(spot))[how]({force:true}); // 흔들리는 깃털 한가운데를 눌러도 깃털 끝이 닿은 이음매에 끼워진다
+  await page.locator('.leak-plug')[how]();
+  const seen=await joints.evaluateAll(list=>({rings:[...document.querySelectorAll('.leak-ring')].filter(e=>e.offsetWidth).length,marks:list.flatMap((el,i)=>getComputedStyle(el).borderTopStyle==='dashed'||getComputedStyle(el,'::after').content!=='none'?[i]:[])}));
+  if(seen.rings!==count+2||seen.marks.join()!==String(found))throw Error(`이음매는 모두 고리로 이어 보이고, 점선과 바람은 깃털이 흔들린 자리(${found}) 하나에만 있어야 한다: ${JSON.stringify(seen)}`);
+  if(spot===found)await page.locator('.leak-feather')[how]({force:true}); // 흔들리는 깃털 한가운데를 눌러도 깃털 끝이 닿은 이음매에 끼워진다
+  else await joints.nth(spot).dispatchEvent('click'); // 깃털이 이 이음매를 덮고 있으면 그냥 눌러서는 맞는 자리에 끼워진다
   await page.locator('.leak-pump')[how]();if(spot!==found)await page.locator('.fan-target.is-slow').waitFor();
  }
  return found;
