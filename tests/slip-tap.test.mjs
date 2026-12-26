@@ -69,3 +69,12 @@ test('꾹 누르는 단추는 손가락이 조금 밀려도 안드로이드가 �
  assert.match(read('learning-ux.css'),/\.final-pump,\.hold-pump\{touch-action:none\}/);
  assert.match(read('engineering-visuals.css'),/\.ws-steps button \{[^}]*touch-action: none/);
 });
+test('화면에 얹은 손바닥이 밀려도 브라우저가 화면 밀기로 보고 다른 손가락을 끊지 않는다',()=>{
+ const read=file=>readFileSync(new URL(`../src/${file}`,import.meta.url),'utf8'),css=read('styles.css');
+ assert.ok(css.includes('\nbody:not(.zoomed){touch-action:pinch-zoom}\n'));
+ // overflow:auto인 칸은 넘치지 않아도 끊는다. 낮은 화면, 물음이 열린 옆 칸(보기가 잘린다), 마무리 대결은 밀어 봐야 하니 뺀다.
+ assert.ok(css.includes('@media(min-width:701px) and (min-height:521px){body:not(.zoomed) :is(.play-mission,.buddy-speech,.comparison-panel:not(.has-transfer,.mountain-comparison),.records-panel:not(.has-transfer),.finale-panel:has(.final-pump)){touch-action:pinch-zoom}}'));
+ // 확대한 동안에는(확대한 채 새로고침해도) 규칙을 풀어 한 손가락으로 화면을 옮겨 본다
+ assert.ok(read('main.js').includes("document.body.classList.toggle('zoomed',window.visualViewport?.scale>1.01)"));
+ assert.ok(read('main.js').includes("\nzoomed();window.visualViewport?.addEventListener('resize',zoomed);\n"));
+});

@@ -15,6 +15,9 @@
  --shadow:0 10px 32px #113a4130;--press-shadow:0 4px 0 #195358,0 8px 14px #12363d2b;
 }
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--teal-950);color:var(--ink)}
+/* 12-26: 먼저 닿은 손바닥이 밀리면 브라우저가 화면 밀기로 보고 다른 손가락까지 끊는다. overflow:auto인 칸은 넘치지 않아도 끊으니, 끌거나 꾹 누를 때 떠 있는 칸은 따로 적는다(낮은 화면과 물음이 열린 옆 칸은 넘쳐서 밀어 봐야 하니 뺀다). 확대한 동안에는 풀어서 한 손가락으로 옮겨 본다(main.js) */
+body:not(.zoomed){touch-action:pinch-zoom}
+@media(min-width:701px) and (min-height:521px){body:not(.zoomed) :is(.play-mission,.buddy-speech,.comparison-panel:not(.has-transfer,.mountain-comparison),.records-panel:not(.has-transfer),.finale-panel:has(.final-pump)){touch-action:pinch-zoom}}
 body{font:var(--text-body)/1.5 var(--font-body);-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:break-word}
 button,input{font:inherit}button{cursor:pointer;touch-action:manipulation;user-select:none}button:disabled{cursor:default;opacity:.52}button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:4px solid #edba56;outline-offset:4px}
 button,.button,input{word-break:keep-all}h1,h2,h3,p{margin:0}h1,h2,h3,.button,.icon-button,.eyebrow,.section-label,.building-label{font-family:var(--font-display);font-weight:400}h1{font-size:var(--text-title);line-height:1.22}h2{font-size:clamp(26px,2.2vw,34px);line-height:1.28}h3{font-size:clamp(22px,1.8vw,28px);line-height:1.3}h1:focus{outline:none}ul{padding-left:1.3em}p{line-height:1.6}

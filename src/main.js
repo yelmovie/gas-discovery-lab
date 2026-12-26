@@ -519,6 +519,8 @@ document.addEventListener('keydown',()=>unlockAudio(store.save.settings),{once:t
 window.addEventListener('error',()=>announce('화면이 멈추었다면 새로고침해 주세요. 저장한 탐구 기록은 남아 있어요.'));
 function viewport(){document.documentElement.style.setProperty('--viewport-height',`${window.innerHeight}px`);if(!document.activeElement?.matches('input'))document.documentElement.classList.toggle('portrait-display',window.innerWidth<700&&window.innerHeight>window.innerWidth);}
 viewport();window.addEventListener('resize',viewport);
+const zoomed=()=>document.body.classList.toggle('zoomed',window.visualViewport?.scale>1.01); // 확대했을 때는 손바닥 막이를 푼다(styles.css). 확대한 채 새로고침해도 배율은 남는다
+zoomed();window.visualViewport?.addEventListener('resize',zoomed);
 const appURL=new URL(location.href);
 if(appURL.searchParams.has('_classroom-update')){
  appURL.searchParams.delete('_classroom-update');
