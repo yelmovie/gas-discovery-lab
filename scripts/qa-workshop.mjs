@@ -22,7 +22,10 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
  /** 12-26: 틀린 뒤 지도로 나갔다 와도 물음은 닫혀 있고, 같은 안내가 나온다. */
  const leave=async()=>{const here=page.url(),say=()=>page.locator('.mission-direction').textContent(),hint=await say();await page.goto(here.replace(/#.*/,'#map'));await page.waitForTimeout(400);await page.goto(here);await page.locator('.ws-root.is-ready').waitFor();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'나갔다 와도 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await say(),hint,'나갔다 와도 다시 볼 곳을 말한다');};
  /** 물음 → (틀리면 장치를 다시 움직여야 물음이 열린다) → 맞는 답 */
- const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);if(i)await leave();await again(i);await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});}await answer(WORKSHOP_ANSWERS[index]);};
+ /* 12-26: 물음이 열리면 장면이 작아지는데 이름표 글자는 그대로다. 서로 겹치면 근거를 못 본다 */
+ const apart=async()=>{await page.waitForTimeout(1200);assert.deepEqual(await page.locator('.ws-chip:visible').evaluateAll(list=>{const all=list.map(el=>[el.textContent,el.getBoundingClientRect()]);
+  return all.flatMap(([a,p],i)=>all.slice(i+1).filter(([,q])=>p.left<q.right&&q.left<p.right&&p.top<q.bottom&&q.top<p.bottom).map(([b])=>`${a} / ${b}`));}),[],'물음이 열렸을 때 이름표가 서로 겹친다');};
+ const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);if(i)await leave();await again(i);await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await apart();}await answer(WORKSHOP_ANSWERS[index]);};
  await root.waitFor();await page.locator('.ws-root.is-ready').waitFor();const tall=(await data()).layout;
 
  if(index===0){

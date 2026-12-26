@@ -151,13 +151,14 @@ export function mountCar(host, task, ctx) {
   g.translate(a.x, a.y); const cw = H * mix(.3, .34, f), ch = H * .36; g.fillStyle = '#d2925a'; g.strokeStyle = '#6b3d16'; g.lineWidth = 2.5; g.beginPath();
   g.roundRect(-cw / 2, -ch / 2, cw, ch, f > .8 ? ch / 2 : 4); g.fill(); g.stroke(); g.restore();
  }
- /** 지난번 움직임: 공기가 나간 쪽(흰 화살표)과 자동차가 간 길(주황 화살표)을 도로 아래에 남긴다. */
+ /** 지난번 움직임: 공기가 나간 쪽(흰 화살표)과 자동차가 간 길(주황 화살표)을 도로 아래에 남긴다. 물음이 열려 장면이 줄어도 화살표와 이름표 거리는 0.6배 아래로 줄지 않는다(이름표 글자는 그대로라 같이 줄면 겹치고 화살표를 덮는다. 12-26). */
+ const keep = () => Math.max(1, .6 / S.view.s), under = () => Math.min(G() + 38 + 17 * keep() + 16 / S.view.s, (S.view.safe.y + S.view.safe.h - 4 - S.view.oy) / S.view.s); /* 이름표 자리: 화살표 머리 바로 아래. 휴대폰처럼 낮은 화면에서는 아래 말풍선에 닿지 않게 올린다 */
  function drawTrace() {
-  const l = st.last; if (!l) return; const y = G() + 38, a = X(l.from), b = X(l.to), d = Math.sign(b - a), o = Math.sign(l.out);
-  if (l.cells) { S.line([[a, y], [b - d * 12, y]], 13, '#7d3a10'); S.line([[a, y], [b - d * 12, y]], 7, '#ffb35c'); S.arrow(b, y, d > 0 ? 0 : Math.PI, 17, { fill: '#ffb35c', edge: '#7d3a10' }); }
-  if (Math.abs(l.out) > .3) { const e = a + o * 78; S.line([[a + o * 12, y], [e, y]], 11, '#1b6f86', { dash: [14, 14], offset: -S.clock * 40 });
-   S.line([[a + o * 12, y], [e, y]], 6, '#ffffff', { dash: [14, 14], offset: -S.clock * 40 }); S.arrow(e + o * 8, y, o > 0 ? 0 : Math.PI, 15, { edge: '#1b6f86' }); }
-  g.fillStyle = '#143f43'; g.beginPath(); g.arc(a, y, 9, 0, 7); g.fill();
+  const l = st.last; if (!l) return; const k = keep(), y = 38 / k, b = (X(l.to) - X(l.from)) / k, d = Math.sign(b), o = Math.sign(l.out); g.save(); g.translate(X(l.from), G()); g.scale(k, k);
+  if (l.cells) { S.line([[0, y], [b - d * 12, y]], 13, '#7d3a10'); S.line([[0, y], [b - d * 12, y]], 7, '#ffb35c'); S.arrow(b, y, d > 0 ? 0 : Math.PI, 17, { fill: '#ffb35c', edge: '#7d3a10' }); }
+  if (Math.abs(l.out) > .3) { const e = o * 78; S.line([[o * 12, y], [e, y]], 11, '#1b6f86', { dash: [14, 14], offset: -S.clock * 40 });
+   S.line([[o * 12, y], [e, y]], 6, '#ffffff', { dash: [14, 14], offset: -S.clock * 40 }); S.arrow(e + o * 8, y, o > 0 ? 0 : Math.PI, 15, { edge: '#1b6f86' }); }
+  g.fillStyle = '#143f43'; g.beginPath(); g.arc(0, y, 9, 0, 7); g.fill(); g.restore();
  }
  function draw() {
   drawPlaces(); drawRoad(); if (st.part < 1) { drawCar(); drawPart(); } else { if (st.given <= 0) drawCar(); drawPart(); if (st.given > 0) drawCar(); } drawBalloon(); drawNozzle(); drawTrace();
@@ -173,8 +174,8 @@ export function mountCar(host, task, ctx) {
   S.mark({ phase: st.phase, x: st.car.x.toFixed(2), air: puffs(), turn: Math.round(st.turn), loaded: st.loaded, home: st.home, trials: st.trials });
  }
  S.chip('air', { at: () => ({ x: joint().x, y: joint().y - size() * .68 }), text: () => ready() && puffs() ? `공기 <b>${puffs()}</b>칸` : '' });
- S.chip('went', { cls: 'is-trail', at: () => ({ x: X(st.last.from) - Math.sign(st.last.out) * Math.max(Math.abs(X(st.last.to) - X(st.last.from)) / 2, 90), y: G() + 66 }), text: () => st.last ? `자동차 ${st.last.cells}칸` : '' });
- S.chip('blew', { cls: 'is-quiet', at: () => ({ x: X(st.last.from) + Math.sign(st.last.out) * 62, y: G() + 66 }), text: () => st.last && Math.abs(st.last.out) > .3 ? '공기' : '' });
+ S.chip('went', { cls: 'is-trail', at: () => ({ x: X(st.last.from) - Math.sign(st.last.out) * Math.max(Math.abs(X(st.last.to) - X(st.last.from)) / 2, 90 * keep()), y: under() }), text: () => st.last ? `자동차 ${st.last.cells}칸` : '' });
+ S.chip('blew', { cls: 'is-quiet', at: () => ({ x: X(st.last.from) + Math.sign(st.last.out) * 62 * keep(), y: under() }), text: () => st.last && Math.abs(st.last.out) > .3 ? '공기' : '' });
  S.gesture(() => {
   if (!ready()) return null; const j = joint(), m = mouth(), q = ring(),
    a = Math.sign(out()) || (st.car.x < 1 ? 1 : -1), /* 관을 돌리는 손이 나오는 쪽: 관이 향한 쪽에서 나와 반대쪽으로 간다. 관이 우리 쪽을 향했으면 왼쪽에서, 왼쪽 끝에 막혔으면 오른쪽에서 나온다 */
