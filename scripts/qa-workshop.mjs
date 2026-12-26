@@ -18,11 +18,11 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
  const slide=async(id,n,back=false)=>{if(!n)return;if(how==='keys'){await spot(id).click({trial:true});await spot(id).focus();for(let i=0;i<Math.abs(n);i++)await page.keyboard.press((n>0)===back?'ArrowDown':'ArrowUp');return;}await press(id);const step=page.locator(`.ws-steps:not([hidden]) [data-step="${Math.sign(n)}"]`);for(let i=0;i<Math.abs(n);i++)await step[how]();await press(id);};
  /** 시험을 시작하는 누름. 장치가 정말 움직였다가 멈출 때까지 기다린다(화면 표시는 한 장면 뒤에 바뀐다). */
  const trial=async id=>{const was=Number((await data()).trials);if(id==='fire')await page.locator('.ws-fire')[how]();else await press(id);await until(n=>{const d=document.querySelector('.ws-root').dataset;return Number(d.trials)>n&&!['blow','fly','land','run'].includes(d.phase);},was);};
- const answer=async text=>{const choice=page.locator('.ws-ask .choice');await choice.first().waitFor({timeout:25000});assert.equal(await open(),0,'물음에 답하기 전에는 끝나지 않는다');await calm(page);await hit(text?choice.filter({hasText:text}):choice.filter({hasNotText:WORKSHOP_ANSWERS[index]}).first());};
+ const answer=async text=>{const choice=page.locator('.ws-ask .choice');await choice.first().waitFor({timeout:25000});assert.equal(await choice.locator('mark').count(),0,'보기 글에 낱말 강조가 있다');assert.equal(await open(),0,'물음에 답하기 전에는 끝나지 않는다');await calm(page);await hit(text?choice.filter({hasText:text}):choice.filter({hasNotText:WORKSHOP_ANSWERS[index]}).first());};
  /** 12-26: 틀린 뒤 지도로 나갔다 와도 물음은 닫혀 있고, 같은 안내가 나온다. */
  const leave=async()=>{const here=page.url(),say=()=>page.locator('.mission-direction').textContent(),hint=await say();await page.goto(here.replace(/#.*/,'#map'));await page.waitForTimeout(400);await page.goto(here);await page.locator('.ws-root.is-ready').waitFor();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'나갔다 와도 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await say(),hint,'나갔다 와도 다시 볼 곳을 말한다');};
  /** 물음 → (틀리면 장치를 다시 움직여야 물음이 열린다) → 맞는 답 */
- const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);if(i)await leave();await again();await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});}await answer(WORKSHOP_ANSWERS[index]);};
+ const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);if(i)await leave();await again(i);await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});}await answer(WORKSHOP_ANSWERS[index]);};
  await root.waitFor();await page.locator('.ws-root.is-ready').waitFor();const tall=(await data()).layout;
 
  if(index===0){
@@ -50,7 +50,10 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
   const reach=async(goal,done)=>{for(let i=0;i<8&&(await data())[done]==='false';i++)await run(carPlan(Number((await data()).x),goal));assert.equal((await data())[done],'true',goal+'에 닿는다');};
   if(detour){const from=(await data()).x;await run({n:2,turn:0});assert.equal((await data()).x,from,'우리 쪽으로 나온 공기는 차를 못 민다');await onStep('failed');}else await onStep('ready');
   await reach('depot','loaded');await until(()=>document.querySelector('.ws-root').dataset.phase==='ready');await reach('station','home');
-  await ask(()=>run({n:1,turn:-90}));
+  /* 12-26: 먼저 도로 왼쪽 끝까지 민다. 거기서 또 틀리면 같은 쪽으로는 한 칸도 못 가서 물음이 닫혀 있고, 풍선을 불면 관을 돌리라고 한다(관이 갈 수 있는 쪽을 향할 때까지) */
+  const says=async(want,why)=>assert.match(await page.locator('.mission-direction').textContent(),want,why);
+  await ask(async i=>{if(!i)return run({n:5,turn:90});await run({n:1,turn:90});assert.equal(await page.locator('.ws-ask .choice').count(),0,'한 칸도 못 갔으면 물음은 닫혀 있다');await says(/도로 끝에 막혔어요/,'막힌 까닭을 말한다');
+   await press('balloon');await until(()=>Number(document.querySelector('.ws-root').dataset.air)>0);await says(/관을 돌려/,'도로 끝에서는 관을 돌리라고 한다');await slide('nozzle',-1);await says(/관을 돌려/,'아직 막힌 쪽이면 계속 관을 돌리라고 한다');await run({n:1,turn:-90});});
  }
  if(index===3){
   const plan=chainPlan(CHAIN[tall]),roll=()=>trial('start');

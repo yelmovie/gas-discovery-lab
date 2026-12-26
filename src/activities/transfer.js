@@ -49,7 +49,7 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    if(!redo&&evidence)lookAgain(group,[...(slot.closest('.activity-host')||document).querySelectorAll(evidence)],ctx,choicesAt);
   };
   if(spotting()){seen.spots(choose);return;}
-  group=choices(shuffle(apply?task.choices:q.options),choose,{terms:apply?ctx.terms:[]}); // 본 것 보기에는 낱말 강조를 넣지 않는다(강조된 보기 하나가 답으로 읽히지 않게)
+  group=choices(shuffle(apply?task.choices:q.options),choose);
   slot.append(group);
  }
  ask();

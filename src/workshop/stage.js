@@ -274,7 +274,7 @@ export function createStage(host, ctx, { device, label, art = [], layouts, backd
     if (signal.aborted) return; const keyed = document.activeElement?.matches('.ws-ask :focus-visible'); S.asking = false; root.classList.remove('is-asking'); slot.replaceChildren();
     if (value === answer) { sound('success'); onRight(misses); return; }
     misses++; refocus = keyed; sound('retry'); review();
-   }, { terms: ctx.terms })); pickSay(hints); ctx.nextAction?.('.ws-ask .choice-group');
+   })); pickSay(hints); ctx.nextAction?.('.ws-ask .choice-group');
   }; if (missed.has(device)) review(true); else open();
  };
  /** 자동재생은 물음을 대신 풀지 않는다. 물음이 떠 있으면 고르라는 말만 하고 멈춘다. */

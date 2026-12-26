@@ -38,11 +38,13 @@ export function mountCar(host, task, ctx) {
  const at = () => SET[S.view.tall ? 'tall' : 'wide'], G = () => at().ground, X = c => at().o + at().cell * c, L = () => at().L;
  const out = () => Math.sin(st.turn * RAD) /* 공기가 나가는 쪽: -1 왼쪽, 0 우리 쪽, 1 오른쪽 */, reach = () => L() * .38;
  const joint = () => ({ x: X(st.car.x) - L() * .3535, y: G() - L() * .53 }), mouth = () => ({ x: joint().x + out() * reach(), y: joint().y }),
-  ring = () => ({ x: mouth().x + st.pull.x, y: mouth().y + L() * .2 + st.pull.y });
+  edge = () => (24 - S.view.ox) / S.view.s /* 화면 왼쪽 끝에서 24px. 도로 왼쪽 끝에서 관이 왼쪽을 향하면 관 끝이 화면 밖이라, 고리와 손은 여기까지만 간다 */,
+  ring = () => ({ x: Math.max(mouth().x, edge()) + st.pull.x, y: mouth().y + L() * .2 + st.pull.y });
  const click = () => { st.turn = Math.round(st.turn / 45) * 45; }; /* 관은 다섯 방향 가운데 가까운 쪽에 걸린다 */
  const puffs = () => Math.round(st.car.air * PUFFS), size = () => L() * (.12 + .47 * Math.sqrt(st.car.air)), goal = () => st.loaded ? 'station' : 'depot';
  const tray = () => ({ x: X(st.car.x) + L() * .1125, y: G() - L() * .215 }), hook = () => ({ x: X(CAR.depot.x) + at().depot * .28, y: G() - at().depot * .37 });
  const ready = () => st.phase === 'ready';
+ const goes = () => Math.abs(driveCar(st.car.x, 1 / PUFFS, 90 - st.turn) - st.car.x) >= .5; /* 관이 향한 쪽으로 자동차가 한 칸이라도 가는가: 우리 쪽을 향하거나 도로 끝에 막히면 못 간다 */
 
  // ── 안내 ──
  function guide(text) {
@@ -64,8 +66,8 @@ export function mountCar(host, task, ctx) {
   onTap: key => { if (key) { st.from = st.car.air; puff(); } }, onKey: e => { const n = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!n || e.type === 'keyup') return false;
    blow((puffs() + n) / PUFFS); save(); return true; } });
  S.slider('nozzle', { label: '공기가 나가는 관', tag: '돌리기', tagAt: 'right', stepsAt: 'right', at: () => ({ x: joint().x, y: joint().y, w: reach() * 2 + 30, h: L() * .16 }), range: [-90, 90],
-  step: 45, get: () => st.turn, set: v => { st.turn = v; if (!st.turned) { st.turned = true; guide(); } }, valueText: () => out() < -.3 ? '왼쪽을 향해요' : out() > .3 ? '오른쪽을 향해요' : '우리 쪽을 향해요',
-  less: '왼쪽', more: '오른쪽', fromPoint: p => p.x / reach() * 90, off: () => !ready(), onEnd: () => { click(); save(); } });
+  step: 45, get: () => st.turn, set: v => { st.turn = v; }, valueText: () => out() < -.3 ? '왼쪽을 향해요' : out() > .3 ? '오른쪽을 향해요' : '우리 쪽을 향해요',
+  less: '왼쪽', more: '오른쪽', fromPoint: p => p.x / reach() * 90, off: () => !ready(), onEnd: () => { click(); if (!st.turned && goes()) { st.turned = true; guide(); } save(); } });
  const cork = S.spot('cork', { label: '마개 뽑기', tag: '마개', tagAt: 'bottom', at: () => ({ ...ring(), w: 60, h: 60 }), off: () => !ready(),
   onDrag: (p, d) => { st.pull = d; if (Math.hypot(d.x, d.y) > 46) pop(); }, onDrop: () => { st.pull = { x: 0, y: 0 }; }, onTap: () => pop() });
 
@@ -93,6 +95,7 @@ export function mountCar(host, task, ctx) {
   if (r.demo) { if (!st.demo) { save(); guide(); } return; }
   st.runs = [...st.runs, { n: st.trials, air: r.air, out: side, moved: Math.round(moved) }].slice(-6); const want = goal();
   if (!st.home && where === want) { if (want === 'depot') load(); else arrive(); return; }
+  if (!cells) st.turned = false; /* 그대로 또 뽑으면 또 못 간다: 풍선을 분 다음 말풍선과 손이 관을 가리킨다(12-26) */
   if (st.again) { if (cells) { const open = st.again; st.again = null; st.phase = 'wait'; S.wait(.9, () => { st.phase = 'ready'; open(); }); } else guide(stuck); save(); return; }
   const to = CAR[want].x, ahead = Math.sign(to - r.from), now = Math.sign(to - st.car.x);
   guide(side === 'front' || !cells ? stuck : Math.sign(moved) !== ahead ? SAY.away : now === ahead ? SAY.short[want] : SAY.long[want]); save();
@@ -170,12 +173,15 @@ export function mountCar(host, task, ctx) {
   S.mark({ phase: st.phase, x: st.car.x.toFixed(2), air: puffs(), turn: Math.round(st.turn), loaded: st.loaded, home: st.home, trials: st.trials });
  }
  S.chip('air', { at: () => ({ x: joint().x, y: joint().y - size() * .68 }), text: () => ready() && puffs() ? `공기 <b>${puffs()}</b>칸` : '' });
- S.chip('went', { cls: 'is-trail', at: () => ({ x: (X(st.last.from) + X(st.last.to)) / 2, y: G() + 66 }), text: () => st.last ? `자동차 ${st.last.cells}칸` : '' });
+ S.chip('went', { cls: 'is-trail', at: () => ({ x: X(st.last.from) - Math.sign(st.last.out) * Math.max(Math.abs(X(st.last.to) - X(st.last.from)) / 2, 90), y: G() + 66 }), text: () => st.last ? `자동차 ${st.last.cells}칸` : '' });
  S.chip('blew', { cls: 'is-quiet', at: () => ({ x: X(st.last.from) + Math.sign(st.last.out) * 62, y: G() + 66 }), text: () => st.last && Math.abs(st.last.out) > .3 ? '공기' : '' });
  S.gesture(() => {
-  if (!ready()) return null; const j = joint(), m = mouth(), q = ring();
-  if (!puffs()) return { at: { x: j.x, y: j.y - size() * .5 }, hold: true }; if (!st.turned) return { from: { x: j.x - reach(), y: j.y }, to: { x: j.x + reach(), y: j.y } };
-  return st.trials > 1 ? null : { from: q, to: { x: q.x + (m.x < j.x ? -50 : 50) * Math.abs(out()), y: q.y + 70 } };
+  if (!ready()) return null; const j = joint(), m = mouth(), q = ring(),
+   a = Math.sign(out()) || (st.car.x < 1 ? 1 : -1), /* 관을 돌리는 손이 나오는 쪽: 관이 향한 쪽에서 나와 반대쪽으로 간다. 관이 우리 쪽을 향했으면 왼쪽에서, 왼쪽 끝에 막혔으면 오른쪽에서 나온다 */
+   tip = s => ({ x: Math.max(j.x + s * reach(), edge()), y: j.y });
+  if (!puffs()) return { at: { x: j.x, y: j.y - Math.max(L() * .18, 36 / S.view.s) }, hold: true }; /* 관을 만지는 자리(관 위로 28px까지)를 비켜 풍선을 가리킨다 */
+  if (!st.turned) return { from: tip(a), to: tip(-a) };
+  return st.trials > 1 && !st.again ? null : { from: q, to: { x: Math.max(q.x + (m.x < j.x ? -50 : 50) * Math.abs(out()), edge()), y: q.y + 70 } };
  });
 
  // ── 자동재생 ── 짧게 한 번 움직여 손짓과 두 방향만 보여 준다. 창고까지 가는 방향과 세기는 학생이 정한다.

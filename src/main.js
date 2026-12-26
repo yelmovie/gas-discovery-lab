@@ -376,7 +376,7 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
  {const NOTE='천천히 하나씩 눌러 봐요.';let timer=0,kept=null;host.addEventListener('gas-rushed',()=>{if(direction.textContent!==NOTE){kept=document.createDocumentFragment();kept.append(...direction.childNodes);direction.textContent=NOTE;}clearTimeout(timer);timer=setTimeout(()=>{if(kept&&direction.textContent===NOTE)direction.replaceChildren(kept);kept=null;},1800);},{signal:abort.signal});}
  const nextAction=selectors=>{host.querySelectorAll('.is-next-action').forEach(el=>el.classList.remove('is-next-action'));for(const selector of Array.isArray(selectors)?selectors:[selectors])if(selector)host.querySelectorAll(selector).forEach(el=>el.classList.add('is-next-action'));};
  const player=mountPlayer(host,{signal:abort.signal,onInstruction:text=>{narration.stop();direction.textContent=text;},onTargets:nextAction});
- const context={signal:abort.signal,terms:stage.keyTerms,draft:store.save.drafts[task.id],
+ const context={signal:abort.signal,draft:store.save.drafts[task.id],
   playback:spec=>player.configure(spec),nextAction,getPlaybackSpeed:()=>player.speed,
   saveDraft:draft=>{if(completing||context.signal.aborted)return;store.save.drafts[task.id]=draft;persist();},
   guide:(step,text,newHints)=>{host.dataset.step=step;if(text!==null&&player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},

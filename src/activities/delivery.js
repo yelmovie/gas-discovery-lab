@@ -1,4 +1,3 @@
-import {emphasizeConcept} from '../concept-focus.js';
 import {touchDrag} from '../touch.js';
 import {GASES} from '../data.js';
 import {afterVoice,voiceForText} from '../game-voices.js';
@@ -55,7 +54,7 @@ export function mountDelivery(host,task,ctx){
  </div>`;
  const layout=host.querySelector('.delivery-layout'),cards=host.querySelector('.gas-cards'),information=host.querySelector('.gas-information'),port=host.querySelector('.supply-port'),reasonSlot=host.querySelector('.reason-slot'),predictSlot=host.querySelector('.delivery-predict'),benchSlot=host.querySelector('.gas-bench');
  if(task.predict){const title=document.createElement('h3');title.className='reason-title';title.textContent='어떤 기체일까요?';
-  predictSlot.append(title,choices(shuffle(GASES.map(g=>g.name)),name=>{if(prediction||ctx.signal.aborted)return;prediction=GASES.find(g=>g.name===name).id;sound();render();},{terms:ctx.terms}));}
+  predictSlot.append(title,choices(shuffle(GASES.map(g=>g.name)),name=>{if(prediction||ctx.signal.aborted)return;prediction=GASES.find(g=>g.name===name).id;sound();render();}));}
  // 키보드 사용자는 끌어 넣을 자리(시설 카드)에 Tab으로 가서 Enter·Space로 살펴본 기체를 넣는다.
  // 2026-11-30: 끌기가 어려운 손가락·마우스도 같은 진도가 나오게, 살펴본 뒤 「기체 넣는 곳」(시설 카드)을 눌러도 실린다. 카드만 눌러서는 여전히 실리지 않는다.
  const dropZone=host.querySelector('.facility-request');
@@ -107,7 +106,7 @@ export function mountDelivery(host,task,ctx){
   const gas=gasOf(previewId);
   information.hidden=!gas;
   if(!gas){information.replaceChildren();return;}
-  information.innerHTML=`<div class="gas-use-copy" aria-label="${escapeHTML(gas.name)}의 성질"><ul>${gas.facts.map(f=>`<li>${emphasizeConcept(f,ctx.terms)}</li>`).join('')}</ul></div>`;
+  information.innerHTML=`<div class="gas-use-copy" aria-label="${escapeHTML(gas.name)}의 성질"><ul>${gas.facts.map(f=>`<li>${escapeHTML(f)}</li>`).join('')}</ul></div>`;
  }
  const untested=()=>GASES.filter(g=>!tested.has(g.id)).map(g=>`.gas-card[data-gas="${g.id}"]`);
  function guideSelection(){
@@ -138,7 +137,7 @@ export function mountDelivery(host,task,ctx){
   const gas=gasOf(selected);reasonSlot.replaceChildren();if(!gas)return;
   if(!gas.facts.includes(reason))reason=null;
   const title=document.createElement('h3');title.className='reason-title';title.textContent=`${gas.name}의 어떤 성질이 필요할까요?`;
-  reasonSlot.append(title,choices(reasonOrder[gas.id],value=>{if(delivered||ctx.signal.aborted)return;reason=value;sound();render();deliver();},{selected:reason,terms:ctx.terms}));
+  reasonSlot.append(title,choices(reasonOrder[gas.id],value=>{if(delivered||ctx.signal.aborted)return;reason=value;sound();render();deliver();},{selected:reason}));
  }
  showReasons();
  function deliver(){

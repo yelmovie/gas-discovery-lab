@@ -71,6 +71,8 @@ test('자동차: 창고까지 가고 승강장으로 돌아올 수 있으며, �
  assert.equal(R.parkedAt(R.driveCar(R.driveCar(station.x,.4,180),.2,180)),'depot','모자라면 이어서 갈 수 있다');
  assert.equal(R.parkedAt(R.driveCar(station.x,1,180)),null,'끝까지 불면 창고를 지나친다');assert.equal(R.parkedAt(R.driveCar(depot.x,1,0)),null,'끝까지 불면 승강장도 지나친다');
  assert.equal(R.parkedAt(R.driveCar(station.x,.6,180)),'depot');assert.equal(R.parkedAt(R.driveCar(depot.x,.6,0)),'station','한 칸씩 누르기만 해도 맞출 수 있다');
+ /* 12-26: 한 칸도 못 가면 관을 돌리라고 한다. 어느 자리에서든 공기 한 칸으로 갈 수 있는 쪽이 하나는 있어야 그 말이 막다른 길이 되지 않는다 */
+ for(const x of range(R.CAR.ends[0],R.CAR.ends[1],.1))assert.ok([0,180].some(aim=>Math.abs(R.driveCar(x,.2,aim)-x)>=.5),`${x}에서 움직일 수 있다`);
 });
 
 const ORDERS=[['lift','cart','cannon'],['cannon','cart','lift'],['lift','cannon','cart'],['cart','lift','cannon'],['cart','cannon','lift'],['cannon','lift','cart']];

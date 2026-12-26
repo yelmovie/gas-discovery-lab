@@ -1,9 +1,11 @@
 // QA 공통(2026-12-12). 고르기·밸브 열기는 앞 누름에서 1.2초가 지나야 받는다(src/tap-pace.js). QA도 학생처럼 한 박자 쉬고 누른다.
+import assert from 'node:assert/strict';
 import {GAP} from '../src/tap-pace.js';
 export const calm=page=>page.waitForTimeout(GAP+150);
 /** 보일 때까지 기다리고, 한 박자 쉰 뒤 누른다. how: 'click'(마우스) 또는 'tap'(터치). */
 export async function paced(page,locator,how='click'){await locator.waitFor();await calm(page);await locator[how]();}
-export const pick=(page,name,how)=>paced(page,page.getByRole('button',{name,exact:true}),how);
+/** 고르기 전에 보기 글에 낱말 강조가 없는지도 본다(12-26: 강조가 있거나 더 많은 보기가 답으로 읽히지 않게). */
+export async function pick(page,name,how){const b=page.getByRole('button',{name,exact:true});await b.waitFor();assert.equal(await page.locator('.choice mark').count(),0,`보기 글에 낱말 강조가 있다: ${name}`);await paced(page,b,how);}
 /** 실험 뒤 먼저 묻는 「본 것」의 정답 글. 없는 의뢰는 null. */
 export function seenAnswer(stageId,task){
  if(stageId==='flow')return task.seen?.answer??null;
