@@ -138,7 +138,7 @@ export function mountRocket(host, task, ctx) {
   S.ask({ question: '로켓을 밀어 올린 것은?', options: ['눌렸다가 다시 커진 공기', '통 속에 새로 생긴 공기', '로켓 속에서 타는 불'], answer: '눌렸다가 다시 커진 공기', retry: '로켓을 다시 당겨 통 속 공기를 살펴봐요.',
    hints: ['로켓을 당길 때와 놓을 때, 통 속 공기의 부피는 어떻게 달랐나요?', '통 끝이 막혀 있어 공기가 새로 들어올 곳은 없었어요.', '눌려서 부피가 작아졌던 공기가 놓는 순간 어떻게 되었을까요?'],
    onRight: misses => { S.finish(); ctx.complete(task.why, { device: 'rocket', property: 'pressure', attempts: 1 + st.misses, trials: st.trials,
-    shots: ['near', 'far'].map(id => ({ island: id, cells: st.reached[id].cells, angle: st.reached[id].angle, trial: st.reached[id].trial })) }); }, onWrong: open => { st.misses++; save(); st.again = open; } });
+    shots: ['near', 'far'].map(id => ({ island: id, cells: st.reached[id].cells, angle: st.reached[id].angle, trial: st.reached[id].trial })) }); }, onWrong: (open, back) => { if (!back) st.misses++; save(); st.again = open; } });
  }
 
  // ── 그리기 ──

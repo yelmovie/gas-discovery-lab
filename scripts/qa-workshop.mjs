@@ -19,8 +19,10 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
  /** 시험을 시작하는 누름. 장치가 정말 움직였다가 멈출 때까지 기다린다(화면 표시는 한 장면 뒤에 바뀐다). */
  const trial=async id=>{const was=Number((await data()).trials);if(id==='fire')await page.locator('.ws-fire')[how]();else await press(id);await until(n=>{const d=document.querySelector('.ws-root').dataset;return Number(d.trials)>n&&!['blow','fly','land','run'].includes(d.phase);},was);};
  const answer=async text=>{const choice=page.locator('.ws-ask .choice');await choice.first().waitFor({timeout:25000});assert.equal(await open(),0,'물음에 답하기 전에는 끝나지 않는다');await calm(page);await hit(text?choice.filter({hasText:text}):choice.filter({hasNotText:WORKSHOP_ANSWERS[index]}).first());};
+ /** 12-26: 틀린 뒤 지도로 나갔다 와도 물음은 닫혀 있고, 같은 안내가 나온다. */
+ const leave=async()=>{const here=page.url(),say=()=>page.locator('.mission-direction').textContent(),hint=await say();await page.goto(here.replace(/#.*/,'#map'));await page.waitForTimeout(400);await page.goto(here);await page.locator('.ws-root.is-ready').waitFor();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'나갔다 와도 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await say(),hint,'나갔다 와도 다시 볼 곳을 말한다');};
  /** 물음 → (틀리면 장치를 다시 움직여야 물음이 열린다) → 맞는 답 */
- const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);await again();await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});}await answer(WORKSHOP_ANSWERS[index]);};
+ const ask=async again=>{await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});await onStep('question');for(let i=0;miss&&i<2;i++){await answer();await page.waitForTimeout(1600);assert.equal(await page.locator('.ws-ask .choice').count(),0,'틀리면 장치를 다시 움직일 때까지 물음이 닫혀 있다');assert.equal(await open(),0);if(i)await leave();await again();await page.locator('.ws-ask .choice').first().waitFor({timeout:25000});}await answer(WORKSHOP_ANSWERS[index]);};
  await root.waitFor();await page.locator('.ws-root.is-ready').waitFor();const tall=(await data()).layout;
 
  if(index===0){

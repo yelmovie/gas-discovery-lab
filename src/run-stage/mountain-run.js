@@ -186,7 +186,7 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   // 2026-12-12: 먼저 본 것을 고르고 새 상황으로 간다. 틀리면 산꼭대기 기록을 지우고 기록 버튼을 직접 다시 눌러야 질문이 열린다.
   mountTransfer(slot,task,ctx,{hints:[MOUNTAIN_RETRY,task.retry,task.half],basis:task.askBasis?CLIMATE_BASIS:null,onMiss:()=>{misses++;save();},
    seen:{question:SEEN_QUESTION,options:SEEN_OPTIONS,answer:observedChange(task),retry:task.retry},onSeen:()=>{seenDone=true;note.hidden=!text;},
-   redo:resume=>{resumeAsk=resume;seenDone=false;state.records=state.records.filter(r=>r.condition!==task.target);setPhase('run');atSummit=true;recordButton.disabled=false;save();ctx.nextAction?.('.run-record');},
+   redo:resume=>{resumeAsk=resume;seenDone=false;state.records=state.records.filter(r=>r.condition!==task.target);atSummit=true;recordButton.disabled=false;setPhase('run');save();}, // 12-26: 단추를 먼저 켜야 안내 글도 빛나는 기록 단추를 가리킨다
    onCorrect:value=>{
     const evidence=runEvidence(state,task,value,misses);if(!evidence||completed)return;
     completed=true;feedback.replaceChildren();root.classList.add('answered');ctx.guide?.('3 · 발견 완료','같은 공기가 차지하는 공간의 변화를 발견했어요.');sound('success');

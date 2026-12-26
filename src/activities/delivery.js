@@ -16,6 +16,7 @@ const USE_VISUALS={
 // 시설 그림은 요청을 보여 주고, 기체가 실제로 쓰이는 그림은 배송이 끝난 뒤에 보여 준다.
 const FACILITY_ART={'delivery-1':'/assets/visuals/facility-snack-v1.webp','delivery-2':'/assets/visuals/facility-breathing-v1.webp','delivery-3':'/assets/visuals/facility-soda-v1.webp','delivery-4':'/assets/visuals/facility-safety-v1.webp'};
 const useVisual=(gas,task)=>USE_VISUALS[gas==='carbon'&&task.id==='delivery-4'?'extinguisher':gas];
+const resting=new Map(); // 12-26: 틀린 뒤 지도로 나갔다 와도 쉬던 통이 그대로 쉬게, 페이지가 열려 있는 동안만 기억한다(저장 모양은 그대로)
 export function mountDelivery(host,task,ctx){
  const gasOf=id=>GASES.find(g=>g.id===id),t=task.test;
  // 12-25: 먼저 시험하고 고른다. 기체 통을 시험대에 올려 손으로 해 보면 결과 그림이 그 통 아래에 남는다. 두 기체 이상 시험한 뒤, 시험한 기체만 시설로 보낼 수 있다.
@@ -24,7 +25,7 @@ export function mountDelivery(host,task,ctx){
  // 시험대에 올라 있는 기체. running이면 시험하는 중, 아니면 끝난 모습을 보는 중.
  let bench=null,run=null,cancelBack=()=>{};
  // 12-26: 틀리면 통은 쉰다. 통 아래 시험 그림을 하나 다시 보거나 남은 기체를 시험해야 다시 실린다(그림은 보지 않고 통과 성질만 차례로 눌러 끝내지 못하게). again은 그동안의 안내와 빛낼 곳이고, 저장하지 않는다.
- let again=null;
+ let again=tested.size&&resting.get(task.id)||null;const rest=value=>{again=value;resting.set(task.id,value);};
  // 이유 보기는 고른 기체의 성질 두 가지다(2026-12-01). 같은 기체라도 시설마다 쓰이는 성질이 달라, 시험에서 본 것과 부탁을 견주어야 고를 수 있다.
  // 보기와 기체 카드 순서는 화면을 열 때마다 섞는다(2026-11-21: 정답이 늘 첫 자리여서 첫 칸만 눌러도 통과하던 문제).
  // 12-12 오후: 보기에 다른 기체 카드의 성질 하나를 더한다(이 시설의 답은 빼고). 카드를 읽었는지 견주는 보기라 정답을 알려 주지 않는다.
@@ -74,12 +75,12 @@ export function mountDelivery(host,task,ctx){
   if(delivered||ctx.signal.aborted||(bench?.running&&bench.id===id))return;
   previewId=null;selected=null;reason=null;read.add(id);sound('connect');
   const scene=openBench(id,true);run=new AbortController();const own=run;ctx.signal.addEventListener('abort',()=>own.abort(),{once:true,signal:own.signal});
-  runGasTest(scene,t.gesture,{signal:own.signal,onDone:()=>{tested.add(id);again=null;bench={id,running:false};scene.setAttribute('aria-label',`${t.name}, ${gasOf(id).name}. ${t.seen[id]}`);sound('measure');render();tell(id);
+  runGasTest(scene,t.gesture,{signal:own.signal,onDone:()=>{tested.add(id);rest(null);bench={id,running:false};scene.setAttribute('aria-label',`${t.name}, ${gasOf(id).name}. ${t.seen[id]}`);sound('measure');render();tell(id);
    // 둘째 시험까지 보고 나면(결과를 말하는 중이면 다 말한 뒤) 시설 그림으로 돌아와 보낼 기체를 고른다.
    if(canSendGas(tested))cancelBack=afterVoice(3000/(ctx.getPlaybackSpeed?.()||1),()=>{closeBench();render();});}});
   render();
  }
- function lookAt(id){if(delivered||ctx.signal.aborted)return;previewId=null;again=null;sound();openBench(id,false);render();tell(id);}
+ function lookAt(id){if(delivered||ctx.signal.aborted)return;previewId=null;rest(null);sound();openBench(id,false);render();tell(id);}
  const showTest=id=>tested.has(id)?lookAt(id):testGas(id);
  function chooseGas(id){if(delivered||again||ctx.signal.aborted)return;previewId=null;closeBench();
   if(selected!==id)reason=null;
@@ -159,7 +160,7 @@ export function mountDelivery(host,task,ctx){
     else if(gasMisses>=3){hint=task.clue;look='.gas-result.is-known';}
    }
    // 2026-12-12: 틀리면 실은 기체를 내린다. 12-26: 시험 그림을 다시 본 뒤에 통을 직접 다시 눌러야 보기가 열린다.
-   selected=null;reason=null;again={hint,look};showReasons();
+   selected=null;reason=null;rest({hint,look});showReasons();
    sound('retry');render();announce(hint); // 12-22: 오답음 먼저, 대사는 그 뒤
    cards.querySelector('.is-next-action')?.focus({preventScroll:true}); // 키보드로 고르던 아이도 다시 볼 곳에서 이어 한다
    return;

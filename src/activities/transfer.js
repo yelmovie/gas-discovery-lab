@@ -9,7 +9,7 @@ export function predictionNote(options,prediction,observed,seen){
 }
 /** 틀리면 정답을 말하지 않고 hints를 차례로 보여 준다: 다시 볼 곳 → 비교 단서 → 절반 풀이. 처음 고른 오답 보기마다 그 보기에 맞춘 안내(task.wrongHints)가 있으면 그것을 쓴다.
  * 2026-12-12(막 눌러 통과 막기): 두 단계로 묻는다. seen({question,options,answer})이 있으면 먼저 「본 것」을 고르고, task.transfer가 있으면 이어서 새 상황을 고른다.
- * 틀리면 redo(resume)로 실험을 학생이 직접 다시 하게 하고(자동재생은 활동 쪽에서 쉰다), 기록이 다시 모이면 resume()으로 첫 질문부터 다시 연다.
+ * 틀리면 redo(resume)로 실험을 학생이 직접 다시 하게 하고(자동재생은 활동 쪽에서 쉰다), 기록이 다시 모이면 resume()으로 첫 질문부터 다시 연다. 12-26: 방금 보여 준 안내도 redo(resume,hint)로 넘긴다.
  * redo가 없는 화면은 evidence(관찰한 곳 선택자)를 눌러 다시 본 뒤에 보기가 열린다. 점수·시간 대가는 없다.
  * 12-25: seen.spots(고르기 함수)가 있으면 글 보기를 띄우지 않고 활동이 그림에서 바로 짚게 한다. seen.target은 그때 강조할 곳이다. */
 export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evidence='',seen=null,onSeen=()=>{},redo=null,basis=null}){
@@ -44,7 +44,7 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    // 12-12 오후: 다시 한 뒤에는 첫 질문(본 것)부터 다시 묻는다. 뒤 질문만 찍어 넘어가지 않게.
    // 12-22 2차: 지우기 전에 방금 기록을 1.3초 보여 준다(무엇을 다시 하는지 보이게). 그동안 보기는 숨긴다.
    if(redo){slot.hidden=true;const view=slot.closest('.activity-host')||slot.parentElement;view?.classList.add('is-reviewing');ctx.nextAction?.([]);
-    setTimeout(()=>{view?.classList.remove('is-reviewing');if(done||ctx.signal.aborted)return;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();next();});},1300);}
+    setTimeout(()=>{view?.classList.remove('is-reviewing');if(done||ctx.signal.aborted)return;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();next();},hint);},1300);}
    sound('retry');ctx.guide?.('다시 생각해요',hint);announce(hint); // 12-22: 오답음 먼저, 대사는 그 뒤(겹치지 않게)
    if(!redo&&evidence)lookAgain(group,[...(slot.closest('.activity-host')||document).querySelectorAll(evidence)],ctx,choicesAt);
   };

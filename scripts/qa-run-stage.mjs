@@ -71,6 +71,7 @@ try{
   await pick(p,SEEN_SAME);
   assert.equal(await p.locator('.discovery-result').count(),0,'a wrong answer does not complete');
   await phase(p,'run');assert.equal((await saved(p)).drafts[task.id].records.length,1,'a miss drops the summit record');assert.equal(await p.locator('.run-record').isDisabled(),false);
+  assert.match(await p.locator('.mission-direction').textContent(),/기록 버튼/,'after a miss the words name the glowing record button');
   // 6b. 새로고침 뒤에도 산꼭대기에서 다시 기록하고 이어 한다.
   await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'run');
   await p.locator('.run-record:enabled').waitFor();await p.locator('.run-record').click();await phase(p,'compare');

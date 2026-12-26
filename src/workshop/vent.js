@@ -50,7 +50,7 @@ export function mountVent(host, task, ctx) {
  }
  const save = () => { if (!st.demo) ctx.saveDraft({ device: 'vent', bottle: st.bottle, balloon: st.balloon, rod: st.rod, ok: st.ok, tries: st.tries, trials: st.trials, misses: st.misses }); };
  /** 설계가 바뀌면 낮과 밤을 처음부터 다시 본다. 새 병과 풍선은 새벽에 끼운 것으로 하루를 새로 시작한다. */
- function changed(text, dawn) { const had = st.ok.noon || st.ok.night; st.ok = { noon: false, night: false }; st.dwell = 0; st.told = ''; st.again = null; if (dawn && st.t > 0) rise(0, .7); save();
+ function changed(text, dawn) { const had = st.ok.noon || st.ok.night; st.ok = { noon: false, night: false }; st.dwell = 0; st.told = ''; st.again = null; S.forget(); if (dawn && st.t > 0) rise(0, .7); save();
   if (text !== null || had) guide(had && !text ? SAY.changed : text); }
 
  // ── 만지는 곳 ──
@@ -88,7 +88,7 @@ export function mountVent(host, task, ctx) {
   S.ask({ question: '한낮에 풍선이 커진 까닭은?', options: ['따뜻해져 병 속 공기의 부피가 커졌어요', '밖에서 공기가 더 들어왔어요', '병 속 공기가 무거워졌어요'], answer: '따뜻해져 병 속 공기의 부피가 커졌어요', retry: '해를 한낮으로 끌어 병 입구와 풍선을 다시 봐요.',
    hints: ['새벽과 한낮에 달라진 것은 무엇인가요?', '병 입구는 풍선으로 막혀 있어요. 공기가 드나들 수 있을까요?', '막힌 병 속 공기가 따뜻해졌을 때 풍선이 어떻게 되었는지 떠올려요.'],
    onRight: () => { S.finish(); ctx.complete(task.why, { device: 'vent', property: 'temperature', attempts: 1 + st.misses, trials: st.trials,
-    design: { bottle: st.bottle, rod: Math.round(st.rod / 2) }, tries: st.tries }); }, onWrong: open => { st.misses++; save(); st.again = open; dawn(); } });
+    design: { bottle: st.bottle, rod: Math.round(st.rod / 2) }, tries: st.tries }); }, onWrong: (open, back) => { if (!back) st.misses++; save(); st.again = open; dawn(); } });
  }
  /** 틀리면 새벽으로 돌아가, 학생이 해를 한낮까지 직접 끌어 본 뒤에 다시 묻는다. */
  function dawn() { st.sunned = false; rise(0, .9); }

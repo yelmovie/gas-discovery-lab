@@ -105,7 +105,7 @@ export function mountCar(host, task, ctx) {
   st.phase = 'ready';
   S.ask({ question: '자동차는 어느 쪽으로 움직였나요?', options: ['공기가 나가는 쪽의 반대쪽', '공기가 나가는 쪽과 같은 쪽', '공기와 상관없이 늘 오른쪽'], answer: '공기가 나가는 쪽의 반대쪽', retry: '자동차를 한 번 더 움직여 두 방향을 비교해요.',
    hints: ['도로 아래에 남은 두 화살표를 봐요.', '흰 화살표는 공기가 나간 쪽, 주황 화살표는 자동차가 간 쪽이에요.', '두 화살표가 같은 쪽인지, 서로 다른 쪽인지 비교해요.'],
-   onRight: () => { S.finish(); ctx.complete(task.why, { device: 'car', property: 'motion', attempts: 1 + st.misses, trials: st.trials, runs: st.runs }); }, onWrong: open => { st.misses++; save(); st.again = open; } });
+   onRight: () => { S.finish(); ctx.complete(task.why, { device: 'car', property: 'motion', attempts: 1 + st.misses, trials: st.trials, runs: st.runs }); }, onWrong: (open, back) => { if (!back) st.misses++; save(); st.again = open; } });
  }
 
  // ── 그리기 ──

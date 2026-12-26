@@ -19,6 +19,7 @@ function picture(name) {
 export const ease = k => k * k * (3 - 2 * k);
 export const mix = (a, b, k) => a + (b - a) * k;
 
+const missed = new Set(); // 12-26: 틀린 뒤 지도로 나갔다 와도 장치를 한 번 더 움직여야 물음이 열린다. 페이지가 열려 있는 동안만 기억한다(저장 모양은 그대로)
 /** layouts: {wide:{w,h,y}, tall:{w,h,y}} 꼭 보여야 하는 장면 크기(y는 그 위쪽 끝). backdrop: {name, ground: 그림에서 땅의 높이 비율, at: 장면에서 땅의 y}. */
 export function createStage(host, ctx, { device, label, art = [], layouts, backdrop }) {
  host.innerHTML = `<div class="ws-root" data-device="${device}"><canvas class="ws-canvas" role="img" aria-label="${escapeHTML(label)}"></canvas><div class="ws-chips" aria-hidden="true"></div><div class="ws-spots"></div><div class="ws-board" role="status"></div><div class="ws-ask"></div><div class="evidence-slot"></div><div class="activity-feedback"></div></div>`;
@@ -27,6 +28,7 @@ export function createStage(host, ctx, { device, label, art = [], layouts, backd
  const view = { s: 1, ox: 0, oy: 0, w: 1, h: 1, dpr: 1, tall: false }, screen = host.closest('.activity-screen') || root;
  const calm = () => Boolean(document.querySelector('.reduce-motion')) || matchMedia('(prefers-reduced-motion:reduce)').matches;
  const S = { root, g, view, clock: 0, calm, done: false, asking: false, touched: false }; root.ws = S;
+ S.forget = () => missed.delete(device); if (!ctx.draft) S.forget(); /* 처음부터 다시 시험하면 앞에서 틀린 것은 잊는다 */
  for (const name of [backdrop.name, ...art, 'hand']) picture(name);
 
  // ── 자리 맞춤 ── 머리말과 안내줄 사이(host)에 장면을 맞추고, 배경은 화면 끝까지 채운다.
@@ -263,17 +265,17 @@ export function createStage(host, ctx, { device, label, art = [], layouts, backd
  S.say = (step, text, hints) => { if (signal.aborted) return; const same = text === said; said = text; ctx.guide?.(step, same ? null : text, hints); if (!same) announce(text); };
  S.goals = (list, note = '') => { const key = JSON.stringify([list, note]); if (board.dataset.key === key) return; board.dataset.key = key;
   board.innerHTML = `<ul>${list.map(o => `<li class="${o.done ? 'is-done' : ''}">${o.done ? icon('check') : '<i></i>'}<span>${escapeHTML(o.label)}</span></li>`).join('')}</ul>${note ? `<p>${escapeHTML(note)}</p>` : ''}`; };
- /** 본 것 고르기. 틀리면 카드를 접고 onWrong(다시 열기)를 부른다: 학생이 장치를 한 번 더 움직여 본 뒤 다시 고른다. */
+ /** 본 것 고르기. 틀리면 카드를 접고 onWrong(다시 열기)를 부른다: 학생이 장치를 한 번 더 움직여 본 뒤 다시 고른다. 틀린 채 나갔다 온 것이면 onWrong(다시 열기, true)라서 틀린 횟수는 더하지 않는다. */
  const pickSay = hints => S.say('본 것 고르기', '방금 본 것으로 골라요.', hints); let askHints;
  S.ask = ({ question, options, answer, retry, hints, onRight, onWrong }) => {
-  let misses = 0; askHints = hints;
+  let misses = 0; askHints = hints; const review = back => { missed.add(device); S.say('다시 살펴봐요', retry); onWrong(open, back); };
   const open = () => {
-   if (signal.aborted || S.done) return; S.closeSteps(); hold(null); S.asking = true; root.classList.add('is-asking'); slot.replaceChildren(html(`<h3>${escapeHTML(question)}</h3>`), choices(shuffle(options), value => {
+   if (signal.aborted || S.done) return; S.forget(); S.closeSteps(); hold(null); S.asking = true; root.classList.add('is-asking'); slot.replaceChildren(html(`<h3>${escapeHTML(question)}</h3>`), choices(shuffle(options), value => {
     if (signal.aborted) return; const keyed = document.activeElement?.matches('.ws-ask :focus-visible'); S.asking = false; root.classList.remove('is-asking'); slot.replaceChildren();
     if (value === answer) { sound('success'); onRight(misses); return; }
-    misses++; refocus = keyed; sound('retry'); S.say('다시 살펴봐요', retry); onWrong(open);
+    misses++; refocus = keyed; sound('retry'); review();
    }, { terms: ctx.terms })); pickSay(hints); ctx.nextAction?.('.ws-ask .choice-group');
-  }; open();
+  }; if (missed.has(device)) review(true); else open();
  };
  /** 자동재생은 물음을 대신 풀지 않는다. 물음이 떠 있으면 고르라는 말만 하고 멈춘다. */
  S.playback = ({ steps, onStop }) => ctx.playback({ steps: () => S.asking ? [{ label: '방금 본 것으로 골라요.', wait: 400, run: () => false }] : steps(), onStop: () => { onStop(); if (S.asking) pickSay(askHints); } });

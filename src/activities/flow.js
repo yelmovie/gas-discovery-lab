@@ -81,7 +81,7 @@ export function mountFlow(host,task,ctx){
    // 4번(2026-12-01, L5): 팬을 돌린 뒤 생활 속 새 상황(부채 바람과 바람개비)에 써 본다. 틀리면 다시 볼 곳 → 비교 단서 → 절반 풀이.
    // 1~3번(2026-12-12): 팬이 돈 뒤 바람길에서 본 것을 하나 고른다. 틀리면 팬을 눌러 다시 본 뒤에 보기가 열린다.
    const slot=host.querySelector('.evidence-slot');let misses=0;ctx.guide?.(task.transfer?'생활 속 예':'본 것 고르기','방금 본 것으로 보기를 골라요.');
-   mountTransfer(slot,task,ctx,{evidence:'.target-end',hints:task.transferHints||[],seen:task.seen||null,onMiss:()=>{misses++;leaks++;/* 틀리면 관이 끊겨 보낸 공기가 다시 샌다 */},redo:resume=>{resumeAsk=resume;breakPath(result.path);},onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(task.transfer?`${task.why} ${task.transferWhy}`:task.why,{...details,attempts:leaks+1,firstTry:leaks===0,...(task.transfer?{transfer:value}:{}),transferTries:misses+1});}});
+   mountTransfer(slot,task,ctx,{evidence:'.target-end',hints:task.transferHints||[],seen:task.seen||null,onMiss:()=>{misses++;leaks++;/* 틀리면 관이 끊겨 보낸 공기가 다시 샌다 */},redo:(resume,hint)=>{/* 12-26: 관이 끊긴 동안에는 관을 이으라고, 다시 이어져 바람이 보이면 방금 틀린 안내를 말한다(글과 빛나는 곳이 어긋나지 않게) */resumeAsk=()=>{resume();ctx.guide?.('다시 생각해요',hint);};breakPath(result.path);},onCorrect:value=>{slot.querySelectorAll('button').forEach(b=>b.disabled=true);sound('success');ctx.complete(task.transfer?`${task.why} ${task.transferWhy}`:task.why,{...details,attempts:leaks+1,firstTry:leaks===0,...(task.transfer?{transfer:value}:{}),transferTries:misses+1});}});
    ctx.nextAction?.('.evidence-slot .choice-group');
   },650/(ctx.getPlaybackSpeed?.()||1));
  }
@@ -89,7 +89,7 @@ export function mountFlow(host,task,ctx){
  function breakPath(path){
   for(const i of [...path].reverse()){for(let turn=1;turn<4;turn++){
    cells[i].rotation=(cells[i].rotation+1)%4;
-   if(!tracePipe(cells).ok){solved=false;host.querySelector('.fan-target').classList.remove('device-powered');status.textContent='관 한 칸이 돌아가 바람이 끊겼어요.';paintCell(grid.children[i],cells[i]);save();ctx.nextAction?.(task.guided?`.pipe-cell:nth-child(${i+1})`:'.pipe-grid');updateFlow();return;}
+   if(!tracePipe(cells).ok){solved=false;host.querySelector('.fan-target').classList.remove('device-powered');status.textContent='관 한 칸이 돌아가 바람이 끊겼어요.';paintCell(grid.children[i],cells[i]);save();guide();updateFlow();return;}
   }
   cells[i].rotation=(cells[i].rotation+1)%4; // 네 번 돌면 제자리
   }
