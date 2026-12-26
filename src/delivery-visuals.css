@@ -214,7 +214,9 @@
 #app .delivery-layout .gas-card { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; min-height: clamp(128px, 27dvh, 236px); gap: var(--space-1); padding: var(--space-2); }
 #app .delivery-layout .gas-orb.gas-tank { width: clamp(64px, 13dvh, 118px); height: clamp(82px, 17dvh, 152px); }
 #app .delivery-layout .gas-card strong { font-size: clamp(20px, 1.6vw, 28px); }
-#app .delivery-layout .gas-card.is-ruled-out { opacity: .45; filter: grayscale(.7); cursor: default; }
+/* 뺀 통: 통 그림만 흐리고 카드는 비치지 않는 회색이다. 카드째 흐리면 이름이 뒤 그림에 묻힌다(12-26). */
+#app .delivery-layout .gas-card.is-ruled-out { opacity: 1; border: 2px dashed #7d8883; background: #d9ddd6 !important; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; cursor: default; }
+#app .delivery-layout .gas-card.is-ruled-out .gas-tank { opacity: .35; filter: grayscale(1); }
 #app .delivery-layout .reason-slot { padding: var(--space-3); border: 1px solid var(--line); border-radius: 22px; background: var(--cream-50); box-shadow: var(--shadow); }
 #app .delivery-layout .reason-title { margin: 0 0 var(--space-2); color: var(--teal-950); font: clamp(20px, 1.6vw, 26px) / 1.3 var(--font-display); word-break: keep-all; }
 #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 56px; font-size: clamp(18px, 1.5vw, 24px); }
