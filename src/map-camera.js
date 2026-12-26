@@ -64,7 +64,7 @@ export function createMapCamera({width,height,baseZoom=1.35,focusY=.54,reduced=(
 
 // Keep gestures on the map. A pinch or drag never produces a walk/marker click.
 export function bindMapCameraPointer(surface,{camera,player,blocked,control=()=>false,onStart,onMove,onTap,signal}){
- const pointers=new Map();let drag=null,pinch=null,moved=false,ignoreClick=false;
+ const pointers=new Map();let drag=null,pinch=null,spread=false,moved=false,ignoreClick=false;
  const on=(target,type,fn,extra)=>target.addEventListener(type,fn,{signal,...extra});
  const local=(x,y)=>{const r=surface.getBoundingClientRect();return{x:x-r.left,y:y-r.top};};
  const split=()=>{const [a,b]=pointers.values();return {mid:local((a.x+b.x)/2,(a.y+b.y)/2),gap:Math.hypot(a.x-b.x,a.y-b.y)};};
@@ -75,12 +75,12 @@ export function bindMapCameraPointer(surface,{camera,player,blocked,control=()=>
   if(e.button>0||blocked()||control(e.target)||pointers.size>=2)return;
   if(!pointers.size){ignoreClick=false;moved=false;drag={x:e.clientX,y:e.clientY,from:{x:camera.x,y:camera.y}};}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2){const {mid,gap}=split();pinch={world:camera.world(mid),gap:Math.max(1,gap),scale:camera.scale};mark();for(const id of pointers.keys())grab(id);}
+  if(pointers.size===2){const {mid,gap}=split();pinch={world:camera.world(mid),gap:Math.max(1,gap),scale:camera.scale};spread=false;mark();for(const id of pointers.keys())grab(id);}
  });
  on(surface,'pointermove',e=>{
   if(!pointers.has(e.pointerId)||blocked())return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinch&&pointers.size===2){const {mid,gap}=split();camera.zoomAt(pinch.scale*gap/pinch.gap,pinch.world,mid,player());onMove();return;}
+  if(pinch&&pointers.size===2){const {mid,gap}=split();spread||=Math.abs(gap-pinch.gap)>16;camera.zoomAt(pinch.scale*gap/pinch.gap,pinch.world,mid,player());onMove();return;}
   if(!drag||camera.mode==='overview')return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!moved&&Math.hypot(dx,dy)<=SLIP)return;
@@ -96,7 +96,8 @@ export function bindMapCameraPointer(surface,{camera,player,blocked,control=()=>
   if(tap&&!blocked())onTap?.(e);
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])on(window,type,release);
- on(surface,'click',e=>{if(ignoreClick&&e.detail&&!control(e.target)){ignoreClick=false;e.preventDefault();e.stopPropagation();}},{capture:true});
+ // 손바닥이 지도에 닿은 채 다른 손가락으로 이름표를 누르면 touch.js가 click을 보낸다(isTrusted 아님). 두 손가락을 벌리거나 오므린 것이 아니면 받는다.
+ on(surface,'click',e=>{if(ignoreClick&&e.detail&&(e.isTrusted||spread)&&!control(e.target)){ignoreClick=false;e.preventDefault();e.stopPropagation();}},{capture:true});
  on(surface,'wheel',e=>{
   if(blocked()||control(e.target))return;
   e.preventDefault();const at=local(e.clientX,e.clientY),point=camera.world(at),step=e.deltaMode===1?16:e.deltaMode===2?surface.clientHeight:1;

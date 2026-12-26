@@ -15,7 +15,7 @@ const {touchDrag}=await import('../src/touch.js'),{bindMapCameraPointer}=await i
 delete globalThis.addEventListener;
 const tell=(type,event)=>{for(const fn of heard[type])fn(event);};
 let now=0;
-const finger=(on,x,y=0)=>({target:on,clientX:x,clientY:y,identifier:1});
+const finger=(on,x,y=0,identifier=1)=>({target:on,clientX:x,clientY:y,identifier});
 /** 안드로이드에서 한 손가락이 path를 따라 밀렸다 떨어진다. 브라우저의 click은 안 온다. */
 function tap(on,path,{hold=120,during,end=path.at(-1)??0}={}){
  now+=5000;tell('pointerdown',{});tell('touchstart',{timeStamp:now,touches:[1],changedTouches:[finger(on,100)]});
@@ -35,8 +35,23 @@ test('끈 것, 화면을 민 것, 두 손가락, 오래 누른 것은 click이 �
  const none=(name,path,opt)=>{const el=button();tap(el,path,opt?.(el));assert.equal(el.log.length,0,name);};
  none('15px',[15]);none('60px',[30,60]);none('멀리 갔다 돌아옴',[40,8]);none('오래 누름',[10],()=>({hold:900}));
  none('화면이 밀림',[10],()=>({during:()=>tell('scroll',{})}));none('끊김',[10],()=>({during:()=>tell('touchcancel',{})}));
- none('손바닥이 닿은 채 다른 손가락',[],el=>({during:()=>{tell('touchstart',{timeStamp:now,touches:[1,2],changedTouches:[finger(el,300)]});tell('touchmove',{timeStamp:now,changedTouches:[finger(el,310)]});}}));
+ none('누르던 손가락 옆에 다른 손가락이 닿음',[10],()=>({during:()=>tell('touchstart',{timeStamp:now,touches:[1,2],changedTouches:[finger(new El('canvas'),300,0,2)]})}));
  none('꺼진 단추',[10],el=>{el.disabled=true;});none('사라진 단추',[10],el=>({during:()=>{el.isConnected=false;}}));
+});
+// 12-27: 손바닥(1번)이 먼저 닿아 있으면 브라우저는 둘째 손가락에 click을 안 보낸다.
+test('손바닥이 닿은 채 다른 손가락으로 누르면 한 번 눌린다. 끈 것, 1초 넘게 닿은 것, 끊긴 것은 아니다',()=>{
+ const second=({px=0,hold=80,palm=0,during,off=false}={})=>{
+  const el=button(),rest=button();el.disabled=off;now+=5000;
+  tell('touchstart',{timeStamp:now,touches:[1],changedTouches:[finger(rest,10)]});tell('pointerdown',{});
+  tell('touchstart',{timeStamp:now,touches:[1,2],changedTouches:[finger(el,100,0,2)]});
+  if(palm)tell('touchmove',{timeStamp:now,changedTouches:[finger(rest,10+palm)]});during?.(rest);
+  tell('touchend',{timeStamp:now+hold,changedTouches:[finger(el,100+px,0,2)]});tell('touchend',{timeStamp:now+hold+50,changedTouches:[finger(rest,10+palm)]});
+  assert.equal(rest.log.length,0,'쉬던 손바닥은 누른 것이 아니다');return el.log.length;
+ };
+ assert.equal(second(),1);assert.equal(dropped(),true,'같은 탭에 진짜 click이 와도 두 번 세지 않는다');
+ assert.equal(second({px:14}),1);assert.equal(second({px:15}),0);assert.equal(second({hold:1000}),1);assert.equal(second({hold:1001}),0);
+ assert.equal(second({palm:40}),1,'손바닥이 밀려도');assert.equal(second({during:rest=>tell('touchend',{timeStamp:now,changedTouches:[finger(rest,10)]})}),1,'손바닥을 먼저 떼도');
+ assert.equal(second({during:()=>tell('touchcancel',{})}),0);assert.equal(second({off:true}),0);
 });
 test('대신 보낸 뒤에 온 진짜 click은 버리고, 다음 탭과 키보드는 버리지 않는다',()=>{
  const el=button();tap(el,[]);assert.equal(dropped(),false,'똑바로 누른 것의 click은 산다');
@@ -65,6 +80,15 @@ test('지도는 손가락을 놓칠 때까지 따라온다. 안쪽 그림이 잡
  lost(surface);move(60);assert.deepEqual(pans,[15,30,45],'지도가 정말 놓치면 풀린다');
  for(const [id,x] of [[1,0],[2,100]])surface.dispatchEvent(event('pointerdown',x,canvas,id));
  lost(canvas,1);lost(canvas,2);move(200,2);assert.deepEqual(zooms,[2],'두 손가락 확대도 이어진다');
+});
+test('손바닥이 지도에 닿은 채 누른 이름표는 받고, 두 손가락으로 확대한 것은 받지 않는다',()=>{
+ const surface=new El('map');bindMapCameraPointer(surface,{camera:{x:0,y:0,scale:1,mode:'follow',world:at=>at,pan(){},zoomAt(){}},player:()=>({x:0,y:0}),blocked:()=>false,onStart(){},onMove(){}});
+ const click=trusted=>{const e=Object.defineProperty(Object.assign(new Event('click',{cancelable:true}),{detail:1}),'isTrusted',{value:trusted});surface.dispatchEvent(e);return !e.defaultPrevented;};
+ for(const [slide,want] of [[16,true],[17,false]]){
+  for(const [type,x,id] of [['pointerdown',0,1],['pointerdown',300,2],['pointermove',-slide,1]])surface.dispatchEvent(event(type,x,surface,id));
+  assert.equal(click(false),want,`${slide}px`);assert.equal(click(true),!want,'진짜 click은 몸짓 뒤에 한 번 거른다');
+  for(const id of [1,2])window.dispatchEvent(event('pointercancel',0,surface,id));
+ }
 });
 test('공작소 부품, 새는 틈 도구, 기체 시험대도 같은 거리로 끌기와 누름을 가르고, 첫 화면부터 켜진다',()=>{
  const read=file=>readFileSync(new URL(`../src/${file}`,import.meta.url),'utf8');

@@ -5,7 +5,7 @@ const {mountMapEncounters}=await import('../src/map-encounters.js');
 delete globalThis.document;
 
 // 악당 하나 앞에 선 지도. 화면 요소는 이 시험에 필요한 만큼만 흉내 낸다.
-function village(){
+function village(extra={}){
  const clock={now:1000},made=[];
  class El extends EventTarget{
   constructor(doc){super();Object.assign(this,{ownerDocument:doc,dataset:{},style:{setProperty(){}},classList:{add(){}},hidden:false,isConnected:true,clientWidth:1280,clientHeight:800});made.push(this);}
@@ -16,11 +16,11 @@ function village(){
  const hand=Object.assign(new El(doc),{parentElement:{dataset:{}}});
  doc.head=new El(doc);doc.querySelector=q=>q==='.map-hand'?hand:null;doc.querySelectorAll=()=>[];
  const saves=[],host=new El(doc),hero={x:0,y:0};
- const map=mountMapEncounters({host,stages:[{id:'flow',name:'바람 동력소',x:10,y:0}],art:{left:'a.webp'},onSave:s=>saves.push(s.flow),reduced:()=>true});
- map.update({hero,project:p=>({x:p.x+100,y:p.y+100})});
+ const map=mountMapEncounters({host,stages:[{id:'flow',name:'바람 동력소',x:10,y:0}],art:{left:'a.webp'},onSave:s=>saves.push(s.flow),reduced:()=>true,...extra});
+ const update=()=>map.update({hero,project:p=>({x:p.x+100,y:p.y+100})});update();
  const attack=made.find(el=>el.className==='map-encounter-attack');
  const send=(type,id,x=20)=>attack.dispatchEvent(Object.assign(new Event(type),{pointerId:id,isPrimary:id===1,pointerType:'touch',button:0,clientX:x,clientY:20}));
- return{saves,send,attack,wait:ms=>{clock.now+=ms;}};
+ return{saves,send,attack,wait:ms=>{clock.now+=ms;},shows:ms=>{clock.now=1000+ms;update();return !made.find(el=>el.className==='map-encounter-say').hidden;}};
 }
 
 test('손바닥이 먼저 닿아 있어도 다른 손가락으로 누른 공격이 한 번씩 먹는다',()=>{
@@ -40,4 +40,13 @@ test('단추 밖으로 끌고 나가거나 끊긴 손가락은 공격이 아니�
  send('pointerdown',2);send('pointerup',2,60);assert.deepEqual(saves,[]);
  send('pointerdown',2);send('pointercancel',2);send('pointerup',2);assert.deepEqual(saves,[]);
  send('pointerdown',1);send('pointerdown',2);send('pointercancel',1);send('pointerup',2);assert.deepEqual(saves,[1]);
+});
+
+test('악당 말풍선은 목소리가 끝나고 0.2초 뒤까지, 길어도 6초까지 남고, 목소리가 없으면 원래 시간에 사라진다',()=>{
+ const talk=()=>{const is={talking:false,held:false};return{is,...village({stages:[{id:'flow',name:'바람 동력소',x:10,y:0,lines:['내 바람길!']}],blocked:()=>is.held,speaking:text=>is.talking&&text==='내 바람길!'})};};
+ let {is,shows}=talk();assert.deepEqual([2190,2210].map(shows),[true,false],'목소리 없음: 2.2초');
+ ({is,shows}=talk());is.talking=true;assert.deepEqual([100,2300,4000].map(shows),[true,true,true]);is.talking=false;assert.deepEqual([4190,4210].map(shows),[true,false]);
+ ({is,shows}=talk());is.talking=true;assert.deepEqual([5990,6010].map(shows),[true,false],'끝나지 않는 소리');
+ ({is,shows}=talk());is.talking=is.held=true;assert.deepEqual([800,3000].map(shows),[true,true],'카드가 마지막 말을 기다리는 동안');is.talking=false;assert.deepEqual([3190,3210].map(shows),[true,false]);
+ ({is,shows}=talk());is.held=true;assert.equal(shows(800),false,'목소리 없이 멈추면 바로 숨는다');
 });

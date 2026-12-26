@@ -41,6 +41,8 @@ function layoutSpeech(host, entries){
 }
 
 const REPEAT=380;
+// 말풍선은 목소리가 끝나고 0.2초 뒤까지, 길어도 6초까지 남는다. 맞는 것, 물러나는 것, 성취 카드의 시간은 그대로다.
+const SPEECH_TAIL=200,SPEECH_LIMIT=6000;
 // Foes already announced with the appear cue this session; re-entering the map stays quiet.
 const appeared=new Set();
 const CUES={
@@ -63,7 +65,7 @@ const CUES={
  */
 export function mountMapEncounters({
   host,controls=host,stages,canPatrol=()=>true,progress={},onSave=()=>{},blocked=()=>false,reduced=()=>false,
-  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},voice=()=>{},palette='#a855f7',reach=90,contact=22,effect='ring',
+  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},voice=()=>{},speaking=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
 }) {
   const handles=new AbortController(),{signal}=handles;
   const doc=host.ownerDocument,view=doc.defaultView;
@@ -101,7 +103,7 @@ export function mountMapEncounters({
     path.setAttribute('d',CUES[s.prop]??CUES.gear);prop.append(path);
     el.append(actor,prop,fx,meter,bubble);layer.append(el);
     const say=s.lines?.filter(Boolean)??[];
-    return {s,i,point:s,lastPatrolAt:null,el,actor,fx,meter,bubble,say,hits:record[s.id]||0,facing:-1,poseUntil:0,saidUntil:0,sayIndex:0};
+    return {s,i,point:s,lastPatrolAt:null,el,actor,fx,meter,bubble,say,hits:record[s.id]||0,facing:-1,poseUntil:0,saidUntil:0,saidAt:0,voiceUntil:0,sayIndex:0};
   });
   const motion=view?.matchMedia?.('(prefers-reduced-motion: reduce)');
   const still=()=>reduced()||Boolean(motion?.matches);
@@ -115,7 +117,7 @@ export function mountMapEncounters({
     foe.bubble.textContent=text;
     foe.bubble.hidden=false;
     lastSpeechLayout=-Infinity;
-    foe.saidUntil=time;
+    foe.saidUntil=time;foe.saidAt=view?.performance.now()??performance.now();foe.voiceUntil=0;
     live.textContent=text;
     voice(text);
   }
@@ -177,6 +179,7 @@ export function mountMapEncounters({
     let nearest=null,best=Infinity;
     const width=host.clientWidth,height=host.clientHeight;
     for(const foe of foes){
+      if(foe.saidUntil>0&&speaking(foe.bubble.textContent)){foe.voiceUntil=Math.min(now+SPEECH_TAIL,foe.saidAt+SPEECH_LIMIT);foe.saidUntil=Math.max(foe.saidUntil,foe.voiceUntil);}
       if(foe.hits>=HITS&&now>=Math.max(foe.poseUntil,foe.saidUntil)){foe.el.hidden=true;continue;}
       const dHome=distance(hero,foe.s),patrol=villainPatrol(now,foe.i);
       const animate=!stop&&!calm&&foe.hits<HITS&&now>=foe.poseUntil;
@@ -240,7 +243,7 @@ export function mountMapEncounters({
       el.dataset.facing=foe.facing<0?'left':'right';
       const marks='●'.repeat(HITS-foe.hits)+'○'.repeat(foe.hits);
       if(foe.meter.textContent!==marks)foe.meter.textContent=marks;
-      foe.bubble.hidden=now>=foe.saidUntil||stop;
+      foe.bubble.hidden=now>=foe.saidUntil||stop&&now>=foe.voiceUntil; // 카드가 마지막 말을 기다리는 동안(stop)에도 말풍선은 남는다
     }
     if(stop){
       clearReady=null;

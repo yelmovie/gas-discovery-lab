@@ -4,18 +4,26 @@
 export const SLIP=14;
 // 안드로이드 크롬은 8px 넘게 밀린 손가락에 click을 안 보낸다. 한 손가락이 14px 안에서 밀렸다 떨어지면 처음 누른 자리의 click을 여기서 대신 보낸다.
 // 그래도 온 진짜 click은 다시 누를 때까지, 길어도 0.7초 버린다. pointer 신호는 밀리는 순간 끊기기도 해서(pointercancel) touch 신호로 잰다.
-let press=null,deafUntil=0;
+// 손바닥이 닿아 있으면 그다음 손가락에는 밀리지 않아도 click을 안 보낸다. 그 손가락들(others)도 1초 안에 떨어지면 누른 것으로 보낸다(12-27).
+let press=null,deafUntil=0;const others=new Map();
+const send=p=>{if(!p.on.isConnected||p.on.closest?.(':disabled'))return;p.on.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:p.x,clientY:p.y}));deafUntil=performance.now()+700;};
+const slide=e=>{for(const t of e.changedTouches){const p=others.get(t.identifier);if(p)p.far=Math.max(p.far,Math.hypot(t.clientX-p.x,t.clientY-p.y));}};
 const reach=e=>{const t=e.changedTouches[0];press.far=Math.max(press.far,Math.hypot(t.clientX-press.x,t.clientY-press.y));};
 const listen=(type,fn,passive=true)=>globalThis.addEventListener?.(type,fn,{capture:true,passive});
-listen('touchstart',e=>{const t=e.changedTouches[0];press=e.touches.length===1?{on:t.target,x:t.clientX,y:t.clientY,at:e.timeStamp,far:0}:null;});
-listen('touchmove',e=>{if(press)reach(e);});
-for(const type of ['touchcancel','scroll'])listen(type,()=>{press=null;}); /* 화면이 밀렸으면 누른 것이 아니다 */
+listen('touchstart',e=>{
+ const [first,...rest]=[...e.changedTouches].map(t=>({id:t.identifier,on:t.target,x:t.clientX,y:t.clientY,at:e.timeStamp,far:0}));
+ press=e.touches.length===1?first:null;if(press)others.clear();
+ for(const p of e.touches.length>e.changedTouches.length?[first,...rest]:rest)others.set(p.id,p);
+});
+listen('touchmove',e=>{slide(e);if(press)reach(e);});
+for(const type of ['touchcancel','scroll'])listen(type,()=>{press=null;others.clear();}); /* 화면이 밀렸으면 누른 것이 아니다 */
 listen('touchend',e=>{
+ slide(e);
+ for(const t of e.changedTouches){const p=others.get(t.identifier);others.delete(t.identifier);if(p&&p.far<=SLIP&&e.timeStamp-p.at<=1000)send(p);}
  if(!press)return;
  reach(e); /* 크롬은 조금 밀린 동안 touchmove를 안 보내기도 한다 */
  const p=press;press=null;
- if(p.far<=5||p.far>SLIP||e.timeStamp-p.at>700||!p.on.isConnected||p.on.closest?.(':disabled'))return;
- p.on.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:p.x,clientY:p.y}));deafUntil=performance.now()+700;
+ if(p.far>5&&p.far<=SLIP&&e.timeStamp-p.at<=700)send(p);
 });
 listen('pointerdown',()=>{deafUntil=0;});
 listen('click',e=>{if(e.isTrusted&&e.detail&&e.timeStamp<deafUntil){e.preventDefault();e.stopImmediatePropagation();}},false);
