@@ -409,7 +409,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   animation-duration: 0.01ms !important;
   animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important; /* 0.01ms면 크기가 한 프레임 늦게 바뀌어, 창 크기가 바뀔 때 자리를 재는 단추가 겹친다(12-26) */
   scroll-behavior: auto !important;
 }
 
