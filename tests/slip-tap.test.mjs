@@ -43,7 +43,7 @@ test('대신 보낸 뒤에 온 진짜 click은 버리고, 다음 탭과 키보�
  tap(el,[10]);assert.equal(dropped(),true,'같은 탭의 click은 두 번째로 세지 않는다');assert.equal(dropped(0),false,'키보드로 누른 것은 산다');assert.equal(dropped(1,performance.now()+800),false,'0.7초 뒤에 생긴 click은 산다');
  tell('pointerdown',{});assert.equal(dropped(),false,'손이나 마우스가 다시 닿으면 거르지 않는다');
 });
-const event=(type,x,target)=>Object.defineProperty(Object.assign(new Event(type),{pointerId:1,button:0,clientX:x,clientY:0}),'target',{value:target});
+const event=(type,x,target,pointerId=1)=>Object.defineProperty(Object.assign(new Event(type),{pointerId,button:0,clientX:x,clientY:0}),'target',{value:target});
 test('카드는 14px까지는 들리지 않고, 15px부터 끌려서 놓인다',async()=>{
  for(const [px,want] of [[14,[]],[15,['놓음']]]){
   const el=new El('card'),log=[];under.now=new El('zone');touchDrag(el,{selector:'zone',onDrop:()=>log.push('놓음')});
@@ -57,6 +57,14 @@ test('지도는 14px까지 밀린 탭으로 손 모드가 켜지지 않는다',(
   bindMapCameraPointer(surface,{camera:{x:0,y:0,mode:'follow',pan(){}},player:()=>({x:0,y:0}),blocked:()=>false,onStart:()=>log.push('손 모드'),onMove(){},onTap:()=>log.push('걷기')});
   surface.dispatchEvent(event('pointerdown',0,canvas));surface.dispatchEvent(event('pointermove',px,canvas));window.dispatchEvent(event('pointerup',px,canvas));assert.deepEqual(log,want,`${px}px`);
  }
+});
+test('지도는 손가락을 놓칠 때까지 따라온다. 안쪽 그림이 잡고 있던 손가락을 지도에 넘길 때 오는 신호는 손을 뗀 것이 아니다',()=>{
+ const pans=[],zooms=[],surface=new El('map'),canvas=new El('canvas'),lost=(on,id)=>window.dispatchEvent(event('lostpointercapture',0,on,id)),move=(x,id)=>surface.dispatchEvent(event('pointermove',x,surface,id));
+ bindMapCameraPointer(surface,{camera:{x:0,y:0,scale:1,mode:'follow',world:at=>at,pan:(from,dx)=>pans.push(dx),zoomAt:scale=>zooms.push(scale)},player:()=>({x:0,y:0}),blocked:()=>false,onStart(){},onMove(){},onTap(){}});
+ surface.dispatchEvent(event('pointerdown',0,canvas));move(15);lost(canvas);move(30);move(45);assert.deepEqual(pans,[15,30,45]);
+ lost(surface);move(60);assert.deepEqual(pans,[15,30,45],'지도가 정말 놓치면 풀린다');
+ for(const [id,x] of [[1,0],[2,100]])surface.dispatchEvent(event('pointerdown',x,canvas,id));
+ lost(canvas,1);lost(canvas,2);move(200,2);assert.deepEqual(zooms,[2],'두 손가락 확대도 이어진다');
 });
 test('공작소 부품, 새는 틈 도구, 기체 시험대도 같은 거리로 끌기와 누름을 가르고, 첫 화면부터 켜진다',()=>{
  const read=file=>readFileSync(new URL(`../src/${file}`,import.meta.url),'utf8');

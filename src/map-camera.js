@@ -88,6 +88,7 @@ export function bindMapCameraPointer(surface,{camera,player,blocked,control=()=>
   camera.pan(drag.from,dx,dy,player());onMove();
  });
  function release(e){
+  if(e.type==='lostpointercapture'&&e.target!==surface)return; // 터치는 처음 닿은 안쪽 그림이 잡고 있다가 지도로 넘어온다. 그때 오는 신호는 손을 뗀 것이 아니다
   if(!pointers.delete(e.pointerId))return;
   if(pinch){pinch=null;drag=null;}
   if(pointers.size)return;
