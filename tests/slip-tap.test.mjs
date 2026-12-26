@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+// 12-26: 아이 손가락은 누르는 동안 조금 밀린다. 14px까지 밀린 것은 누른 것이고, 15px부터 끈 것이다.
+const heard={};globalThis.addEventListener=(type,fn)=>{(heard[type]??=[]).push(fn);}; // 창 전체가 듣는 것
+const under={now:null};
+globalThis.window=new EventTarget();globalThis.document=Object.assign(new EventTarget(),{elementFromPoint:()=>under.now,body:{append(){}}});
+class El extends EventTarget{
+ constructor(name){super();Object.assign(this,{name,style:{},isConnected:true,disabled:false,classList:{add(){},remove(){}}});}
+ closest(css){return css===':disabled'?this.disabled?this:null:css.split(',').includes(this.name)?this:null;} cloneNode(){return new El('ghost');} contains(){return true;}
+ append(){} remove(){} setAttribute(){} removeAttribute(){} setPointerCapture(){} getBoundingClientRect(){return{left:0,top:0,width:90,height:90};}
+}
+globalThis.Node=El;globalThis.MouseEvent=class extends Event{constructor(type,init){super(type,init);Object.assign(this,{sent:init});}};
+const {touchDrag}=await import('../src/touch.js'),{bindMapCameraPointer}=await import('../src/map-camera.js');
+delete globalThis.addEventListener;
+const tell=(type,event)=>{for(const fn of heard[type])fn(event);};
+let now=0;
+const finger=(on,x,y=0)=>({target:on,clientX:x,clientY:y,identifier:1});
+/** 안드로이드에서 한 손가락이 path를 따라 밀렸다 떨어진다. 브라우저의 click은 안 온다. */
+function tap(on,path,{hold=120,during,end=path.at(-1)??0}={}){
+ now+=5000;tell('pointerdown',{});tell('touchstart',{timeStamp:now,touches:[1],changedTouches:[finger(on,100)]});
+ for(const x of path)tell('touchmove',{timeStamp:now,changedTouches:[finger(on,100+x)]});
+ during?.();tell('touchend',{timeStamp:now+hold,changedTouches:[finger(on,100+end)]});
+}
+const button=()=>{const el=new El('button');el.log=[];el.addEventListener('click',e=>el.log.push(e.sent));return el;};
+/** 뒤따라 온 진짜 click이 버려지는가 */
+const dropped=(detail=1,timeStamp=performance.now())=>{let stopped=false;tell('click',{isTrusted:true,detail,timeStamp,preventDefault(){},stopImmediatePropagation(){stopped=true;}});return stopped;};
+
+test('6~14px 밀린 탭은 처음 누른 자리의 click 한 번이 된다. 똑바로 누른 것은 브라우저에 맡긴다',()=>{
+ for(const px of [6,8,10,14]){const el=button();tap(el,[px/2,px]);assert.equal(el.log.length,1,`${px}px`);const {detail,bubbles,clientX,clientY}=el.log[0];assert.deepEqual({detail,bubbles,clientX,clientY},{detail:1,bubbles:true,clientX:100,clientY:0});}
+ for(const [px,want] of [[10,1],[14,1],[15,0]]){const el=button();tap(el,[],{end:px});assert.equal(el.log.length,want,`밀린 동안 touchmove가 안 와도 ${px}px인 것을 안다`);}
+ for(const px of [0,5]){const el=button();tap(el,[px]);assert.equal(el.log.length,0,`${px}px는 브라우저가 click을 보낸다`);}
+});
+test('끈 것, 화면을 민 것, 두 손가락, 오래 누른 것은 click이 되지 않는다',()=>{
+ const none=(name,path,opt)=>{const el=button();tap(el,path,opt?.(el));assert.equal(el.log.length,0,name);};
+ none('15px',[15]);none('60px',[30,60]);none('멀리 갔다 돌아옴',[40,8]);none('오래 누름',[10],()=>({hold:900}));
+ none('화면이 밀림',[10],()=>({during:()=>tell('scroll',{})}));none('끊김',[10],()=>({during:()=>tell('touchcancel',{})}));
+ none('손바닥이 닿은 채 다른 손가락',[],el=>({during:()=>{tell('touchstart',{timeStamp:now,touches:[1,2],changedTouches:[finger(el,300)]});tell('touchmove',{timeStamp:now,changedTouches:[finger(el,310)]});}}));
+ none('꺼진 단추',[10],el=>{el.disabled=true;});none('사라진 단추',[10],el=>({during:()=>{el.isConnected=false;}}));
+});
+test('대신 보낸 뒤에 온 진짜 click은 버리고, 다음 탭과 키보드는 버리지 않는다',()=>{
+ const el=button();tap(el,[]);assert.equal(dropped(),false,'똑바로 누른 것의 click은 산다');
+ tap(el,[10]);assert.equal(dropped(),true,'같은 탭의 click은 두 번째로 세지 않는다');assert.equal(dropped(0),false,'키보드로 누른 것은 산다');assert.equal(dropped(1,performance.now()+800),false,'0.7초 뒤에 생긴 click은 산다');
+ tell('pointerdown',{});assert.equal(dropped(),false,'손이나 마우스가 다시 닿으면 거르지 않는다');
+});
+const event=(type,x,target)=>Object.defineProperty(Object.assign(new Event(type),{pointerId:1,button:0,clientX:x,clientY:0}),'target',{value:target});
+test('카드는 14px까지는 들리지 않고, 15px부터 끌려서 놓인다',async()=>{
+ for(const [px,want] of [[14,[]],[15,['놓음']]]){
+  const el=new El('card'),log=[];under.now=new El('zone');touchDrag(el,{selector:'zone',onDrop:()=>log.push('놓음')});
+  for(const [type,x] of [['pointerdown',0],['pointermove',px],['pointerup',px]])el.dispatchEvent(event(type,x,el));
+  await new Promise(r=>setTimeout(r,5));assert.deepEqual(log,want,`${px}px`);
+ }
+});
+test('지도는 14px까지 밀린 탭으로 손 모드가 켜지지 않는다',()=>{
+ for(const [px,want] of [[0,['걷기']],[14,['걷기']],[15,['손 모드']]]){
+  const log=[],surface=new El('map'),canvas=new El('canvas');
+  bindMapCameraPointer(surface,{camera:{x:0,y:0,mode:'follow',pan(){}},player:()=>({x:0,y:0}),blocked:()=>false,onStart:()=>log.push('손 모드'),onMove(){},onTap:()=>log.push('걷기')});
+  surface.dispatchEvent(event('pointerdown',0,canvas));surface.dispatchEvent(event('pointermove',px,canvas));window.dispatchEvent(event('pointerup',px,canvas));assert.deepEqual(log,want,`${px}px`);
+ }
+});
+test('공작소 부품, 새는 틈 도구, 기체 시험대도 같은 거리로 끌기와 누름을 가르고, 첫 화면부터 켜진다',()=>{
+ const read=file=>readFileSync(new URL(`../src/${file}`,import.meta.url),'utf8');
+ assert.match(read('touch.js'),/export const SLIP=14;/);
+ for(const file of ['workshop/stage.js','activities/leak.js','activities/gas-bench.js'])assert.match(read(file),/<= ?SLIP\)/,file);
+ assert.match(read('main.js'),/^import '\.\/touch\.js';/m);
+});
+test('꾹 누르는 단추는 손가락이 조금 밀려도 안드로이드가 누름을 끊지 않는다',()=>{
+ const read=file=>readFileSync(new URL(`../src/${file}`,import.meta.url),'utf8');
+ assert.match(read('learning-ux.css'),/\.final-pump,\.hold-pump\{touch-action:none\}/);
+ assert.match(read('engineering-visuals.css'),/\.ws-steps button \{[^}]*touch-action: none/);
+});

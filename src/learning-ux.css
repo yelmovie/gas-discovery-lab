@@ -2,6 +2,8 @@
 :root{--panel-pad:clamp(18px,1.8vw,30px)}
 [hidden]{display:none!important}
 button,input,[role=slider]{touch-action:manipulation}
+/* 12-26: 꾹 누르는 단추. 손가락이 조금 밀려도 안드로이드가 화면 밀기로 보고 누름을 끊지 않게 한다. */
+.final-pump,.hold-pump{touch-action:none}
 button{line-height:1.25}
 h1,h2,h3{ text-wrap:balance }
 .scene-shade{background:linear-gradient(90deg,#163e4c34,#133b4b0d)}

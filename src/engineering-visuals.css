@@ -32,7 +32,7 @@
 .ws-go { outline: 4px solid #ffd23f; outline-offset: -6px; border-radius: 50%; cursor: pointer; }
 
 .ws-steps { position: absolute; z-index: 2; left: 0; top: 0; display: flex; gap: 8px; pointer-events: auto; }
-.ws-steps button { min-width: 84px; min-height: 56px; padding: 6px 14px; border: 2px solid #143f43; border-radius: 16px; background: #fffdf5; color: #143f43; font: 700 18px/1.2 var(--font-display); box-shadow: 0 3px 0 #143f43; cursor: pointer; touch-action: manipulation; }
+.ws-steps button { min-width: 84px; min-height: 56px; padding: 6px 14px; border: 2px solid #143f43; border-radius: 16px; background: #fffdf5; color: #143f43; font: 700 18px/1.2 var(--font-display); box-shadow: 0 3px 0 #143f43; cursor: pointer; touch-action: none; }
 .ws-steps button:active { transform: translateY(3px); box-shadow: none; }
 .ws-steps button:focus-visible { outline: 4px solid #ffd23f; }
 .ws-aim .ws-fire { border-color: #7d3a10; background: #f2694f; color: #fff; box-shadow: 0 3px 0 #7d3a10; }

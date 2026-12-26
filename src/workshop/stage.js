@@ -4,6 +4,7 @@ import { html, choices, shuffle, escapeHTML, announce } from '../ui.js';
 import { icon } from '../icons.js';
 import { sound } from '../audio.js';
 import { narration } from '../game-voices.js';
+import { SLIP } from '../touch.js';
 import { clamp } from './rules.js';
 
 const pictures = new Map();
@@ -153,7 +154,7 @@ export function createStage(host, ctx, { device, label, art = [], layouts, backd
   el.addEventListener('pointerdown', e => { if (e.button > 0 || start || (active && active !== spot) || blocked() || spot.off()) return;
    start = { id: e.pointerId, cx: e.clientX, cy: e.clientY, p: toWorld(e), last: toWorld(e) }; moved = false; active = spot; el.setPointerCapture(e.pointerId);
    el.classList.add('is-grabbed'); onDown?.(start.p); if (onHold) { holding = true; onHold(true); } }, { signal });
-  el.addEventListener('pointermove', e => { if (!start || e.pointerId !== start.id) return; if (!moved && Math.hypot(e.clientX - start.cx, e.clientY - start.cy) < 8) return; moved = true;
+  el.addEventListener('pointermove', e => { if (!start || e.pointerId !== start.id) return; if (!moved && Math.hypot(e.clientX - start.cx, e.clientY - start.cy) <= SLIP) return; moved = true;
    const p = toWorld(e); start.last = p; onDrag?.(p, { x: p.x - start.p.x, y: p.y - start.p.y }); idle = 0; }, { signal });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, release, { signal });
   el.addEventListener('click', e => { if (e.detail !== 0 && moved) { moved = false; return; } if (blocked() || spot.off()) return; onTap?.(e.detail === 0); }, { signal });

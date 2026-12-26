@@ -3,6 +3,7 @@ import {prop} from '../ui.js';
 import {sound,cue} from '../audio.js';
 import {pipeArtwork} from '../pipe-art.js';
 import {fanArtwork} from '../device-art.js';
+import {SLIP} from '../touch.js';
 // 바람 동력소 3번(12-25): 관은 이미 이어져 있는데 이음매 한 곳에서 공기가 새어 팬이 느리다.
 // 깃털 끝을 이음매에 대 보고, 흔들린 자리에 마개를 끼우고, 펌프로 공기를 다시 보낸다. 새는 곳은 깃털이 흔들릴 때만 알 수 있다.
 export function mountLeak(host,task,ctx){
@@ -61,7 +62,7 @@ export function mountLeak(host,task,ctx){
  function drag(el,name){
   let hold=null,moved=false;const stop=()=>{hold=null;el.classList.remove('is-held');};
   el.addEventListener('pointerdown',e=>{if(done||hold||e.button!==0||(name==='plug'&&!felt))return;const r=el.getBoundingClientRect();hold={id:e.pointerId,x:e.clientX,y:e.clientY,dx:r.left+r.width/2-e.clientX,dy:(name==='plug'?r.top+r.height/2:r.top)-e.clientY};moved=false;el.setPointerCapture(e.pointerId);},{signal:ctx.signal});
-  el.addEventListener('pointermove',e=>{if(!hold||e.pointerId!==hold.id)return;if(!moved&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<8)return;if(!moved){moved=true;tool=name;el.classList.add('is-held');if(name==='plug'&&plug!==null){plug=null;air=false;}paint();}const point=at(e.clientX+hold.dx,e.clientY+hold.dy);if(name==='feather')holdFeather(point);else put(el,point);},{signal:ctx.signal});
+  el.addEventListener('pointermove',e=>{if(!hold||e.pointerId!==hold.id)return;if(!moved&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)<=SLIP)return;if(!moved){moved=true;tool=name;el.classList.add('is-held');if(name==='plug'&&plug!==null){plug=null;air=false;}paint();}const point=at(e.clientX+hold.dx,e.clientY+hold.dy);if(name==='feather')holdFeather(point);else put(el,point);},{signal:ctx.signal});
   el.addEventListener('pointerup',e=>{if(e.pointerId!==hold?.id)return;const point=at(e.clientX+hold.dx,e.clientY+hold.dy),i=nearest(point);stop();if(!moved)return;if(name==='plug'){if(i===null)take();else fit(i);}else holdFeather(point.x<-.35||point.x>3.35||point.y<-.35||point.y>3.35?null:i===null?point:joints[i]);},{signal:ctx.signal});
   for(const type of ['pointercancel','lostpointercapture'])el.addEventListener(type,e=>{if(e.pointerId!==hold?.id)return;stop();if(name==='plug'&&moved)take();else paint();},{signal:ctx.signal});
   el.addEventListener('click',e=>{e.stopPropagation();if(moved){moved=false;return;}if(name==='feather'&&tip&&e.detail){const spot=tool==='plug'&&el.classList.contains('is-shaking')?tip:at(e.clientX,e.clientY);if(nearest(spot)!==null){use(spot);return;}}pick(name);}); /* 관 위의 깃털은 뒤에 가려진 이음매를 누른 것으로 보고, 마개를 들고 흔들리는 깃털을 누르면 깃털 끝이 닿은 이음매로 본다 */

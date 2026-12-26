@@ -8,6 +8,7 @@ import {store,persist,award,allComplete,completeFinale,resetProgress} from './st
 import {noteHint} from './achievement.js';
 import {completeStage,isStageOpen,evidenceRounds} from './model.js';
 import {html,button,openDialog,prop,buddy,escapeHTML,announce,holdButton,SOLI_IMAGE} from './ui.js';
+import './touch.js'; // 조금 밀린 손가락도 누른 것으로 받는다(첫 화면부터)
 import {icon} from './icons.js';
 import {sound,cue,syncAudio,unlockAudio,quietAudio,setScreenMusic} from './audio.js';
 import {loadActivity,loadPlayMission,loadMapAssets,loadConceptVisuals,waitForScreen} from './screen-loaders.js';
