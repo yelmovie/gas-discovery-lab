@@ -69,9 +69,21 @@ export function mountMap(host,ctx,[geometry,background,student,soli,atlas]){
   // A villain's third hit wins its achievement card: it opens once the exit has played, or after a dialog that opened meanwhile.
   // The card is marked before the save is announced, so the header keeps its slot empty until the card lands.
   // The card also waits for the villain's exit line to finish (at most 6 s), so the reveal never talks over it.
-  onSave:patch=>{const before=ctx.save.mapHits,lineCap=performance.now()+6000;ctx.save.mapHits={...before,...patch};const gone=defeated();setTimeout(()=>{if(!ctx.signal.aborted)villainBase.set(gone);},reduced?0:450);awardRewardCards(before,ctx.save.mapHits,{delay:reduced?520:760,hits:()=>ctx.save.mapHits,state:()=>ctx.signal.aborted?'gone':document.querySelector('dialog[open]')||performance.now()<lineCap&&narration.state.status==='playing'&&isVillain(narration.state.id)?'wait':'open'});ctx.persist();},
+  onSave:patch=>{
+   const before=ctx.save.mapHits,lineCap=performance.now()+6000;
+   ctx.save.mapHits={...before,...patch};
+   const gone=defeated();
+   setTimeout(()=>{if(!ctx.signal.aborted)villainBase.set(gone);},reduced?0:450);
+   awardRewardCards(before,ctx.save.mapHits,{delay:reduced?520:760,hits:()=>ctx.save.mapHits,state:()=>{
+    if(ctx.signal.aborted)return 'gone';
+    if(document.querySelector('dialog[open]'))return 'wait';
+    const talking=narration.state.status==='playing'&&isVillain(narration.state.id);
+    return performance.now()<lineCap&&(talking||encounters.farewellPending())?'wait':'open';
+   }});
+   ctx.persist();
+  },
   // A card that is due holds the villains, so the all-villains finale always follows the card.
-  blocked:()=>blocked()||rewardCardDue(),reduced:()=>reduced,tone:encounterTone,speaking:text=>narration.state.status==='playing'&&voiceLines.find(l=>l.id===narration.state.id)?.text===text,voice:text=>{const line=voiceLines.find(l=>l.text===text);if(!line)return;const free=()=>narration.state.status!=='playing'||isVillain(narration.state.id),say=()=>afterVoice(free,()=>narration.play(line.id),ctx.signal,true);
+  blocked,cardDue:rewardCardDue,reduced:()=>reduced,tone:encounterTone,speaking:text=>narration.state.status==='playing'&&voiceLines.find(l=>l.id===narration.state.id)?.text===text,voice:text=>{const line=voiceLines.find(l=>l.text===text);if(!line)return;const free=()=>narration.state.status!=='playing'||isVillain(narration.state.id),say=()=>afterVoice(free,()=>narration.play(line.id),ctx.signal,true);
    // The exit line starts 300 ms after the third hit lands (the hit cue sits 90 ms after the press).
    if(encounterStages.some(s=>s.finish===text))setTimeout(say,390);else say();},reach:95,contact:24,canPatrol:p=>canStand(map,p),...encounterLook});
  if(encounterStages.length)preloadCues();

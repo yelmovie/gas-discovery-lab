@@ -80,4 +80,13 @@
 .run-stage.air-dash .air-dash-meter{padding:6px 12px;border-radius:10px;background:#fffef7e6;color:#2c524d;font:600 clamp(18px,1.4vw,24px)/1.3 var(--font-body);white-space:nowrap}
 .run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 64px);white-space:pre-line}
 .run-stage.air-dash .air-dash-act:disabled{opacity:.55}
+/* 높은 셋째 다리에서도 안내가 바람개비 윗부분을 가리지 않게 한다. */
+@media (min-width:960px){
+ .air-dash[data-kind=wind]:is([data-cue=ready],[data-cue=back]) .run-speech{top:var(--run-edge)}
+}
+.air-dash[data-kind=wind][data-cue=ready] .run-actions .air-dash-act,
+.air-dash[data-kind=wind][data-cue=jump] .run-actions .run-jump{
+ background:#ffdf68;color:#143f43;outline:3px solid #205852;outline-offset:3px;
+ box-shadow:0 0 0 4px #fff9e6,0 5px 0 #205852;
+}
 @media (max-height:460px){.run-stage.air-dash{--run-key:52px}.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 52px);font-size:18px;padding:6px 12px;max-width:70%}}

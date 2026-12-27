@@ -1,8 +1,8 @@
 // 「공기 대시」 옆 달리기 화면(2026-12-22 2차). 생활 속 예 질문에 답하기 전에 직접 달려 확인한다.
 // 12-25: 자막은 일어난 일까지만 말한다. 결론은 달리기가 끝난 뒤 학생이 처음 질문의 답을 골라서 낸다.
 // 걷기·점프 물리는 산길(mountain-rules), 방향 버튼은 지도(map-controls), 버튼 모양은 산길 CSS를 그대로 쓴다.
-import {createRunner,advanceRunner,groundAt} from './mountain-rules.js';
-import {weightCourse,windCourse,createDash,plateAt,weighBall,carryBall,pumpBall,leakAir,fanGust,syncCourse,reachedGoal,ballGrams,GUST_RANGE,DASH_TEXT} from './air-dash-rules.js';
+import {createRunner,advanceRunner,obstacleAhead} from './mountain-rules.js';
+import {weightCourse,windCourse,createDash,plateAt,weighBall,carryBall,pumpBall,leakAir,fanGust,gustTarget,windStep,syncCourse,reachedGoal,ballGrams,GUST_RANGE,DASH_TEXT} from './air-dash-rules.js';
 import {bindDirectionPad,mapKeyDirection} from '../map-controls.js';
 import {afterVoice,voiceForText} from '../game-voices.js';
 import {announce} from '../ui.js';
@@ -45,6 +45,18 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
  }
  say(text.intro);paintMeter();
 
+ // 바람개비와 버튼은 실제로 바람이 닿을 때만 함께 강조한다.
+ let target=-1;
+ function guideWind(){
+  target=gustTarget(course,dash,runner,facing);
+  const cue=target>=0?'ready':obstacleAhead(runner,course)==='jump'?'jump':
+   gustTarget(course,dash,runner,-facing)>=0?'back':'';
+  if(root.dataset.cue===cue)return;
+  root.dataset.cue=cue;
+  if(cue)say(text[cue]);
+  else if([text.ready,text.back,text.jump].includes(said))say('');
+ }
+
  // ── 입력 ── 방향 버튼·키보드는 산길과 같은 방식. 여러 손가락: 방향을 누른 채로 점프·행동 버튼을 눌러도 된다.
  const held=new Set();let jumpQueued=false;
  const blocked=()=>finished||document.hidden||Boolean(document.querySelector('dialog[open]'));
@@ -72,7 +84,10 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
    gusts.push({f:runner.f+facing*.6,dir:facing,life:0});cue('air');
    const hit=fanGust(course,dash,runner,facing);
    if(hit.length){syncCourse(course,dash);cue('fan',{delay:.15});say(text.spin);}
-   else{const any=course.pinwheels.some((p,i)=>!dash.spun.includes(i)&&Math.abs(p.f-runner.f)<=GUST_RANGE+2);if(any)say(course.pinwheels.some((p,i)=>!dash.spun.includes(i)&&(p.f-runner.f)*facing<0&&Math.abs(p.f-runner.f)<=GUST_RANGE)?text.back:text.far);}
+   else if(root.dataset.cue==='jump')say(text.jump);
+   else if(gustTarget(course,dash,runner,-facing)>=0)say(text.back);
+   else say(dash.spun.length===course.pinwheels.length?text.cross:text.far);
+   guideWind();
   }
   paintMeter();
  }
@@ -102,7 +117,14 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
    course.gates.forEach((c,i)=>{if(c.pump)g.drawImage(art.pump,X(c.pump)-u*.8,Y(c.floor)-u*1.55*(1-kick*.12),u*1.6,u*1.6*(1-kick*.12));if(dash.on!==i)scale(c,i);});
    g.drawImage(art.flag,X(course.goal)-u*.1,Y(1.2)-u*2.35,u*.96,u*2.4);
   }else{
-   course.pinwheels.forEach((p,i)=>pinwheel(X(p.f),Y(p.y),u*.8,turns[i]));
+   course.pinwheels.forEach((p,i)=>{
+    if(i===target){
+     g.save();g.beginPath();g.arc(X(p.f),Y(p.y),u*.93,0,Math.PI*2);
+     g.lineWidth=8;g.strokeStyle='#205852';g.stroke();
+     g.lineWidth=4;g.strokeStyle='#ffdf68';g.stroke();g.restore();
+    }
+    pinwheel(X(p.f),Y(p.y),u*.8,turns[i]);
+   });
    g.drawImage(art.fan,X(course.goal)-u*.6,Y(2)-u*1.2,u*1.2,u*1.2);
   }
   gusts=gusts.filter(s=>s.life<.7);for(const s of gusts){g.globalAlpha=1-s.life/.7;const x=X(s.f+s.dir*s.life*GUST_RANGE*1.4);g.save();g.translate(x,Y(s.y??runner.y+.9));if(s.dir<0)g.scale(-1,1);g.drawImage(art.gust,-u*.9,-u*.4,u*1.8,u*.8);g.restore();g.globalAlpha=1;}
@@ -134,6 +156,7 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
   if(!blocked()){
    let dir=0;for(const k of held){if(k.endsWith('left'))dir-=1;if(k.endsWith('right'))dir+=1;}dir=Math.sign(dir);
    if(dir)facing=dir;
+   if(kind==='wind')dir=windStep(course,dash,runner,dir);
    /* 공을 올리면 저울 옆으로 비켜서서 숫자가 보이게 한다. 학생이 움직이면 바로 그만둔다 */
    if(aside!==null){const d=aside-runner.f;if(dir||Math.abs(d)<.05)aside=null;else runner.f+=Math.sign(d)*Math.min(Math.abs(d),dt*5);}
    walk=(dir||aside!==null)&&runner.ground?walk+dt:0;
@@ -143,6 +166,7 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
    if(leakAir(course,dash,runner,dt)){cue('air');gusts.push({f:runner.f,dir:-facing,life:.2});say(text.leak);}
    carryBall(course,dash,runner);syncCourse(course,dash);
    if(kind==='weight'&&canWeigh())say(text.step);
+   if(kind==='wind')guideWind();
    if(reachedGoal(course,runner)){finished=true;cue('success');say(text.end,{voice:true});afterVoice(3200/(ctx.getPlaybackSpeed?.()||1),()=>{if(!signal.aborted){close();onDone();}});}
   }
   dips.forEach((d,i)=>{dips[i]+=((dash.on===i?.08+dash.air*.06:0)-d)*Math.min(1,dt*6);rise[i]+=(course.platforms.find(p=>p.id===`gate-${i+1}`).top-course.gates[i].floor-rise[i])*Math.min(1,dt*7);});

@@ -1,8 +1,8 @@
 // 공기 대시 코스가 실제로 끝까지 갈 수 있고, 개념 규칙 없이 지나갈 수 없는지 본다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRunner,advanceRunner,groundAt} from '../src/run-stage/mountain-rules.js';
-import {weightCourse,windCourse,createDash,plateAt,weighBall,carryBall,pumpBall,leakAir,fanGust,syncCourse,reachedGoal,gateTop,DASH_TEXT} from '../src/run-stage/air-dash-rules.js';
+import {createRunner,advanceRunner,groundAt,obstacleAhead} from '../src/run-stage/mountain-rules.js';
+import {weightCourse,windCourse,createDash,plateAt,weighBall,carryBall,pumpBall,leakAir,fanGust,syncCourse,reachedGoal,gateTop,DASH_TEXT,windStep,gustTarget,GUST_RANGE} from '../src/run-stage/air-dash-rules.js';
 import {STAGES} from '../src/data.js';
 
 // 오른쪽으로 걷다가 앞이 높거나 비면 뛴다. act(runner)는 매 프레임 개념 행동(공 올리기·공기 넣기·부채질)을 하고, true면 멈춰 선다.
@@ -51,4 +51,35 @@ test('바람 코스: 바람개비 쪽으로 부채질해야 다리가 놓인다'
  assert.ok(runner);assert.equal(d2.spun.length,3);
  const c3=windCourse(),d3=createDash(c3),r3=createRunner(c3,0);r3.f=5;
  assert.deepEqual(fanGust(c3,d3,r3,-1),[],'등 뒤 바람개비는 돌지 않는다');
+});
+
+test('바람 다리 세 곳 모두 방향을 길게 눌러도 안전하게 멈추고 직접 부채질해야 열린다',()=>{
+ for(const dt of [1/60,1/30,.05]){
+  const c=windCourse(),d=createDash(c),r=createRunner(c);
+  const move=(dir=1,jump=false)=>advanceRunner(r,{f:windStep(c,d,r,dir),jump},dt,c);
+  for(const [i,p] of c.pinwheels.entries()){
+   for(let n=0;n<5/dt;n++)move(1,obstacleAhead(r,c)==='jump');
+   assert.equal(r.ground,true);assert.ok(r.f<p.bridge.f0&&r.f>p.bridge.f0-1);
+   assert.equal(r.falls,0);assert.equal(d.spun.length,i);
+   assert.equal(windStep(c,d,r,-1),-1,'뒤로 이동할 수 있다');
+   assert.equal(gustTarget(c,d,r,-1),-1);assert.deepEqual(fanGust(c,d,r,-1),[]);
+   for(let n=0;n<1/dt;n++)move(1,n===0);
+   assert.equal(r.falls,0);assert.equal(r.ground,true);assert.ok(r.f<p.bridge.f0);
+   assert.equal(gustTarget(c,d,r,1),i);assert.deepEqual(fanGust(c,d,r,1),[i]);syncCourse(c,d);
+   assert.equal(gustTarget(c,d,r,1),-1);assert.deepEqual(fanGust(c,d,r,1),[]);
+   assert.equal(windStep(c,d,r,1),1);
+  }
+  for(let n=0;n<3/dt;n++)move();
+  assert.ok(reachedGoal(c,r));
+ }
+});
+
+test('부채 표시와 실제 판정이 사거리 경계, 반대 방향, 이미 열린 다리에서 일치한다',()=>{
+ const c=windCourse();
+ for(const [i,p] of c.pinwheels.entries())for(const extra of [-.01,0,.01])for(const facing of [-1,1]){
+  const d=createDash(c),r={f:p.f-GUST_RANGE-extra},expected=extra<=0&&facing===1?i:-1;
+  assert.equal(gustTarget(c,d,r,facing),expected);
+  assert.deepEqual(fanGust(c,d,r,facing),expected<0?[]:[i]);
+  assert.equal(gustTarget(c,d,r,facing),-1);
+ }
 });

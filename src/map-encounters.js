@@ -64,14 +64,14 @@ const CUES={
  * only position the drawing and its accessible control. The caller owns save/reset.
  */
 export function mountMapEncounters({
-  host,controls=host,stages,canPatrol=()=>true,progress={},onSave=()=>{},blocked=()=>false,reduced=()=>false,
+  host,controls=host,stages,canPatrol=()=>true,progress={},onSave=()=>{},blocked=()=>false,cardDue=()=>false,reduced=()=>false,
   clearStage=()=>null,requiredFoes=0,art,tone=()=>{},voice=()=>{},speaking=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
 }) {
   const handles=new AbortController(),{signal}=handles;
   const doc=host.ownerDocument,view=doc.defaultView;
   const record=normalizeMapHits(progress,stages.map(stage=>stage.id));
   let finaleAt=0;
-  if(!stages.some(s=>(record[s.id]||0)<HITS))return {update:()=>({hero:null,ally:null}),destroy(){}};
+  if(!stages.some(s=>(record[s.id]||0)<HITS))return {update:()=>({hero:null,ally:null}),farewellPending:()=>false,destroy(){}};
   const layer=doc.createElement('div');
   layer.className='map-encounter-layer';layer.dataset.encounterEffect=effect;
   layer.style.setProperty('--encounter-color',palette);
@@ -122,7 +122,7 @@ export function mountMapEncounters({
     voice(text);
   }
   function hit(){
-    if(closed||!current||!last||paused())return;
+    if(closed||!current||!last||paused()||cardDue())return;
     const time=view?.performance.now()??performance.now();
     if(time-lastHit<REPEAT||current.hits>=HITS||distance(last.hero,current.point)>reach)return;
     const foe=current,n=++foe.hits;lastHit=time;
@@ -175,14 +175,15 @@ export function mountMapEncounters({
   function update(input){
     last=input;
     const {hero,ally,project,scale=1,now=view?.performance.now()??performance.now()}=input;
-    const calm=still(),stop=paused(),size=Math.max(29,Math.min(90,57*scale));
+    // 카드를 기다릴 때는 공격만 멈춘다. 음성이 꺼져 있어도 작별 인사는 끝까지 보인다.
+    const calm=still(),overlay=paused(),stop=overlay||cardDue(),size=Math.max(29,Math.min(90,57*scale));
     let nearest=null,best=Infinity;
     const width=host.clientWidth,height=host.clientHeight;
     for(const foe of foes){
       if(foe.saidUntil>0&&speaking(foe.bubble.textContent)){foe.voiceUntil=Math.min(now+SPEECH_TAIL,foe.saidAt+SPEECH_LIMIT);foe.saidUntil=Math.max(foe.saidUntil,foe.voiceUntil);}
       // The beaten villain stays until its goodbye is over (like 16번): without it the line hung over the child's own head.
       const bye=foe.hits>=HITS?Math.max(foe.poseUntil,foe.saidUntil):Infinity;
-      if(now>=bye+(bye&&!calm?LEAVE_TIME:0)){foe.el.hidden=true;continue;}
+      if(now>=bye+(bye&&!calm?LEAVE_TIME:0)){foe.bubble.hidden=true;foe.el.hidden=true;continue;}
       const dHome=distance(hero,foe.s),patrol=villainPatrol(now,foe.i);
       const animate=!stop&&!calm&&foe.hits<HITS&&now>=foe.poseUntil;
       const radius=Math.min(foe.s.patrolRadius??34,reach*.40);
@@ -245,7 +246,7 @@ export function mountMapEncounters({
       el.dataset.facing=foe.facing<0?'left':'right';
       const marks='●'.repeat(HITS-foe.hits)+'○'.repeat(foe.hits);
       if(foe.meter.textContent!==marks)foe.meter.textContent=marks;
-      foe.bubble.hidden=now>=foe.saidUntil||stop&&now>=foe.voiceUntil; // 카드가 마지막 말을 기다리는 동안(stop)에도 말풍선은 남는다
+      foe.bubble.hidden=now>=foe.saidUntil||overlay&&now>=foe.voiceUntil;
     }
     if(stop){
       clearReady=null;
@@ -287,7 +288,8 @@ export function mountMapEncounters({
     }
     return {hero:output('hero',now),ally:output('ally',now)};
   }
-  return {update,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
+  const farewellPending=()=>foes.some(foe=>foe.hits===HITS&&foe.saidUntil>(view?.performance.now()??performance.now()));
+  return {update,farewellPending,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
 }
 
 const STYLES=`

@@ -46,11 +46,22 @@ export function leakAir(course,dash,runner,dt){
  dash.leakIn-=dt;if(dash.leakIn>0)return false;
  dash.leakIn=.35;dash.air--;return true;
 }
-/** 부채질: 바라보는 쪽(facing 1 또는 -1) 앞 GUST_RANGE 안의 바람개비만 돈다. 등 뒤로는 바람이 가지 않는다. */
+// 방향을 계속 누르거나 점프해도 다리가 생기기 전에는 발이 절벽을 넘지 않는다.
+// 한 프레임의 최대 이동은 5.2 × 0.05칸이다. 반 칸 앞에서 멈추면 늦은 프레임에도 안전하다.
+export function windStep(course,dash,runner,dir){
+ return dir>0&&course.pinwheels.some((p,i)=>!dash.spun.includes(i)&&runner.f>=p.bridge.f0-.5)?0:dir;
+}
+/** 표시와 부채질 모두 같은 거리·방향 판정을 쓴다. */
+export function gustTarget(course,dash,runner,facing){
+ return course.pinwheels?.findIndex((p,i)=>{
+  const ahead=(p.f-runner.f)*facing;
+  return !dash.spun.includes(i)&&ahead>0&&ahead<=GUST_RANGE+1e-9;
+ })??-1;
+}
 export function fanGust(course,dash,runner,facing){
- const hit=[];
- course.pinwheels?.forEach((p,i)=>{const ahead=(p.f-runner.f)*facing;if(ahead>0&&ahead<=GUST_RANGE&&!dash.spun.includes(i)){dash.spun.push(i);hit.push(i);}});
- return hit;
+ const i=gustTarget(course,dash,runner,facing);
+ if(i<0)return [];
+ dash.spun.push(i);return [i];
 }
 /** 코스의 발판을 지금 상태에 맞춘다(저울 문 높이, 놓인 다리). groundAt이 이 목록을 그대로 읽는다. */
 export function syncCourse(course,dash){
@@ -64,6 +75,7 @@ export const DASH_TEXT={
   step:'저울 발판이에요. 공을 올려 봐요.',leak:'앗, 가시에 찔린 공에서 공기가 새요!',light:'저울 문이 덜 열렸어요. 펌프로 공기를 넣어 봐요.',more:'공에 공기를 한 칸 넣었어요.',open:'저울 문이 열렸어요!',
   end:'저울 문을 모두 지났어요! 이제 처음 질문에 답해 봐요.'},
  wind:{place:'바람개비 다리',intro:'부채를 부쳐 바람개비 쪽으로 바람을 보내면 어떻게 될까요?\n바람개비 앞에서 부채질해 다리를 놓아요.',action:'부채질',
-  back:'바람이 반대쪽으로 갔어요. 바람개비를 바라보고 부채질해요.',far:'바람개비에 조금 더 가까이 가서 부채질해요.',spin:'다리가 놓였어요!',
+  back:'오른쪽을 보고 부채질해요.',far:'바람개비에 조금 더 가까이 가요.',spin:'다리가 놓였어요!',
+  ready:'지금 부채질해 봐요!',jump:'턱이 있어요. 오른쪽으로 가면서 점프해요.',cross:'다리를 건너 선풍기까지 가요.',
   end:'다리를 모두 건넜어요! 이제 처음 질문에 답해 봐요.'}
 };
