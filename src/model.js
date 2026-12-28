@@ -84,8 +84,10 @@ export function compareMeasurements(a,b,task){
 }
 export function volumeFor(mode,condition){return mode==='temperature'?[.72,1,1.3][condition]:[1.35,1,.66][condition];}
 export function validVolumePair(records,task){const baseline=task.baseline??1;return baseline!==task.target&&Array.isArray(records)&&records.some(r=>r.condition===baseline)&&records.some(r=>r.condition===task.target);}
-// 배송소(12-25): 두 기체를 견주어 본 뒤에야 보낼 기체를 고른다.
-export const canSendGas=tested=>new Set(tested).size>=2;
+// 이전에 고른 기체만 이어서 보여 준다. 이유는 학생이 직접 확인해야 한다.
+export function resumeDelivery(task,draft){
+ return {selected:draft?.selected===task.gas?task.gas:null,misses:Number.isSafeInteger(draft?.misses)&&draft.misses>0?draft.misses:0};
+}
 export function validateDelivery(gas,reason,task){if(gas!==task.gas)return {ok:false,kind:'gas'};if(reason!==task.reason)return {ok:false,kind:'reason'};return {ok:true};}
 export function completeStage(save,id){const stage=STAGES.find(s=>s.id===id);if(!stage)return false;const ids=new Set((save.evidence?.[id]||[]).map(e=>e.taskId));return stage.tasks.every(t=>ids.has(t.id));}
 export function isStageOpen(save,index){if(!Number.isInteger(index)||index<0||index>=STAGES.length)return false;return save.settings?.adminUnlockAll===true||index===0||completeStage(save,STAGES[index-1].id);}

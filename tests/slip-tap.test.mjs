@@ -90,10 +90,11 @@ test('손바닥이 지도에 닿은 채 누른 이름표는 받고, 두 손가�
   for(const id of [1,2])window.dispatchEvent(event('pointercancel',0,surface,id));
  }
 });
-test('공작소 부품, 새는 틈 도구, 기체 시험대도 같은 거리로 끌기와 누름을 가르고, 첫 화면부터 켜진다',()=>{
+test('공작소 부품, 새는 틈 도구, 기체 통도 같은 거리로 끌기와 누름을 가르고, 첫 화면부터 켜진다',()=>{
  const read=file=>readFileSync(new URL(`../src/${file}`,import.meta.url),'utf8');
  assert.match(read('touch.js'),/export const SLIP=14;/);
- for(const file of ['workshop/stage.js','activities/leak.js','activities/gas-bench.js'])assert.match(read(file),/<= ?SLIP\)/,file);
+ for(const file of ['workshop/stage.js','activities/leak.js'])assert.match(read(file),/<= ?SLIP\)/,file);
+ assert.match(read('activities/delivery.js'),/touchDrag\(card,/);
  assert.match(read('main.js'),/^import '\.\/touch\.js';/m);
 });
 test('꾹 누르는 단추는 손가락이 조금 밀려도 안드로이드가 누름을 끊지 않는다',()=>{

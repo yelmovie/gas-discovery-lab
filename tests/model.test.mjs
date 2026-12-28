@@ -95,9 +95,12 @@ test('a record made before the workshop was rebuilt keeps the name of the task t
  // 12-25: 바람 동력소 3번도 관 잇기에서 새는 틈 찾기로 바뀌었다. 첫 이음매(0)를 막은 기록도 새 기록이다.
  const leak=STAGES[0].tasks[2];assert.equal(recordTitle(leak,{details:{path:[3,4,5],attempts:1}}),'바람이 새는 곳을 찾아 이어요');assert.equal(recordTitle(leak,{details:{path:[3,4,5],leak:0,plug:0}}),leak.title);
 });
-test('delivery: only one gas gives the wanted picture, and the two tests that look alike are described in the same words',()=>{
- const alike=({test:{seen}})=>[['nitrogen','oxygen'],['nitrogen','carbon'],['oxygen','carbon']].filter(([a,b])=>seen[a]===seen[b]).map(pair=>pair.join('+'));
- assert.deepEqual(STAGES[3].tasks.map(alike),[[],['nitrogen+carbon'],['nitrogen+oxygen'],[]]);
+test('delivery: old drafts only restore a valid gas, never a reason or award',()=>{
+ for(const task of STAGES[3].tasks){
+  assert.deepEqual(resumeDelivery(task),{selected:null,misses:0});
+  assert.deepEqual(resumeDelivery(task,{selected:'wrong',tested:['carbon','oxygen'],misses:-1}),{selected:null,misses:0});
+  assert.deepEqual(resumeDelivery(task,{selected:task.gas,reason:task.reason,misses:2}),{selected:task.gas,misses:2});
+ }
 });
 test('an old save without rounds loads unchanged, and evidence that carries rounds survives validation',()=>{
  const save=freshSave(),details={before:{mass:150.24,air:3},after:{mass:150.32,air:4},delta:.08};
@@ -107,9 +110,7 @@ test('an old save without rounds loads unchanged, and evidence that carries roun
  assert.deepEqual(validateSave(JSON.parse(JSON.stringify(save))).evidence.weight[0].details.rounds.map(r=>[r.round,r.label]),[[1,'공기 넣기 전'],[2,'공기 넣은 뒤']]);
  assert.equal(APP.saveKey,'gas-city-adventure-v1');assert.equal(freshSave().version,1);
 });
-// 12-25: 배송소는 두 기체를 시험해야 고를 수 있고, 바람 3번은 깃털이 새는 이음매에서만 흔들린다.
-import {canSendGas,pipeJoints,leakPull} from '../src/model.js';
-test('a gas can be sent only after two different gases were tested',()=>{assert.equal(canSendGas([]),false);assert.equal(canSendGas(['oxygen']),false);assert.equal(canSendGas(['oxygen','oxygen']),false);assert.equal(canSendGas(['oxygen','carbon']),true);});
+import {resumeDelivery,pipeJoints,leakPull} from '../src/model.js';
 test('flow-3: the pipe is already joined and the feather moves at the leaking joint only',()=>{
  const task=STAGES[0].tasks[2],{types,solved}=PIPE_PATTERNS[task.pattern],cells=types.map((type,i)=>({type,rotation:solved[i]})),{ok,path}=tracePipe(cells),joints=pipeJoints(cells,path);
  assert.equal(task.id,'flow-3');assert.equal(task.leak,true);assert.equal(ok,true);assert.equal(joints.length,path.length+1);

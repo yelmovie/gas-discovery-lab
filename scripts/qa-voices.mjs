@@ -2,7 +2,7 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {playWorkshop} from './qa-workshop.mjs';
-import {testGas,otherGas,plugLeak} from './qa-pace.mjs';
+import {sendGas,plugLeak} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES} from '../src/data.js';
 import {voiceLines} from '../src/voice-lines.js';
@@ -26,7 +26,7 @@ async function voice(id){
  if(await row.getAttribute('data-state')==='playing')await row.locator('button').click();
  await p.evaluate(()=>window.__voiceEnded=[]); await row.locator('button').click();
  if(id==='welcome'){await p.waitForTimeout(650);assert.ok(await p.evaluate(()=>(window.__lvl(window.__music.find(a=>!a.paused))??1)<.48),'BGM ducks under dialogue');}
- await p.waitForFunction(id=>window.__voiceEnded.some(url=>url.endsWith('/'+id+'.mp3')||url.endsWith('/'+id+'-lv.mp3')),id,{timeout:30000});
+ await p.waitForFunction(src=>window.__voiceEnded.some(url=>new URL(url).pathname===src),voiceLines.find(line=>line.id===id).src,{timeout:30000});
  if(id==='welcome'){await p.waitForTimeout(350);assert.ok(await p.evaluate(()=>(window.__lvl(window.__music.find(a=>!a.paused))??0)>.5),'BGM returns after dialogue');}
  verified.push(id); console.log('Voice ended',id);
 }
@@ -60,11 +60,9 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.locator('.look-again').click(); // 12-11: 틀리면 부피 막대를 다시 눌러야 보기가 열린다
  await p.getByRole('button',{name:task.answer,exact:true}).click();
  }else if(stage.id==='delivery'){
-  // 12-25: 두 기체를 시험하면 그때마다 본 것을 말하고, 틀리게 보내면 그 기체의 시험 그림을 다시 보라고 말한다.
-  for(const gas of [otherGas(task),task.gas]){await testGas(p,gas);await voice(voiceLines.find(line=>line.text===task.test.seen[gas]).id);}
-  if(i===0){await p.locator('.gas-card[data-gas=oxygen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').first().click();await voice('retry-gas-oxygen');
-   await relook(p,'nitrogen');await p.locator('.gas-card[data-gas=nitrogen]').click();await p.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first().click();await voice('retry-delivery-reason');await relook(p,task.gas);}
-  await p.locator(`.gas-card[data-gas=${task.gas}]`).click();if(i===3)await p.locator('.facility-request').click();await p.getByRole('button',{name:task.reason,exact:true}).click();
+  if(i===0){await p.locator('.gas-card[data-gas=oxygen]').click();await voice('retry-delivery-gas');}
+  await sendGas(p,task);
+  await p.getByRole('button',{name:task.reason,exact:true}).click();
  }else await playWorkshop(p,i);
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
  assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');

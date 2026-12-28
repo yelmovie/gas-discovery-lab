@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,seenAnswer,SEEN_SAME,hasPrediction,otherGas,relook} from './qa-pace.mjs';
+import {calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
 import {playDash} from './qa-air-dash.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -49,15 +49,6 @@ async function trace(points,{wait=24,at=()=>false}={}){
  for(const [i,point] of points.entries()){if(i)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,id:1}]});await page.waitForTimeout(wait);if(await at(i))break;}
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(120);
 }
-// 12-25: 배송소 시험. 의뢰마다 다른 손짓(돌리기·누르기·흔들기·붓기)을 그대로 한다.
-async function testByTouch(task,gas){
- await tap(page.locator(`.gas-result[data-gas=${gas}]`));const {gesture}=task.test;
- if(gesture==='turn'){const c=await center(page.locator('.gas-bench .gs-clock')),r=(await page.locator('.gas-bench .gs-clock').boundingBox()).width*.34;await trace(Array.from({length:27},(_,i)=>({x:c.x+r*Math.sin(i/12.5*Math.PI),y:c.y-r*Math.cos(i/12.5*Math.PI)})));}
- else if(gesture==='press')for(let n=0;n<3;n++){await hold(page.locator('.gas-bench .gs-bellows'),n?300:900);/* 한 번은 오래 눌렀다 뗀다: 터치에서는 click이 오지 않는다 */await page.waitForTimeout(300);}
- else if(gesture==='shake'){const c=await center(page.locator('.gas-bench .gs-bottle'));await trace(Array.from({length:18},(_,i)=>({x:c.x+(i%2?40:-40),y:c.y})));}
- else{const c=await center(page.locator('.gas-bench .gs-jug')),w=(await page.locator('.gas-bench .gas-scene').boundingBox()).width;await trace(Array.from({length:40},(_,i)=>({x:c.x-w*.32*Math.min(1,i/9),y:c.y})),{wait:50});}
- await page.locator(`.gas-result[data-gas=${gas}].is-known`).waitFor();await shot(`${task.id}-test-${gas}`);
-}
 // 12-25: 바람 3번. 깃털을 끌어 이음매를 하나씩 지나가다 흔들리는 자리에서 손을 떼고, 마개를 끌어다 끼운다.
 async function plugByTouch(task){
  const box=await page.locator('.leak-feather').boundingBox(),grab={x:box.x+box.width/2,y:box.y+box.height*.7},shaking=page.locator('.leak-feather.is-shaking');
@@ -91,13 +82,18 @@ async function solve(stage,task,index){
    await move();await button(seen).waitFor();if(index===0){await tap(button(SEEN_SAME));await redo();}await tap(button(seen));
    if(index===0){await tap(button(task.choices.find(x=>x!==task.answer)));await redo();await tap(button(seen));}await tap(button(task.answer));if(task.askBasis)await tap(button(CLIMATE_BASIS.answer));} // 12-12 오후: 다시 한 뒤에는 본 것부터, 결론 뒤 근거
  }else if(stage.id==='delivery'){
-  if(index===0)await predictFirst(page,stage.id,task);
-  // 12-25: 두 기체를 시험해야 보낼 수 있다. 하나만 시험하고 통을 누르면 시험대로 갈 뿐 실리지 않는다.
-  await testByTouch(task,otherGas(task));assert.equal(await page.locator('.gas-card.selected').count(),0);await testByTouch(task,task.gas);
-  if(index===0){await tap(page.locator('.gas-card[data-gas=oxygen]'));await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').first());assert.equal(await page.locator('.discovery-result').count(),0);await relook(page,task.gas,'tap');await shot(`${task.id}-look-again`);} // 12-26: 틀리면 시험 그림을 다시 봐야 통이 실린다. 카드마다 그 기체의 성질만 보기로 나온다(12-02부터)
-  if(index===3)await drag(page.locator(`.gas-card[data-gas=${task.gas}]`),page.locator('.facility-request'));else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
-  // 12-12부터: 틀리면 실은 기체가 내려져 기체 통을 다시 눌러야 보기가 열린다.
-  if(index===0){await tap(page.locator('.reason-slot:not(.delivery-predict) .choice').filter({hasNotText:task.reason}).first());assert.equal(await page.locator('.discovery-result').count(),0);assert.equal(await page.locator('.gas-card.selected').count(),0);await relook(page,task.gas,'tap');await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));}
+  if(index===0){
+   await tap(page.locator('.gas-card[data-gas=oxygen]'));
+   assert.equal(await page.locator('.reason-slot').isHidden(),true);
+   await shot(`${task.id}-retry`);
+  }
+  if(index===3)await drag(page.locator(`.gas-card[data-gas=${task.gas}]`),page.locator('.facility-request'));
+  else await tap(page.locator(`.gas-card[data-gas=${task.gas}]`));
+  if(index===0){
+   await tap(page.locator('.reason-slot .choice').filter({hasNotText:task.reason}).first());
+   assert.equal(await page.locator('.discovery-result').count(),0);
+   assert.equal(await page.locator('.gas-card.selected').count(),1);
+  }
   await tap(button(task.reason));
  }else await playWorkshop(page,index,{how:'tap',detour:true,miss:index===0,onStep:name=>name==='failed'?shot(`engineering-${index+1}-failed`):undefined});
  await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
@@ -123,4 +119,4 @@ try{
 finally{await fs.writeFile(OUT+'/student-journey.json',JSON.stringify({errors,log},null,2));await browser.close();}
 
 // 2026-12-01: 무게 1·2번과 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다. 예상 칸이 보이면 첫 보기를 고르고 이어 간다.
-async function predictFirst(page,stageId,task){if(hasPrediction(stageId,task))await tap(page.locator('.weight-predict .choice, .climate-predict .choice, .delivery-predict .choice').first());} // 예상이 있는 의뢰는 자료로 알고, 예상 칸이 뜰 때까지 기다린다
+async function predictFirst(page,stageId,task){if(hasPrediction(stageId,task))await tap(page.locator('.weight-predict .choice, .climate-predict .choice').first());} // 예상이 있는 의뢰는 자료로 알고, 예상 칸이 뜰 때까지 기다린다

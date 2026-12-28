@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,pick,predictFirst,seenAnswer,classicDash,testGas,otherGas,sendGas,plugLeak} from './qa-pace.mjs';
+import {calm,pick,predictFirst,seenAnswer,classicDash,sendGas,plugLeak} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -153,8 +153,10 @@ for(const [width,height] of viewports){
         await check(null,'comparison',i===0);
       }
       if(stage.id==='delivery'){
-        await page.locator('.gas-card').first().click();
-        await check(null,'test-bench',true); // 12-25: 통을 누르면 시험대로 간다
+        await check(null,'gas-selection',true);
+        await sendGas(page,stage.tasks[i]);await check(null,'reason-question',true);
+        await page.locator('.reason-slot .choice').filter({hasNotText:stage.tasks[i].reason}).first().click();
+        await check(null,'reason-retry',true);
       }
       if(process.env.QA_COMPLETE==='1'){
         const task=stage.tasks[i];
@@ -181,7 +183,7 @@ for(const [width,height] of viewports){
           await pick(page,seenAnswer(stage.id,task));await check(null,'transfer-question',true);
           await pick(page,task.answer);if(task.askBasis){await check(null,'basis-question',true);await pick(page,CLIMATE_BASIS.answer);}
         }else if(stage.id==='delivery'){
-          await testGas(page,otherGas(task));await check(null,'gas-seen',true);await sendGas(page,task);await check(null,'reason-question',true);await pick(page,task.reason);
+          await pick(page,task.reason);
         }else await playWorkshop(page,i,{onStep:name=>check(null,name,name==='question'||i===0)});
         await page.locator('.discovery-result').waitFor();
         await check(null,'complete',i===0);

@@ -12,14 +12,13 @@ test('반복 질문은 핵심에만 남는다',()=>{
  assert.deepEqual(tasks.filter(t=>t.askBasis).map(t=>t.id),['weight-1','climate-1']);
  assert.deepEqual(tasks.filter(t=>t.seen).map(t=>t.id),['flow-1']);
 });
-// 12-25: 배송소는 네 의뢰 모두 먼저 시험하고 고른다. 손짓은 서로 다르고, 맞지 않는 기체를 넣어도 본 것이 나온다.
-test('배송소: 의뢰마다 다른 손짓으로 시험하고, 알맞은 기체의 결과만 부탁과 맞는다',()=>{
- const deliveries=STAGES.find(s=>s.id==='delivery').tasks,gases=GASES.map(g=>g.id);
- assert.deepEqual(deliveries.map(t=>t.test.gesture),['turn','press','shake','pour']);
- for(const t of deliveries){
-  const {name,watch,act,seen}=t.test;assert.deepEqual(Object.keys(seen).sort(),[...gases].sort(),t.id);
-  for(const other of gases.filter(g=>g!==t.gas))assert.notEqual(seen[other],seen[t.gas],`${t.id}: ${other}도 같은 결과면 고를 근거가 없다`);
-  for(const line of [name,watch,act,...Object.values(seen)])assert.ok(line&&line.length<=80,line);
-  for(const g of GASES)assert.ok(!Object.values(seen).some(line=>line.includes(g.name)),'본 것은 어느 기체가 맞는지 말하지 않는다');
+test('배송소는 그림을 보고 기체와 이유를 고르는 네 의뢰로 구성된다',()=>{
+ const deliveries=STAGES.find(s=>s.id==='delivery').tasks;
+ assert.deepEqual(deliveries.map(t=>t.gas),['nitrogen','oxygen','carbon','carbon']);
+ for(const task of deliveries){
+  assert.equal(task.test,undefined);
+  assert.equal(task.predict,undefined);
+  assert.doesNotMatch(JSON.stringify(task),/시험|시험대|로봇|사과|촛불/);
+  assert.ok(GASES.find(g=>g.id===task.gas).facts.includes(task.reason));
  }
 });

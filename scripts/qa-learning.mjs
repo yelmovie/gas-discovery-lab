@@ -2,11 +2,10 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES,GASES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
-import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,SCALE_SAME,classicDash,testGas,otherGas,relook,plugLeak} from './qa-pace.mjs';
+import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,SCALE_SAME,classicDash,sendGas,plugLeak} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
-import {voiceLines} from '../src/voice-lines.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -69,20 +68,21 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,task.answer);
   if(task.askBasis){assert.equal(await p.locator('.discovery-result').count(),0,'근거를 고르기 전에는 완료되지 않는다');await pick(p,CLIMATE_BASIS.answer);} // 12-22 2차: 근거는 첫 의뢰에만
  }else if(stage.id==='delivery'){
-  // 12-25: 두 기체를 시험해야 고를 수 있다. 하나만 시험하고 통을 누르면 실리지 않고 시험대로 간다.
-  const card=p.locator(`.gas-card[data-gas=${task.gas}]`);await testGas(p,otherGas(task));
-  await p.locator(`.bench-note [data-voice-id="${voiceLines.find(v=>v.text===task.test.seen[otherGas(task)]).id}"][data-state=playing]`).waitFor({timeout:3000}); // 결과 목소리가 안내에 끊기지 않고 나온다(글이 같은 두 기체는 녹음 하나를 같이 쓴다)
-  await card.click();
-  assert.equal(await p.locator('.gas-card.selected').count(),0,'한 기체만 시험하고는 고를 수 없다');assert.equal(await p.locator('.reason-slot:not(.delivery-predict)').isHidden(),true);
-  for(let n=0;n<3;n++)await p.locator('.gas-bench .gas-scene').press('Enter');await p.locator('.gas-result.is-known').nth(1).waitFor();
-  assert.equal((await p.locator('.bench-note').textContent()).trim().startsWith(task.test.seen[task.gas]),true,'시험한 뒤 본 것을 말한다');
-  if(task.id==='delivery-4'){await card.click();await p.locator(`.gas-result[data-gas=${otherGas(task)}]`).click();await p.locator('.facility-request').click();assert.equal(await p.locator('.gas-card.selected').count(),0,'다른 결과를 다시 보면 살펴보던 통은 내려놓는다');await card.click();assert.equal(await p.locator('.reason-slot .choice[aria-pressed=true]').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'4번은 눌러서는 실리지 않고 살펴보기만');await drag(`.gas-card[data-gas="${task.gas}"]`,'.facility-request');await p.locator('.gas-card.selected').waitFor();}else await card.click();
-  // 2026-12-12: 틀리면 실은 기체가 내려지고, 기체 통을 다시 눌러야 보기가 열린다(2번에서 틀려 본다). 12-26: 그 전에 시험 그림을 다시 봐야 통이 실리고, 키보드 초점은 다시 볼 그림에 가 있다.
-  if(i===1){await pick(p,GASES.find(g=>g.id===task.gas).facts.find(f=>f!==task.reason));assert.equal(await p.locator('.discovery-result').count(),0);assert.equal(await p.locator('.gas-card.selected').count(),0,'틀리면 기체가 내려진다');assert.equal(await p.locator('.mission-direction [data-voice-id="retry-delivery-reason"]').count(),1,'예전 녹음 안내가 그대로 나온다');assert.equal(await p.locator('.reason-slot:not(.delivery-predict)').isHidden(),true);
-   assert.equal(await p.evaluate(()=>document.activeElement.matches('.gas-result.is-next-action')),true,'초점이 다시 볼 그림에 있다');
-   // 12-26: 지도로 나갔다 와도 통은 그대로 쉬고, 같은 안내가 나온다.
-   await p.goto(QA+'/#map');await p.waitForTimeout(400);await p.goto(`${QA}/#stage/delivery/${i}`);await p.locator('.activity-screen .gas-card').first().waitFor();assert.ok(await p.locator('.gas-card[aria-disabled=true]').count(),'나갔다 와도 통은 쉰다');assert.equal(await p.locator('.mission-direction [data-voice-id="retry-delivery-reason"]').count(),1,'나갔다 와도 다시 볼 곳을 말한다');
-   await relook(p,task.gas);await card.click();}
+  assert.equal(await p.locator('.gas-bench,.gas-result,.delivery-predict').count(),0);
+  assert.equal(await p.locator('.gas-card').count(),3);
+  if(i===0){
+   await p.locator('.gas-card[data-gas=oxygen]').press('Enter');
+   assert.equal(await p.locator('.delivery-hint').isVisible(),true);
+   assert.equal(await p.locator('.reason-slot').isHidden(),true);
+  }
+  await sendGas(p,task);
+  if(i===1){
+   await pick(p,GASES.find(g=>g.id===task.gas).facts.find(f=>f!==task.reason));
+   assert.equal(await p.locator('.discovery-result').count(),0);
+   assert.equal(await p.locator('.gas-card.selected').count(),1);
+   await p.reload();await p.locator('.reason-slot .choice').first().waitFor();
+   assert.equal(await p.locator('.reason-slot .choice.selected').count(),0);
+  }
   await pick(p,task.reason);
  }else await playWorkshop(p,i,{detour:true,miss:true,onStep:name=>name==='question'?bounds(task.id+'-question'):undefined}); // 12-24: 공작소는 장치 놀이로 바뀌었다
  await p.locator('.discovery-result').waitFor();await bounds(task.id);
