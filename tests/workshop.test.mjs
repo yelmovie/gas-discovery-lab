@@ -98,3 +98,25 @@ test('연쇄 장치: 세 장치가 모두 움직인 뒤에만 코어에 닿은 �
   if(sim.result.ok)assert.ok(sim.mods.every(m=>m.state==='done'));}
  assert.deepEqual(Object.keys(R.PROPERTY).sort(),[...R.MODULES].sort());
 });
+
+test('로켓: 섬을 누른 순서에 관계없이 가로·세로에서 두 과녁 중앙에 착지한다',()=>{
+ for(const [layout,geo] of Object.entries(R.ROCKET)){
+  for(const id of ['near','far']){
+   const {angle,press}=R.islandAim(geo,id),island=geo.islands[id];
+   assert.ok(angle>=R.AIM[0]&&angle<=R.AIM[1]);
+   assert.equal(press,Math.round(press*70)/70,'당기기 눈금과 일치한다');
+   const result=shot(geo,angle,press);
+   const [x,y]=result.path.at(-1);
+   assert.equal(result.hit,id,layout+' '+id);
+   assert.equal(result.bump,0);
+   assert.equal(y+R.SHOT.half,island.y);
+   assert.ok(Math.abs(x-island.x)<2);
+   assert.equal(R.starsOf((x-island.x)/island.w),3);
+   assert.ok(Math.min(...result.path.map(p=>p[1]))>(layout==='wide'?132:160));
+   for(const d of [-1,1]){
+    assert.equal(shot(geo,angle+d,press).hit,id);
+    assert.equal(shot(geo,angle,press+d*R.STEP).hit,id);
+   }
+  }
+ }
+});

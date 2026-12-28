@@ -1,7 +1,7 @@
 // 의뢰 1. 공기 로켓(2026-12-24 당겨 쏘기): 로켓을 통 안으로 당기면 공기가 눌려 부피가 작아지고, 놓으면 다시 커지면서 로켓을 밀어 낸다.
 // 겨누기와 세기를 손짓 하나로 맞춘다. 당기는 쪽의 반대쪽으로, 많이 당길수록 멀리 날아간다.
 import { createStage, ease, mix } from './stage.js';
-import { ROCKET, SHOT, AIM, STEP, airCells, fly, starsOf, missOf, clamp } from './rules.js';
+import { ROCKET, SHOT, AIM, STEP, airCells, fly, islandAim, starsOf, missOf, clamp } from './rules.js';
 import { html } from '../ui.js';
 import { sound, cue } from '../audio.js';
 
@@ -13,7 +13,7 @@ const SET = {
 };
 const SAY = {
  build: '마개와 고깔을 끼워 공기 로켓을 완성해요.',
- shoot: '로켓을 뒤로 당겨 겨누고, 손을 놓아요.',
+ shoot: '편지를 보낼 섬을 누르고 쏘기를 눌러요.',
  leak: '통 끝으로 공기가 새어 나가 눌리지 않아요.',
  nose: '로켓 앞이 뚫려 공기가 빠져나갔어요.',
  bump: '섬에 부딪혔어요. 지난 자국과 비교해 봐요.',
@@ -49,10 +49,11 @@ export function mountRocket(host, task, ctx) {
  // ── 안내 ──
  function guide(text) {
   const build = !st.cap || !st.nose;
+  const next = left().length === 1 ? KIDS[left()[0]][1] : '보낼 섬';
   S.goals(['near', 'far'].map(id => ({ label: KIDS[id][1] + (stars(id) ? ` ${'★'.repeat(stars(id))}${'☆'.repeat(3 - stars(id))}` : ''), done: Boolean(st.reached[id]) })));
-  S.say(build ? '만들기' : '쏘기', text || (build ? SAY.build : SAY.shoot), build
+  S.say(build ? '만들기' : '쏘기', text || (build ? SAY.build : st.latched ? '점선이 닿는 곳을 보고 쏘기를 눌러요.' : SAY.shoot), build
    ? ['아직 따로 놓여 있는 부품은 무엇인가요?', '눌린 공기가 새지 않게 하려면 어디를 막아야 할까요?', '마개를 통 끝에, 빨간 고깔을 로켓 앞에 끼워요.']
-   : [st.trails.length ? '하늘에 남은 지난 자국을 봐요. 섬보다 앞인가요, 뒤인가요?' : '로켓을 조금 당겼다 놓아 봐요. 어디까지 날아가나요?', `많이 당길수록 공기가 더 눌려서 로켓을 세게 밀어요.${st.last ? ' 노란 금은 지난번에 당긴 자리예요.' : ''}`, `기울기를 ${geo().hint}도쯤에 두고, 당기는 길이만 바꿔 봐요.`]);
+   : [`${next}을 누르면 로켓이 과녁을 향해요.`, '점선 끝의 화살표가 로켓이 내릴 곳이에요.', '같은 각도에서 더 당기면 공기가 더 눌려 로켓이 멀리 날아가요.']);
  }
  const save = () => { if (!st.demo) ctx.saveDraft({ device: 'rocket', hose: st.cap, nose: st.nose, angle: st.angle, reached: st.reached, trials: st.trials, misses: st.misses }); };
 
@@ -71,14 +72,20 @@ export function mountRocket(host, task, ctx) {
  }
  /** 로켓을 (x, y)만큼 끌어당긴다. 로켓은 당긴 쪽의 반대쪽을 본다. 길게 당길수록 손이 조금 흔들려도 기울기가 덜 바뀐다. */
  function pull(x, y) {
+  preset = null;
   if (Math.hypot(x, y) > 24) st.angle = clamp(Math.round(Math.atan2(y, -x) / RAD), ...AIM);
   const a = st.angle * RAD; squeeze((y * Math.sin(a) - x * Math.cos(a)) / PULL);
  }
  function spill() { if (st.leaked) { st.leaked = false; guide(SAY.leak); } }
  /** 끌지 않고 눌렀을 때: 지난번(처음이면 아주 조금) 당긴 자리에 걸어 두고 맞춤 단추를 보인다. */
- function latch() { st.latched = st.cap; squeeze(st.last?.press || LEAST); if (!st.cap) spill(); }
+ function latch() {
+  if (st.cap && st.nose && left().length === 1) { aimAt(left()[0]); return; }
+  st.latched = st.cap; squeeze(st.last?.press || LEAST); if (!st.cap) spill(); else guide();
+ }
  function nudge(kind, n) {
-  if (!st.latched) { latch(); if (!st.cap) return; } if (S.clock - st.tick > .12) { st.tick = S.clock; sound('rotate'); }
+  if (!st.latched) { latch(); if (!st.cap) return; }
+  if (preset) { preset = null; guide(); }
+  if (S.clock - st.tick > .12) { st.tick = S.clock; sound('rotate'); }
   if (kind === 'aim') st.angle = clamp(st.angle + n, ...AIM); else squeeze(Math.max(LEAST, st.press + n * STEP));
  }
  const grip = S.spot('rocket', { label: () => `로켓 당기기. 기울기 ${st.angle}도, 공기의 부피 ${airCells(st.press, true)}칸`, tag: '당기기', tagAt: 'right', at: () => ({ ...along(pivot(), 70), w: 240, h: 240 }), off: () => !idle(),
@@ -87,6 +94,32 @@ export function mountRocket(host, task, ctx) {
   onDrop: (p, cut) => { st.drag = false; if (cut) return; if (st.cap) fire(); else spill(); },
   onTap: key => { if (!st.latched) latch(); else if (key) fire(); },
   onKey: e => { const n = { ArrowUp: ['aim', 1], ArrowDown: ['aim', -1], ArrowLeft: ['pull', 1], ArrowRight: ['pull', -1] }[e.key]; if (!n || e.type === 'keyup') return false; nudge(...n); return true; } });
+ // 섬·과녁·친구 중 어디를 눌러도 조준만 한다. 직접 당기거나 단추를 누르면 자유 조준으로 돌아간다.
+ let preset = null, preview = null;
+ const aiming = () => (st.drag || st.latched) && idle() && st.cap && st.nose && st.press >= LEAST;
+ function aimAt(id) {
+  if (!idle() || !st.cap || !st.nose || st.drag || S.asking || S.done || st.demo) return;
+  const plan = islandAim(geo(), id);
+  if (!plan) return;
+  preset = id; st.latched = true;
+  st.look = st.angle = plan.angle; squeeze(plan.press); st.deep = st.press;
+  sound('rotate'); guide(`${KIDS[id][1]}을 겨눴어요. 쏘기를 눌러요.`);
+ }
+ for (const id of ['near','far']) {
+  const s = () => geo().islands[id];
+  S.spot('aim-' + id, { label: KIDS[id][1] + ' 조준', tag: KIDS[id][1], cls: 'ws-island',
+   at: () => ({ x: s().x, y: s().y - 25, w: s().w * 1.48, h: 182 }),
+   show: () => st.cap && st.nose && idle() && !st.demo && !S.asking,
+   off: () => st.drag, onTap: () => aimAt(id) });
+ }
+ // 점선과 발사가 같은 계산 결과를 사용한다. 조준값이 그대로인 동안에는 다시 계산하지 않는다.
+ function flight() {
+  if (!preview || preview.geo !== geo() || preview.angle !== st.angle || preview.press !== st.press || preview.nose !== st.nose) {
+   const input = {angle: st.angle, press: st.press, cap: true, nose: st.nose};
+   preview = {geo: geo(), ...input, route: fly(geo(), input)};
+  }
+  return preview.route;
+ }
  const pad = html(`<div class="ws-steps ws-aim" role="group" aria-label="맞춤 단추" hidden><button type="button" data-kind="aim" data-step="-1">눕히기</button><button type="button" data-kind="aim" data-step="1">세우기</button><button type="button" class="ws-fire">쏘기</button><button type="button" data-kind="pull" data-step="-1">덜 당기기</button><button type="button" data-kind="pull" data-step="1">더 당기기</button></div>`);
  let held = null; const turn = b => nudge(b.dataset.kind, Number(b.dataset.step)); /* 꾹 누르고 있으면 이어서 움직인다 */
  pad.onpointerdown = e => { const b = e.target.closest('[data-kind]'); held = b && { b, wait: .4, ran: false }; };
@@ -102,7 +135,8 @@ export function mountRocket(host, task, ctx) {
  // ── 쏘기 ──
  function fire() {
   if (!idle() || !st.cap || st.press < LEAST) return;
-  const { angle, press } = st, s = fly(geo(), { angle, press, cap: true, nose: st.nose }), isle = geo().islands[s.hit || s.struck], [x, y] = s.path[0];
+  const { angle, press } = st, s = flight(), isle = geo().islands[s.hit || s.struck], [x, y] = s.path[0];
+  preset = null; st.look = angle; st.deep = press;
   st.shot = { ...s, angle, cells: airCells(press, true), nose: st.nose, demo: st.demo, i: 0, x, y, rot: Math.PI / 2 - angle * RAD, chute: 0, banged: false, dx: isle ? (s.path[s.hit ? s.path.length - 1 : s.bump][0] - isle.x) / isle.w : 0 };
   if (!st.demo) { st.trials++; st.last = { angle, press }; } st.from = press; st.latched = st.drag = false; st.phase = 'blow'; st.t = 0; cue('air');
  }
@@ -126,7 +160,9 @@ export function mountRocket(host, task, ctx) {
   if (s.demo) return;
   if (id) { /* 이미 닿은 섬에 더 잘 내려앉으면 별을 바꿔 준다 */
    const best = !was || starsOf(s.dx) > starsOf(was.dx || 0); if (best) st.reached[id] = { cells: s.cells, angle: s.angle, trial: st.trials, dx: s.dx };
-   if (best) { st.cheer[id] = S.clock; cue('success'); S.party(s.x, s.y - 60, 14 + 8 * starsOf(s.dx)); } guide(!was ? (left().length ? SAY[id] : SAY.both) : '');
+   if (best) { st.cheer[id] = S.clock; cue('success'); S.party(s.x, s.y - 60, 14 + 8 * starsOf(s.dx)); }
+   if (!was && left().length) { st.last = null; st.trails = []; }
+   guide(!was ? (left().length ? SAY[id] : SAY.both) : '');
   } else if (left().length) { const goal = left().sort((a, b) => Math.abs(geo().islands[a].x - s.x) - Math.abs(geo().islands[b].x - s.x))[0]; guide(SAY[s.reason === 'nose' || s.bump ? s.reason : missOf(geo(), s.path, goal)]); }
   save();
  }
@@ -162,15 +198,27 @@ export function mountRocket(host, task, ctx) {
   });
  }
  function drawRocket(m, cone, k = 1) { S.img('rocket', m.x, m.y, RW * k, { h: RH * k, rot: m.rot }); if (cone) { const p = along(m, (SHOT.half - 5) * k); S.img('nose', p.x, p.y, NW * k, { h: NH * k, ay: 1, rot: m.rot }); } }
- /** 기울기 눈금과 앞쪽 길. 끝까지는 보여 주지 않는다: 어디에 내릴지는 지난 자국을 보고 헤아린다. */
+ /** 로켓 중심이 지나는 점선과 발이 닿는 지점을 구분해 보여 준다. */
  function drawAim() {
   const m = pivot(), dot = a => [m.x + Math.cos(a * RAD), m.y - Math.sin(a * RAD)], rim = (a, r) => [m.x + (dot(a)[0] - m.x) * r, m.y + (dot(a)[1] - m.y) * r], arc = []; for (let a = AIM[0]; a <= AIM[1]; a += 5) arc.push(rim(a, ARC));
   S.line(arc, 7, '#143f4399'); S.line(arc, 3, '#fff4d9'); for (let a = AIM[0]; a <= AIM[1]; a += 5) { const mark = [rim(a, ARC), rim(a, ARC + (a % 15 ? 10 : 18))]; S.line(mark, 7, '#143f4399'); S.line(mark, 3, '#fff4d9'); }
   if (st.last) { const [x, y] = rim(st.last.angle, ARC + 26); S.arrow(x, y, Math.PI - st.last.angle * RAD, 13, { fill: '#ffd23f' }); }
   { const [x, y] = rim(st.look, ARC); g.beginPath(); g.arc(x, y, 8, 0, 7); g.fillStyle = '#f2694f'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fffdf5'; g.stroke(); }
-  if (st.press < LEAST || !st.cap || !st.nose) return; const { path, top } = fly(geo(), { angle: st.angle, press: st.press, cap: true, nose: true }); const from = tail() + RH + NH + 12; let run = 0;
-  for (let i = 1; i <= top && run < 440; i++) { const [x, y] = path[i], far = Math.hypot(x - m.x, y - m.y); run += Math.hypot(x - path[i - 1][0], y - path[i - 1][1]); if (i % 3 || far < from || Math.abs(far - ARC) < 18) continue;
-   const k = 1 - run / 500; g.globalAlpha = .25 + .75 * k; g.beginPath(); g.arc(x, y, 3.5 + 5.5 * k, 0, 7); g.fillStyle = '#fffdf5'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#143f43'; g.stroke(); g.globalAlpha = 1; }
+  if (!aiming()) return;
+  const { path, hit, bump } = flight();
+  const end = bump || path.length - 1, [x,y] = path[end], from = tail() + RH + NH + 10;
+  const dots = path.slice(0,end+1).filter(([x,y]) => Math.hypot(x-m.x,y-m.y) > from);
+  const ink = hit ? '#005d54' : '#8a371a', light = hit ? '#fffdf5' : '#ffd69e';
+  if (dots.length > 1) {
+   S.line(dots, 11, ink, {dash:[1,19]}); S.line(dots, 6, light, {dash:[1,19]});
+  }
+  const landing = y + (bump ? 0 : SHOT.half);
+  if (!bump) S.line([[x,y],[x,landing-22]], 4, ink, {dash:[5,8]});
+  S.arrow(x,landing-18,Math.PI/2,17,{fill: hit ? '#ffe073' : '#ff9170',edge:ink});
+  if (hit) {
+   g.beginPath(); g.ellipse(x, landing+4, 32, 10, 0, 0, 2*Math.PI);
+   g.strokeStyle=ink; g.lineWidth=5; g.stroke();
+  }
  }
  function drawChute(m, open) {
   if (open < .05) return; const top = along(m, SHOT.half + NH - 8), r = 76 * open, h = 94 * open; g.save(); g.translate(top.x, top.y); g.rotate(m.rot);
@@ -205,10 +253,10 @@ export function mountRocket(host, task, ctx) {
  const drawShot = () => { const s = st.shot; drawChute(s, s.chute); drawRocket(s, s.nose); };
  function draw() {
   const s = st.shot, seen = s && flying() && !(st.phase === 'land' && s.reason === 'out');
-  st.trails.forEach((t, i) => { g.globalAlpha = i ? .5 : 1; S.line(t.path, 10, '#143f4388', { dash: [1, 21] }); S.line(t.path, 6, i ? '#d6ecf5' : '#ffffff', { dash: [1, 21] }); g.globalAlpha = 1; });
+  if (!aiming() && idle() && !S.asking && !S.done) st.trails.forEach((t, i) => { g.globalAlpha = i ? .5 : 1; S.line(t.path, 10, '#143f4388', { dash: [1, 21] }); S.line(t.path, 6, i ? '#d6ecf5' : '#ffffff', { dash: [1, 21] }); g.globalAlpha = 1; });
   if (seen && s.banged) drawShot(); drawIsland('far'); drawIsland('near'); /* 부딪힌 로켓은 섬 뒤로 떨어진다 */
   const { x, y } = pivot(), { ground } = geo(), H = (ground - y) / .908; S.shadow(x, ground, 320); S.img('sling-stand', x, y, H * .667, { h: H, ax: .505, ay: .0867 });
-  if (idle()) drawAim(); drawBarrel(false); if (!flying()) drawRocket(seated(), st.nose, ease(st.fresh)); drawBarrel(true); if (st.cap) drawCap(seat());
+  if (idle() && !S.asking && !S.done) drawAim(); drawBarrel(false); if (!flying()) drawRocket(seated(), st.nose, ease(st.fresh)); drawBarrel(true); if (st.cap) drawCap(seat());
   for (const [part, on, target, width] of [[cap, st.cap, seat, 150], [nose, st.nose, tip, 80]]) if (!on) {
    const close = part.over || part.held && part.y < ground - 90, m = { x: part.x, y: part.y, rot: close ? target().rot : 0 }; S.shadow(part.home().x, ground, width, part.drag ? .1 : .26);
    if (part === cap) drawCap(m); else S.img('nose', m.x, m.y, NW * 1.1, { h: NH * 1.1, rot: m.rot }); }
@@ -218,15 +266,17 @@ export function mountRocket(host, task, ctx) {
  function update(dt) {
   st.t += dt; st.leak = Math.max(0, st.leak - dt * 1.7); st.fresh = Math.min(1, st.fresh + dt * 4); if (held && (held.wait -= dt) <= 0) { held.wait = .07; held.ran = true; turn(held.b); }
   if (!st.drag && !st.latched && !st.demo && idle()) st.press = Math.max(0, st.press - dt * 4);
-  const k = Math.min(1, dt * 24); st.look += (st.angle - st.look) * k; st.deep += (st.press - st.deep) * k; for (const id of ['near', 'far']) st.side[id] += (aside(id) - st.side[id]) * (S.calm() ? 1 : Math.min(1, dt * 6));
+  const k = aiming() ? 1 : Math.min(1, dt * 24); st.look += (st.angle - st.look) * k; st.deep += (st.press - st.deep) * k; for (const id of ['near', 'far']) st.side[id] += (aside(id) - st.side[id]) * (S.calm() ? 1 : Math.min(1, dt * 6));
   if (st.leak > .06 && !st.cap) { const e = along(pivot(), NECK - LEN); S.wind(e.x, e.y, Math.PI - st.look * RAD, { speed: 480, spread: .28 }); }
   if (st.phase === 'blow' && st.t >= BLOW) leave(); else if (st.phase === 'fly') flyOn(dt); else if (st.phase === 'land') { st.shot.chute = Math.max(0, st.shot.chute - dt * 4); if (st.t > st.rest) ready(); }
-  placePad(); S.mark({ phase: st.phase, cap: st.cap, nose: st.nose, angle: st.angle, pull: Math.round(st.press / STEP * 10) / 10, cells: airCells(st.press, true), trials: st.trials, done: 2 - left().length, last: st.shot?.reason || root.dataset.last || '' });
+  const destination = aiming() ? flight().hit || 'miss' : '';
+  grip.el.classList.toggle('is-open', aiming());
+  placePad(); S.mark({ destination, phase: st.phase, cap: st.cap, nose: st.nose, angle: st.angle, pull: Math.round(st.press / STEP * 10) / 10, cells: airCells(st.press, true), trials: st.trials, done: 2 - left().length, last: st.shot?.reason || root.dataset.last || '' });
  }
  S.chip('cells', { at: () => beside(along(pivot(), NECK - LEN * .55), 128), text: () => st.cap && !flying() ? `부피 <b>${(10 - 7 * depth()).toFixed(1).replace('.0', '')}</b>칸` : '' });
  S.chip('angle', { cls: 'is-quiet', at: () => { const m = pivot(), a = Math.min(st.look + 11, AIM[1] + 9) * RAD, r = ARC + 56; return { x: m.x + Math.cos(a) * r, y: m.y - Math.sin(a) * r }; }, text: () => idle() ? `${st.angle}도` : '' });
- for (const i of [0, 1]) S.chip(`trail${i}`, { cls: i ? 'is-old' : 'is-trail', at: () => ({ x: st.trails[i].top[0], y: Math.max(st.trails[i].top[1] + (i ? 36 : -34), (S.view.safe.y + 20 - S.view.oy) / S.view.s) }), text: () => st.trails[i] ? `${st.trails[i].cells}칸` : '' });
- S.onLayout(() => { st.trails = []; st.last = null; if (st.phase === 'land') ready(); else if (st.phase === 'blow' || st.phase === 'fly') { st.phase = 'ready'; st.shot = null; st.press = st.deep = 0; } if (left().length) guide(); /* 자국이 지워졌으니 힌트도 처음 말로 */ });
+ for (const i of [0, 1]) S.chip(`trail${i}`, { cls: i ? 'is-old' : 'is-trail', at: () => ({ x: st.trails[i].top[0], y: Math.max(st.trails[i].top[1] + (i ? 36 : -34), (S.view.safe.y + 20 - S.view.oy) / S.view.s) }), text: () => !aiming() && idle() && !S.asking && !S.done && st.trails[i] ? `${st.trails[i].cells}칸` : '' });
+ S.onLayout(() => { if (preset && st.latched) aimAt(preset); st.trails = []; st.last = null; if (st.phase === 'land') ready(); else if (st.phase === 'blow' || st.phase === 'fly') { st.phase = 'ready'; st.shot = null; st.press = st.deep = 0; } if (left().length) guide(); /* 자국이 지워졌으니 힌트도 처음 말로 */ });
  S.gesture(() => {
   if (!idle()) return null; if (!st.cap) return { from: cap.home(), to: seat() }; if (!st.nose) return { from: nose.home(), to: tip() }; if (st.latched) return null;
   const from = along(pivot(), SHOT.rest + SHOT.half); return { from, to: along(from, -PULL * .7) };
@@ -236,7 +286,7 @@ export function mountRocket(host, task, ctx) {
  let halt = null, own = null; const show = fn => () => { halt?.(); halt = fn(); };
  S.playback({
   steps: () => {
-   S.letGo(); if (!idle()) return [{ label: SAY.shoot, wait: 400, run: () => false }]; st.demo = true; st.latched = false;
+   S.letGo(); if (!idle()) return [{ label: SAY.shoot, wait: 400, run: () => false }]; st.demo = true; preset = null; st.latched = false;
    const angle = geo().hint, press = [.56, .6, .54, .1].find(p => fly(geo(), { angle, press: p, cap: true, nose: true }).reason === 'ground'), from = own = st.angle;
    return [!st.cap && { label: '마개로 통 끝을 막아요.', wait: 1500, run: show(() => cap.go('end')) }, !st.nose && { label: '고깔로 로켓 앞을 막아요.', wait: 1500, run: show(() => nose.go('tip')) },
     { label: '로켓을 당기면 공기의 부피가 작아져요.', wait: 2200, run: show(() => S.tween(1.6, k => { st.angle = Math.round(mix(from, angle, k)); squeeze(press * k); })) },

@@ -7,8 +7,8 @@ const RAD = Math.PI / 180;
 // ── 의뢰 1. 공기 로켓: 로켓을 통 안으로 당기면 공기의 부피가 작아진다 ──
 // pivot: 통이 매달려 도는 축(발사대 꼭대기). 길은 로켓 가운데를 따라간다. hint: 두 섬에 모두 넉넉히 닿는 기울기.
 export const ROCKET = {
- wide: { ground: 740, pivot: [400, 440], v: 1150, right: 1680, hint: 45, islands: { near: { x: 930, y: 540, w: 250, h: 130 }, far: { x: 1390, y: 380, w: 260, h: 135 } } },
- tall: { ground: 1010, pivot: [285, 705], v: 940, right: 1180, hint: 60, islands: { near: { x: 660, y: 800, w: 230, h: 120 }, far: { x: 930, y: 480, w: 230, h: 120 } } },
+ wide: { ground: 740, pivot: [400, 440], v: 1150, right: 1680, hint: 45, islands: { near: { aim: 24, x: 930, y: 540, w: 250, h: 130 }, far: { aim: 30, x: 1390, y: 380, w: 260, h: 135 } } },
+ tall: { ground: 1010, pivot: [285, 705], v: 940, right: 1180, hint: 60, islands: { near: { aim: 22, x: 660, y: 800, w: 230, h: 120 }, far: { aim: 47, x: 930, y: 480, w: 230, h: 120 } } },
 };
 /** rest: 축에서 쉬고 있는 로켓 꼬리까지, half: 로켓 길이의 반, cone: 고깔 길이. brake·fall: 낙하산이 앞으로 가는 것을 멈추는 세기와 내려오는 빠르기. */
 export const SHOT = { rest: 50, half: 79, cone: 44, g: 800, brake: 3.2, fall: 270 };
@@ -42,6 +42,19 @@ export function fly(geo, { angle, press, cap, nose }) {
  }
  return end(null, 'out');
 }
+/** 섬을 눌러 조준하면 화면에 보이는 각도에서 실제 발사와 같은 눈금으로 과녁 중앙을 찾는다. */
+export function islandAim(geo, id) {
+ const island = geo.islands[id], angle = island.aim;
+ let best = null, distance = Infinity;
+ for (let step = 3; step <= 35; step++) {
+  const press = step / 35, shot = fly(geo, { angle, press, cap: true, nose: true });
+  if (shot.hit !== id) continue;
+  const error = Math.abs(shot.path.at(-1)[0] - island.x);
+  if (error < distance) { best = { angle, press }; distance = error; }
+ }
+ return best;
+}
+
 /** 과녁 한가운데에 가까울수록 별이 많다. dx: 섬 가운데에서 벗어난 만큼(섬 너비가 1). */
 export const starsOf = dx => Math.abs(dx) < .12 ? 3 : Math.abs(dx) < .3 ? 2 : 1;
 

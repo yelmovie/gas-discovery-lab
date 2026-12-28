@@ -64,3 +64,21 @@
 .ws-ask .choice-group { display: grid; gap: 8px; }
 .ws-ask .choice { min-height: 56px; font-size: clamp(18px, 1.4vw, 22px); }
 .ws-root[data-layout=tall] > :is(.ws-ask, .evidence-slot) { left: calc(var(--safe-x) + var(--safe-w) / 2); top: calc(var(--safe-y) + 8px); width: min(560px, 94%); transform: translateX(-50%); }
+
+/* 섬 전체를 눌러 조준한다. 이름표는 과녁 아래에 둔다. */
+.ws-root[data-device=rocket] .ws-island { cursor: pointer; }
+.ws-root[data-device=rocket] .ws-island .ws-tag {
+ top: 70%; transform: translate(-50%,0); padding: 3px 12px;
+ font-size: clamp(15px,1.6vw,20px); line-height: 1.25;
+}
+.ws-root[data-destination=near] [data-spot=aim-near] .ws-tag,
+.ws-root[data-destination=far] [data-spot=aim-far] .ws-tag {
+ background: #005f51; border-color: #ffe073; color: #fff;
+}
+.ws-root[data-destination=near] [data-spot=aim-near] .ws-tag::before,
+.ws-root[data-destination=far] [data-spot=aim-far] .ws-tag::before { content: '◎ '; }
+.ws-root[data-device=rocket] .ws-aim { max-width: calc(100% - 8px); }
+@media(max-height: 480px) and (orientation: landscape) {
+ .ws-root[data-device=rocket] .ws-aim button { min-width: 58px; min-height: 46px; font-size: 15px; padding: 4px 8px; }
+ .ws-root[data-device=rocket] .ws-island .ws-tag { top: 64%; font-size: 14px; }
+}

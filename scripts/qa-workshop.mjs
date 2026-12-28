@@ -36,7 +36,19 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
    await until(([a,n])=>{const d=document.querySelector('.ws-root').dataset;return Number(d.angle)===a&&Math.abs(Number(d.pull)-n)<1;},[angle,n]);await trial(how==='keys'?'rocket':'fire');};
   for(const [part,to] of [['cap','end'],['nose','tip']])if((await data())[part]==='false')await fit(part,to);/* 자동재생이 이미 끼웠으면 그대로 쓴다 */await onStep('ready');
   if(detour){await shoot({angle:geo.hint,n:3});assert.equal((await data()).done,'0');assert.equal(await open(),0);await onStep('failed');}
-  for(const [i,id] of ['near','far'].entries()){await shoot(rocketPlan(geo,id));await until(n=>Number(document.querySelector('.ws-root').dataset.done)>n,i);}
+  const order=how==='tap'?['far','near']:['near','far'];
+  for(const [i,id] of order.entries()){
+   if(how==='keys')await shoot(rocketPlan(geo,id));
+   else{
+    await idle();const was=(await data()).trials;
+    await press('aim-'+id);
+    await until(goal=>document.querySelector('.ws-root').dataset.destination===goal,id);
+    assert.equal((await data()).trials,was,'섬을 누르면 조준만 한다');
+    await trial('fire');
+    assert.equal((await data()).last,id,'점선이 가리킨 섬에 도착한다');
+   }
+   await until(n=>Number(document.querySelector('.ws-root').dataset.done)>n,i);
+  }
   await ask(()=>shoot({angle:geo.hint,n:5}));
  }
  if(index===1){
