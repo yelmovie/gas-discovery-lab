@@ -5,7 +5,7 @@ import * as THREE from '/assets/vendor/three/three.module.min.js';
 import {COURSE,PREDICTIONS,PREDICTION_SEEN,MOUNTAIN_RETRY,SEEN_QUESTION,SEEN_OPTIONS,observedChange,PRESSURE_LABELS,MOUNTAIN_HINTS,runEvidence,restoreRun,recordStation,readyToCompare,runDraft,bagRatio,createRunner,advanceRunner,stationAt,heightFraction,patrolX,touchPatrol,groundAt,obstacleAhead} from './mountain-rules.js';
 import {predictionNote,mountTransfer} from '../activities/transfer.js';
 import {volumeFor} from '../model.js';
-import {bindDirectionPad,mapKeyDirection,MAP_VECTORS} from '../map-controls.js';
+import {bindRunInput} from './run-input.js';
 import {choices,announce} from '../ui.js';
 import {icon} from '../icons.js';
 import {sound,cue,footstep,preloadFootsteps} from '../audio.js';
@@ -43,14 +43,14 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   <div class="run-top"><span class="run-place"></span><span class="climate-constants">공기 양·온도는 그대로</span><button type="button" class="button secondary run-classic">기존 방식으로 하기</button></div>
   <figure class="run-bag" aria-label="손에 든 밀봉 과자 봉지"><div class="run-bag-art"><img class="run-bag-normal" src="${ART}bag-normal.webp" alt="" draggable="false"><img class="run-bag-puffed" src="${ART}bag-puffed.webp" alt="" draggable="false"></div></figure>
   <p class="run-speech" role="status" hidden></p>
-  <div class="run-pad" role="group" aria-label="이동 방향"><button type="button" data-run-dir="up" aria-label="앞으로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="left" aria-label="왼쪽으로 걷기">${icon('arrow')}</button>`
+  <div class="run-pad" role="group" aria-label="이동 방향"><button type="button" data-run-dir="up" aria-label="앞으로 걷기">${icon('arrow')}<span>앞으로</span></button><button type="button" data-run-dir="left" aria-label="왼쪽으로 걷기">${icon('arrow')}</button>`
   +`<button type="button" data-run-dir="down" aria-label="뒤로 걷기">${icon('arrow')}</button><button type="button" data-run-dir="right" aria-label="오른쪽으로 걷기">${icon('arrow')}</button></div>
-  <div class="run-actions"><button type="button" class="run-record" aria-label="봉지 크기 기록하기" disabled>${icon('check')}<span>기록</span></button><button type="button" class="run-jump" aria-label="점프">${icon('arrow')}<span>점프</span></button></div>
+  <div class="run-actions"><button type="button" class="run-record" aria-label="봉지 크기 기록하기" disabled>${icon('check')}<span>기록</span></button><button type="button" class="run-jump" aria-label="점프">${icon('skip')}<span>점프</span></button></div>
   <section class="run-panel run-predict lab-panel" aria-label="출발 전 예상"><h2>산꼭대기에 가면 봉지는 어떻게 될까요?</h2><div class="run-predict-choices"></div></section>
   <aside class="run-panel run-compare lab-panel" aria-label="부피 비교와 새 상황에 적용"><div class="volume-records" role="group" aria-label="같은 기준으로 비교한 공기의 부피"></div>`
   +`<p class="run-prediction-note"></p><div class="transfer-slot"></div><div class="activity-feedback"></div></aside>
  </div>`;
- const root=host.firstElementChild,canvas=root.querySelector('.run-canvas'),speech=root.querySelector('.run-speech'),place=root.querySelector('.run-place'),recordButton=root.querySelector('.run-record'),jumpButton=root.querySelector('.run-jump'),feedback=root.querySelector('.activity-feedback');
+ const root=host.firstElementChild,canvas=root.querySelector('.run-canvas'),speech=root.querySelector('.run-speech'),place=root.querySelector('.run-place'),recordButton=root.querySelector('.run-record'),feedback=root.querySelector('.activity-feedback');
  const bagArt=root.querySelector('.run-bag-art'),bagPuffedImage=root.querySelector('.run-bag-puffed'),bagNormalImage=root.querySelector('.run-bag-normal');
 
  // ── 무대 ──
@@ -163,11 +163,11 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  function say(text,hold=0){speech.textContent=text;speech.hidden=!text;if(text)announce(text);clearTimeout(say.timer);if(text&&hold)say.timer=setTimeout(()=>{speech.hidden=true;},hold);}
  const draft=()=>({...runDraft(state,task),...(misses?{misses}:{})});
  function save(){ctx.saveDraft(draft());}
- function setPhase(next){phase=next;root.dataset.phase=next;held.clear();jumpQueued=false;guide();}
+ function setPhase(next){phase=next;root.dataset.phase=next;controls.reset();assist=false;guide();}
  function guide(){
   if(completed)return;
   if(phase==='predict'){ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',HINTS);ctx.nextAction?.('.run-predict .choice-group');}
-  else if(phase==='run'){ctx.guide?.('산꼭대기로 가기',recordButton.disabled?'방향 버튼으로 산길을 올라요.':'기록 버튼을 눌러 봉지 크기를 남겨요.',HINTS);ctx.nextAction?.(recordButton.disabled?'.run-pad':'.run-record');}
+  else if(phase==='run'){ctx.guide?.('산꼭대기로 가기',recordButton.disabled?'↑를 꾹 눌러 올라가요. 턱에서는 점프해요.':'기록 버튼을 눌러 봉지 크기를 남겨요.',HINTS);ctx.nextAction?.(recordButton.disabled?'[data-run-dir=up]':'.run-record');}
   else{ctx.guide?.('새 상황에 적용','막대를 보고 골라요.',HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
  }
  function renderCompare(){
@@ -208,32 +208,9 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  root.querySelector('.run-classic').onclick=()=>toClassic(draft());
 
  // ── 입력: 화면 버튼과 키보드를 하나로 모은다 ──
- const held=new Set();let jumpQueued=false;
  const blocked=()=>phase!=='run'||completed||document.hidden||Boolean(document.querySelector('dialog[open]'))||host.closest('[data-playback=running]')!==null;
- bindDirectionPad(root,'[data-run-dir]',b=>b.dataset.runDir,{signal,blocked,press:d=>held.add('pad:'+d),release:d=>held.delete('pad:'+d),tap:d=>{held.add('pad:'+d);setTimeout(()=>held.delete('pad:'+d),220);}});
- const jump=()=>{if(!blocked())jumpQueued=true;};
- jumpButton.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();jump();},{signal});
- jumpButton.addEventListener('click',e=>{if(e.detail===0)jump();},{signal});
- // 교사용 전체 해금에서는 방향키가 단계 이동이라, 달리기는 WASD와 화면 버튼으로 한다.
- const teacherArrows=e=>e.key.startsWith('Arrow')&&host.closest('.teacher-mode')!==null;
- document.addEventListener('keydown',e=>{
-  if(blocked()||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
-  const direction=mapKeyDirection(e);
-  if(direction&&!teacherArrows(e)){e.preventDefault();held.add('key:'+(e.code||e.key));return;}
-  const onButton=e.target.closest?.('button,a,summary');
-  if(e.code==='Space'&&(!onButton||onButton.matches('.run-pad button,.run-jump'))){e.preventDefault();if(!e.repeat)jump();}
-  else if(e.code==='Enter'&&!onButton&&!recordButton.disabled){e.preventDefault();record();}
- },{signal});
- document.addEventListener('keyup',e=>{held.delete('key:'+(e.code||e.key));},{signal});
- // 스페이스로 뛴 뒤 눌려 있던 버튼이 다시 눌리지 않게 한다.
- root.addEventListener('keyup',e=>{if(e.code==='Space'&&phase==='run'&&e.target.closest?.('.run-pad button,.run-jump'))e.preventDefault();},{signal});
- const releaseAll=()=>{held.clear();jumpQueued=false;};
- window.addEventListener('blur',releaseAll,{signal});document.addEventListener('visibilitychange',releaseAll,{signal});
- function readInput(){
-  let x=0,f=0;
-  for(const key of held){const d=key.startsWith('pad:')?key.slice(4):mapKeyDirection({code:key.slice(4),key:key.slice(4)}),v=MAP_VECTORS[d];if(v){x+=v.x;f-=v.y;}}
-  return {x:Math.sign(x),f:Math.sign(f)};
- }
+ const controls=bindRunInput(root,{signal,blocked,action:record});
+ let assist=false;
 
  // ── 한 프레임 ──
  const cameraAt=new THREE.Vector3(),lookAt=new THREE.Vector3(),projected=new THREE.Vector3();
@@ -251,9 +228,14 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   camera.position.copy(cameraAt);lookAt.copy(at(cameraAt.x,cameraAt.y-2.1,runner.f+2.4));camera.lookAt(lookAt);
  }
  function draw(dt){
-  const input=blocked()?{x:0,f:0}:readInput(),fromX=runner.x,fromF=runner.f;
+  const input=controls.read(runner,dt),fromX=runner.x,fromF=runner.f;
   if(!blocked()){
-   const events=advanceRunner(runner,{...input,jump:jumpQueued},dt);jumpQueued=false;
+   // 턱에서 앞으로 가던 손을 떼고 점프만 눌러도 윗칸에 닿는다. 옆이나 뒤로 누르면 직접 조절한다.
+   if(input.jump)assist=obstacleAhead(runner)==='jump';
+   if(input.f<0||input.x)assist=false;
+   if(assist)input.f=1;
+   const events=advanceRunner(runner,input,dt);
+   if(runner.ground||events.respawned)assist=false;
    cameraFloor=runner.ground?runner.y:Math.max(runner.y,cameraFloor-.6);
    if(events.jumped)sound('rotate');
    if(events.checkpoint){state.checkpoint=runner.checkpoint;save();}
@@ -269,11 +251,11 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   // 캐릭터 그림: 벽이나 울타리에 막혀 제자리일 때는 걷는 그림을 쓰지 않는다.
   const moving=Math.hypot(runner.x-fromX,runner.f-fromF)>dt*.6;
   // 앞으로 가려는데 턱에 막혀 있으면 잠깐 뒤에 할 일을 알려 준다.
-  const obstacle=input.f>0&&!moving&&runner.stun<=0?obstacleAhead(runner):null;
+  const obstacle=input.f>=0&&!input.x&&!moving&&runner.stun<=0?obstacleAhead(runner):null;
   stuck=obstacle?stuck+dt:0;
-  if(stuck>.7&&obstacle!==stuckHint){
+  if(stuck>.25&&obstacle!==stuckHint){
    stuckHint=obstacle;
-   if(obstacle==='jump'){say('턱이 있어요. 점프 버튼을 눌러 넘어요!');ctx.nextAction?.('.run-jump');}
+   if(obstacle==='jump'){say('턱 앞이에요. 점프 버튼을 눌러요!');ctx.nextAction?.('.run-jump');}
    else{say('여기는 너무 높아요. 가운데 바위를 밟고 올라가요.');ctx.nextAction?.([]);}
   }else if(!obstacle&&stuckHint&&(moving||!runner.ground)){stuckHint=null;say('');guide();}
   if(input.x||input.f)facing=Math.abs(input.x)>Math.abs(input.f)?(input.x<0?1:2):input.f<0?0:3;
@@ -300,7 +282,7 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
   river.map.offset.x=(clock*.03)%1;
   // 조작 상태
   const station=stationAt(runner),summit=station==='summit'&&phase==='run';
-  if(summit!==atSummit){atSummit=summit;recordButton.disabled=!summit;if(summit)sound('hint');if(phase==='run')say('');guide();}
+  if(summit!==atSummit){atSummit=summit;recordButton.disabled=!summit;if(summit)sound('hint');if(phase==='run')say(summit?'기록을 눌러 봉지 크기를 남겨요.':'');guide();}
   const text=phase==='compare'?`산꼭대기 · ${LABELS[task.target]}`:station==='base'?`산 아래 · ${LABELS[baseline]}`:station==='summit'?`산꼭대기 · ${LABELS[task.target]}`:'산길 · 바깥 압력이 낮아지는 중';
   if(text!==placeText){placeText=text;place.textContent=text;}
   root.dataset.checkpoint=String(runner.checkpoint);root.dataset.falls=String(runner.falls);

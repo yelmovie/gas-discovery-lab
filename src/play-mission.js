@@ -67,8 +67,9 @@ export function openPlayMission(){
   if(done())return n<2?'공기가 주머니를 부풀려 상자를 들어 올렸어.':'세 장치를 모두 움직였어. 공기가 공간을 차지해서 받침이 올라간 거야.';
   if(pumping)return '주머니에 공기가 들어가고 있어.';
   if(s.air[n]>0)return '펌프를 다시 꾹 눌러 공기를 더 넣어 봐.';
-  if(picked!==null)return '관 조각을 놓을 빈 칸을 눌러 봐.';
-  if(empties.length)return '관 조각을 골라 빈 칸에 놓아 봐.';
+  if(picked!==null)return empties.length?'＋ 칸을 눌러 관을 놓아 봐.':'바꿀 관을 눌러 새 조각을 놓아 봐.';
+  if(empties.length)return '관 조각을 누르고 ＋ 칸을 눌러 봐.';
+  if(ready())return s.vent[n]?'배출 밸브를 눌러 잠가 봐.':'길이 이어졌어! 펌프를 꾹 눌러 봐.';
   return '관을 눌러 돌리고, 펌프를 꾹 눌러 시험해 봐.';
  }
  // 길게 누르는 동안에는 화면 전체를 다시 그리지 않고 공기·받침만 바꾼다(누르고 있는 손가락이 끊기지 않게).
@@ -103,7 +104,9 @@ export function openPlayMission(){
   trial=true;
   if(!(r.reached&&!r.leak)){
    s.air[n]=0;
-   message=r.leak?'공기가 새고 있어. 연결과 밸브를 살펴봐.':'공기가 받침까지 가지 않아. 관의 연결을 살펴봐.';
+   message=m.empty.some(i=>s.cells[n][i].type<0)?'관 조각을 먼저 골라 ＋ 칸을 채워 봐.':
+    ready()&&s.vent[n]?'공기가 새고 있어. 배출 밸브를 눌러 잠가 봐.':
+    !r.path.length?'펌프 옆 관을 눌러 입구와 이어 봐.':'공기가 새고 있어. 테두리가 있는 관의 끝을 살펴봐.';
    sound('retry');render();return;
   }
   message='';sound('pump');
@@ -131,8 +134,10 @@ export function openPlayMission(){
   const path=new Set(trial||s.air[n]>0?flow(s.cells[n],m,false).path:[]),tray=freeTray(),empties=m.empty.filter(i=>!(i in s.placed[n]));
   let nextTarget='[data-pump]';
   if(complete)nextTarget=n<2?'[data-next]':null;
-  else if(empties.length)nextTarget=picked===null?'.pm-tray':'.gas-grid';
-  else if(trial&&message)nextTarget=connected&&s.vent[n]?'[data-vent]':'.gas-grid';
+  else if(picked!==null)nextTarget=empties.length?'.gas-pipe.is-empty':'.gas-pipe.is-placed';
+  else if(empties.length)nextTarget='.pm-tray';
+  else if(connected&&s.vent[n])nextTarget='[data-vent]';
+  else if(trial&&message&&!connected)nextTarget=path.size?'.gas-grid':`[data-cell="${m.source}"]`;
   const rise=Math.min(1,s.air[n]/m.required);
   dialog.innerHTML=`<div class="pm-shell"><header class="pm-head"><h2>에어의 공기 장치 공방</h2><button data-close aria-label="닫기">${icon('close')}</button></header>
 <nav class="pm-levels" aria-label="장치 고르기">${missions.map((x,i)=>`<button data-level="${i}" class="${i===n?'active':''}" ${i===n?'aria-current="step"':''} ${i>0&&!s.won.includes(i-1)?'disabled':''}>${s.won.includes(i)?icon('check'):''}${x.name}</button>`).join('')}</nav>
@@ -141,14 +146,15 @@ export function openPlayMission(){
 <div class="gas-grid" role="group" aria-label="3행 3열 공기길, 빈 칸에 관 조각을 놓고 관을 누르면 90도 돌아가요">${s.cells[n].map((x,i)=>{const blocked=m.blocked.includes(i),empty=x.type<0,lit=!blocked&&!empty&&path.has(i),placed=i in s.placed[n];return `<button class="gas-pipe ${blocked?'is-blocked':''} ${empty?'is-empty':''} ${placed?'is-placed':''} ${lit?'has-flow':''} ${lit&&s.air[n]>0?'flowing':''}" data-cell="${i}" data-slot="${m.empty.includes(i)?'yes':'no'}" ${blocked||complete?'disabled':''} aria-label="${i+1}번 ${blocked?'막힌 곳':empty?'빈 칸, 관 조각을 놓아요':`${pieceName(x)}, 눌러 돌리기`}">${blocked?'<img class="pm-blocked" src="/assets/visuals/rock-block-v1.webp" alt="" draggable="false">':empty?'<span class="pm-slot-plus" aria-hidden="true">+</span>':pipeArt(x)}</button>`;}).join('')}</div>
 <div class="gas-target"><div class="gas-actuator"><div class="gas-load" style="--rise:${rise*-70.4}px"><img src="/assets/visuals/cargo-crate-v2.webp" alt="공기 받침 위에 놓인 나무 상자" draggable="false"></div><div class="gas-bag" style="--air:${rise}"><img src="/assets/visuals/pneumatic-bellows-v3.webp" alt="공기가 들어오면 펼쳐지는 밀폐 주머니" draggable="false"></div></div><span>받침 장치</span><div class="pm-air-meter" aria-label="공기 ${s.air[n]} / ${m.required}"><i style="width:${rise*100}%"></i></div></div>
 </div>
-<div class="pm-tray" role="group" aria-label="관 조각 상자" ${tray.length&&!complete?'':'hidden'}>${tray.map(p=>`<button class="pm-piece ${picked===p.k?'is-picked':''}" data-piece="${p.k}" aria-pressed="${picked===p.k}" aria-label="${pieceName(p)} 조각, 빈 칸으로 끌어 놓기" ${complete?'disabled':''}>${pipeArt(p)}</button>`).join('')}</div></div>
+<div class="pm-tray" role="group" aria-label="관 조각 상자" ${tray.length&&!complete?'':'hidden'}>${tray.map(p=>`<button class="pm-piece ${picked===p.k?'is-picked':''}" data-piece="${p.k}" aria-pressed="${picked===p.k}" aria-label="${pieceName(p)} 조각, 누른 뒤 빈 칸을 누르거나 끌어 놓기" ${complete?'disabled':''}>${pipeArt(p)}</button>`).join('')}</div></div>
 <section class="pm-console" aria-label="장치 상태"><div class="pm-feedback ${complete?'good':''}" role="status">${status()}${saveError?' 저장하지 못했어. 창을 닫기 전에 기록을 확인해.':''}</div>
-<div class="pm-actions">${m.ventOpen?`<button data-vent aria-pressed="${!s.vent[n]}">${icon(s.vent[n]?'flask':'check')} 배출 밸브 ${s.vent[n]?'열림':'잠김'}</button>`:''}${s.air[n]>0?`<button data-release>공기 빼서 받침 내리기</button>`:''}${complete&&n<2?`<button data-next class="primary">다음 장치 ${icon('arrow')}</button>`:''}</div>
+<div class="pm-actions">${m.ventOpen?`<button data-vent ${complete?'disabled':''} aria-pressed="${!s.vent[n]}">${icon(s.vent[n]?'flask':'check')} 배출 밸브 ${s.vent[n]?'열림':'잠김'}</button>`:''}${s.air[n]>0?`<button data-release>공기 빼서 받침 내리기</button>`:''}${complete&&n<2?`<button data-next class="primary">다음 장치 ${icon('arrow')}</button>`:''}</div>
 <p class="pm-note">실제 도구를 세게 누르거나 입으로 불지 않아요.</p></section></div></div>`;
   const signal=renderSignal.signal;
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
   dialog.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{stopPump();picked=null;s.level=+b.dataset.level;s.air[s.level]=0;message='';trial=false;save();render();});
   dialog.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>{
+   if(pumping)return;
    const i=+b.dataset.cell,c=s.cells[n][i];
    if(picked!==null&&m.empty.includes(i)){place(i,picked);return;}
    if(c.type<0){message='먼저 아래 상자에서 관 조각을 골라 이 칸에 놓아 봐.';render();return;}
@@ -156,16 +162,18 @@ export function openPlayMission(){
   });
   dialog.querySelectorAll('.pm-piece').forEach(b=>{
    const k=+b.dataset.piece;
-   b.onclick=()=>{picked=picked===k?null:k;message='';sound();render();};
+   b.onclick=()=>{if(pumping)return;picked=picked===k?null:k;message='';sound();render();};
    touchDrag(b,{signal,selector:'.gas-pipe[data-slot="yes"]',onDrop:target=>place(+target.dataset.cell,k)});
   });
-  dialog.querySelector('[data-vent]')?.addEventListener('click',()=>{s.vent[n]=!s.vent[n];s.air[n]=0;message='';trial=false;sound();save();render();});
-  dialog.querySelector('[data-release]')?.addEventListener('click',()=>{s.air[n]=0;trial=false;message='공기를 빼니 주머니가 줄어들고 받침이 내려왔어.';sound();save();render();});
+  dialog.querySelector('[data-vent]')?.addEventListener('click',()=>{if(pumping||done())return;s.vent[n]=!s.vent[n];s.air[n]=0;message='';trial=false;sound();save();render();});
+  dialog.querySelector('[data-release]')?.addEventListener('click',()=>{if(pumping)return;s.air[n]=0;trial=false;message='공기를 빼니 주머니가 줄어들고 받침이 내려왔어.';sound();save();render();});
   const pump=dialog.querySelector('[data-pump]');
-  pump.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();try{pump.setPointerCapture(e.pointerId);}catch{}startPump();},{signal});
+  pump.addEventListener('pointerdown',e=>{if(e.button!==0||pumping)return;e.preventDefault();try{pump.setPointerCapture(e.pointerId);}catch{}startPump();},{signal});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])pump.addEventListener(type,stopPump,{signal});
   pump.addEventListener('keydown',e=>{if(!['Enter','Space'].includes(e.code))return;e.preventDefault();if(!e.repeat)startPump();},{signal});
   pump.addEventListener('keyup',e=>{if(['Enter','Space'].includes(e.code))stopPump();},{signal});
+  pump.addEventListener('click',e=>{if(e.detail===0&&!pumping){startPump();stopPump();}},{signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPump();},{signal});
   pump.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
   dialog.querySelector('[data-next]')?.addEventListener('click',()=>{s.level++;picked=null;message='';trial=false;save();render();dialog.querySelector('.pm-piece')?.focus();});
   if(nextTarget)dialog.querySelectorAll(nextTarget).forEach(el=>el.classList.add('is-next-action'));

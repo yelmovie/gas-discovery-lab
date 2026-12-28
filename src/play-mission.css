@@ -182,3 +182,7 @@ dialog.play-mission{font-size:16px}.pm-head{position:sticky;top:0;z-index:2;back
   .play-mission .pm-bench { min-width: 0; }
   .play-mission .gas-workbench { grid-template-columns: 56px minmax(120px, 1fr) 64px; gap: 6px; padding: 6px; min-width: 0; flex: 1 1 auto; }
 }
+.gas-play .gas-pipe:is(.is-placed,.is-empty).is-next-action{outline:0;border:3px solid #925519;background:#ffeca4;box-shadow:inset 0 0 0 2px #fff}
+.gas-play .gas-pipe.is-empty.is-next-action .pm-slot-plus{color:#62380e}
+.gas-play .gas-pump.is-next-action,.gas-play [data-vent].is-next-action{background:#ffdf68;color:#143f43}
+.gas-play .gas-pump{-webkit-touch-callout:none}

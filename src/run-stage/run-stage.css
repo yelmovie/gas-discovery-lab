@@ -73,20 +73,65 @@
 #app .activity-screen .activity-host .run-stage .transfer-slot .choice { font-size: var(--text-small); min-height: 44px; }
 /* 12-22 2차 공기 대시: 활동 화면 전체를 덮는 옆 달리기. 버튼은 산길 것을 그대로 쓴다. */
 /* 활동 칸 대신 #app 바로 아래에 붙여 머리말 아래(top은 스크립트가 맞춤)부터 화면 끝까지 덮는다. */
-#app>.run-stage.air-dash{position:fixed;left:0;right:0;bottom:0;top:0;z-index:30;display:block;overflow:hidden;border-radius:20px 20px 0 0;background:#bfe4f3;isolation:isolate;--run-key:clamp(56px,6.2vw,84px);--run-edge:clamp(10px,1.6vw,22px)}
+#app>.run-stage.air-dash{position:fixed;left:0;right:0;bottom:0;top:0;z-index:30;display:block;overflow:hidden;border-radius:20px 20px 0 0;background:#bfe4f3;isolation:isolate;--run-key:clamp(56px,6.2vw,84px);--run-edge:max(16px,1.9vw,env(safe-area-inset-left),env(safe-area-inset-right),env(safe-area-inset-bottom))}
 #app>.run-stage.air-dash .run-classic{margin-left:auto;min-height:48px;font-size:clamp(18px,1.3vw,24px);padding:8px 14px}
 .run-stage.air-dash .air-dash-pad{grid-template:var(--run-key)/repeat(2,calc(var(--run-key)*1.25));gap:10px}
 .run-stage.air-dash .air-dash-pad [data-run-dir=left]{grid-area:1/1}.run-stage.air-dash .air-dash-pad [data-run-dir=right]{grid-area:1/2}
 .run-stage.air-dash .air-dash-meter{padding:6px 12px;border-radius:10px;background:#fffef7e6;color:#2c524d;font:600 clamp(18px,1.4vw,24px)/1.3 var(--font-body);white-space:nowrap}
 .run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 64px);white-space:pre-line}
-.run-stage.air-dash .air-dash-act:disabled{opacity:.55}
-/* 높은 셋째 다리에서도 안내가 바람개비 윗부분을 가리지 않게 한다. */
-@media (min-width:960px){
- .air-dash[data-kind=wind]:is([data-cue=ready],[data-cue=back]) .run-speech{top:var(--run-edge)}
+/* 같은 위치에 ← →와 점프를 둔다. 필요한 행동만 점프 왼쪽에 보인다. */
+.run-stage button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.run-stage .run-actions button{grid-template-rows:auto auto;gap:3px;touch-action:none}
+.run-stage .run-actions .run-jump{background:#fff9e6;border:3px solid #225955;box-shadow:0 5px 0 #17494b}
+.run-stage .run-actions .run-jump svg{width:46%;height:auto;stroke-width:3}
+.run-stage.air-dash .air-dash-pad{grid-template:clamp(64px,9.6vmin,96px)/repeat(2,clamp(74px,11vmin,118px));gap:12px}
+.run-stage.air-dash .air-dash-pad button{border:3px solid #225955;box-shadow:0 5px 0 #17494b;background:#fffdf5}
+.run-stage.air-dash .air-dash-pad button svg{width:56%;height:64%;stroke-width:2.8}
+.run-stage.air-dash .run-actions{gap:16px;align-items:center}
+.run-stage.air-dash .run-jump{width:clamp(78px,12vmin,116px);height:clamp(78px,12vmin,116px)}
+.run-stage.air-dash .air-dash-act{
+ width:clamp(132px,17vmin,168px);height:clamp(78px,12vmin,116px);border-radius:24px;
+ grid-template: auto auto / auto auto;justify-content:center;column-gap:4px;row-gap:0;
 }
-.air-dash[data-kind=wind][data-cue=ready] .run-actions .air-dash-act,
-.air-dash[data-kind=wind][data-cue=jump] .run-actions .run-jump{
- background:#ffdf68;color:#143f43;outline:3px solid #205852;outline-offset:3px;
- box-shadow:0 0 0 4px #fff9e6,0 5px 0 #205852;
+.run-stage.air-dash .air-dash-act img{width:clamp(30px,4.5vmin,48px);height:auto;object-fit:contain;grid-row:1/3;max-height:52px}
+.run-stage.air-dash .air-dash-act span{white-space:nowrap}
+.run-stage.air-dash .air-dash-act strong{grid-column:2;line-height:1.4;font:600 clamp(15px,1.25vw,20px)/1.4 var(--font-body)}
+.run-stage.air-dash .air-dash-act strong:empty{display:none}
+.run-stage .dash-object{position:absolute;top:0;left:0;z-index:2;padding:0;border:4px solid #ffdc57;outline:3px solid #154947;border-radius:50%;background:#ffdc570f;box-shadow:inset 0 0 0 2px #17494b66,0 0 0 6px #fff8dcaa;touch-action:none;cursor:pointer}
+.run-stage .dash-object:focus-visible,.run-stage .dash-object.is-held{background:#ffdc5744;outline-width:6px}
+.run-stage .run-actions .air-dash-act,.run-stage.air-dash:is([data-cue=jump],[data-cue=gap]) .run-actions .run-jump,
+.run-stage:not(.air-dash) .run-actions :is(.run-jump.is-next-action,.run-record:enabled){
+ background:#ffdf68;color:#143f43;border:3px solid #205852;box-shadow:0 0 0 3px #fff9e6,0 6px 0 #205852;
 }
-@media (max-height:460px){.run-stage.air-dash{--run-key:52px}.run-stage.air-dash .run-speech{top:calc(var(--run-edge) + 52px);font-size:18px;padding:6px 12px;max-width:70%}}
+.run-stage .run-pad button:is(.is-held,:active),.run-stage .run-actions button:is(.is-held,:active):not(:disabled){
+ background:#9bf3df;transform:translateY(3px);box-shadow:0 2px 0 #17494b
+}
+.run-stage.air-dash .run-speech{pointer-events:none;width:max-content;max-width:88%;padding:6px 16px;top:calc(var(--run-edge) + 56px)}
+.run-stage.air-dash .run-top{flex-wrap:nowrap}
+@media(max-width:960px){
+ .run-stage.air-dash .run-place{display:none}
+ .run-stage.air-dash .air-dash-meter{font-size:16px;padding:6px 8px;white-space:normal}
+}
+@media(max-width:640px){
+ .run-stage.air-dash .air-dash-pad{grid-template:56px/repeat(2,56px);gap:6px}
+ .run-stage.air-dash .run-actions{gap:8px}
+ .run-stage.air-dash .run-jump{width:64px;height:64px;font-size:16px}
+ .run-stage.air-dash .air-dash-act{width:90px;height:64px;font-size:16px}
+ .run-stage.air-dash .air-dash-act img{display:none}
+ .run-stage.air-dash .air-dash-act strong{grid-column:1}
+}
+@media(max-height:500px){
+ .run-stage.air-dash .run-speech{font-size:16px;padding:4px 10px;top:calc(var(--run-edge) + 52px)}
+ .run-stage.air-dash .run-jump,.run-stage.air-dash .air-dash-act{height:68px}
+ .run-stage.air-dash .run-jump{width:68px}
+}
+.run-stage:not(.air-dash) .run-pad [data-run-dir=up]{grid-template-rows:1fr auto;padding:2px 0 4px}
+.run-stage:not(.air-dash) .run-pad [data-run-dir=up] svg{width:28px;height:28px}
+.run-stage:not(.air-dash) .run-pad [data-run-dir=up] span{font:700 clamp(14px,1.2vw,19px)/1.1 var(--font-body)}
+.run-stage:not(.air-dash) .run-pad button svg{stroke-width:2.7}
+.run-stage:not(.air-dash) .run-speech{pointer-events:none;width:max-content;max-width:58%;padding:5px 12px}
+.run-stage:not(.air-dash) .run-actions button{min-width:72px;min-height:72px}
+.run-stage:not(.air-dash) .run-record svg{width:36%;height:auto}
+.run-stage.air-dash[data-kind=wind][data-cue=ready] .run-speech{left:auto;right:var(--run-edge);transform:none;max-width:34%}
+.run-stage.air-dash .run-speech button{pointer-events:auto}
+.run-stage.air-dash .run-speech .npc-dialogue-voice{margin-left:6px}
