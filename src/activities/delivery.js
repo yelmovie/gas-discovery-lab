@@ -53,8 +53,10 @@ export function mountDelivery(host,task,ctx){
   </aside>
  </div>`;
  const layout=host.querySelector('.delivery-layout'),cards=host.querySelector('.gas-cards'),information=host.querySelector('.gas-information'),port=host.querySelector('.supply-port'),reasonSlot=host.querySelector('.reason-slot'),predictSlot=host.querySelector('.delivery-predict'),benchSlot=host.querySelector('.gas-bench');
+ // 예상 보기가 바로 위의 기체 통과 같은 순서로 놓이도록 한 번만 섞는다.
+ const gasOrder=shuffle(GASES);
  if(task.predict){const title=document.createElement('h3');title.className='reason-title';title.textContent='어떤 기체일까요?';
-  predictSlot.append(title,choices(shuffle(GASES.map(g=>g.name)),name=>{if(prediction||ctx.signal.aborted)return;prediction=GASES.find(g=>g.name===name).id;sound();render();}));}
+  predictSlot.append(title,choices(gasOrder.map(g=>g.name),name=>{if(prediction||ctx.signal.aborted)return;prediction=GASES.find(g=>g.name===name).id;sound();render();}));}
  // 키보드 사용자는 끌어 넣을 자리(시설 카드)에 Tab으로 가서 Enter·Space로 살펴본 기체를 넣는다.
  // 2026-11-30: 끌기가 어려운 손가락·마우스도 같은 진도가 나오게, 살펴본 뒤 「기체 넣는 곳」(시설 카드)을 눌러도 실린다. 카드만 눌러서는 여전히 실리지 않는다.
  const dropZone=host.querySelector('.facility-request');
@@ -87,7 +89,7 @@ export function mountDelivery(host,task,ctx){
  function inspectGas(id){if(delivered||ctx.signal.aborted)return;closeBench();previewId=id;read.add(id);sound();render();}
  const remind=()=>{sound();render();}; // 쉬는 통을 누르면 싣지 않고, 어디를 다시 볼지 한 번 더 말한다
  const tapTank=id=>!sendable(id)?showTest(id):again?remind():mustDrag?inspectGas(id):chooseGas(id),dropTank=id=>!sendable(id)?showTest(id):again?remind():chooseGas(id);
- for(const gas of shuffle(GASES)){
+ for(const gas of gasOrder){
   const b=button(`<span class="gas-orb gas-tank" style="--gas-color:${gas.color}" aria-hidden="true"><img src="/assets/visuals/gas-${gas.id}-v1.webp" alt="" draggable="false"><b>${escapeHTML(gas.symbol)}</b></span><strong>${gas.name}</strong>`,()=>tapTank(gas.id),'gas-card'),result=button('시험하기',()=>showTest(gas.id),'gas-result'),column=html('<div class="gas-column"></div>');
   b.dataset.gas=result.dataset.gas=gas.id;b.setAttribute('aria-label',`${gas.name} 통`);
   touchDrag(b,{signal:ctx.signal,selector:'.facility-panel',onDrop:()=>dropTank(gas.id)});

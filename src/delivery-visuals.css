@@ -256,10 +256,16 @@
   #app .activity-screen .delivery-layout .reason-slot .choice { min-height: 44px; font-size: 18px; }
   #app .activity-complete .delivery-layout .facility-art { max-height: 12dvh; }
 }
-/* 2026-12-02: 폰 세로에서 배송 1번 예상 칸(기체 세 개)을 한 줄로 두어 한 화면에 들어오게 한다. */
-@media (max-width: 600px) and (orientation: portrait) {
-  #app .delivery-layout .delivery-predict .choice-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
-  #app .activity-screen .delivery-layout .delivery-predict .choice { padding: 2px 6px; justify-content: center; }
+/* 예상은 통과 같은 순서의 한 줄. 긴 성질 보기는 문장마다 한 줄씩 둔다. */
+#app .delivery-layout .delivery-predict .choice-group {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, .7vw, 12px);
+}
+#app .activity-screen .delivery-layout .delivery-predict .choice {
+  justify-content: center;
+  gap: clamp(4px, .55vw, 10px);
+  padding: 4px;
+  text-align: center;
 }
 
 /* 2026-12-07 고른 기체 통이 반투명 카드 사이에서 묻혀 보여서, 고른 카드는 테두리와 들림으로 분명히 보인다. */
@@ -389,6 +395,57 @@
   #app .delivery-layout .gas-card strong { font-size: 18px; letter-spacing: -.03em; white-space: nowrap; }
   #app .delivery-layout .gas-orb.gas-tank { width: 28px; height: 38px; }
   #app .activity-complete .delivery-layout .facility-request { display: none; }
+}
+/* 질문과 보기 높이를 먼저 확보한다. 너비가 큰 화면에서도 결과 칸 때문에
+   마지막 보기가 아래 안내줄 뒤로 밀리지 않도록 남은 공간만 사용한다. */
+@media (min-width: 601px) {
+  #app .activity-screen:not(.activity-complete) .delivery-layout > .research-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-self: stretch;
+    gap: clamp(6px, 1.4dvh, 12px);
+    padding-block: 3px 6px;
+  }
+  .delivery-layout .research-panel > :is(.reason-slot, .gas-information) { flex: none; }
+  .delivery-layout .gas-cards {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .delivery-layout .gas-column {
+    min-height: 0;
+    grid-template-rows: auto minmax(48px, 1fr);
+  }
+  .delivery-layout .gas-result {
+    aspect-ratio: auto;
+    height: clamp(48px, 16dvh, 164px);
+    max-height: 100%;
+  }
+  .delivery-layout .gas-result:not(.is-known) { height: clamp(48px, 9dvh, 88px); }
+  .delivery-layout .gas-result.is-known .gas-scene {
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+  #app .delivery-layout .delivery-predict .reason-title { display: block; }
+}
+@media (min-width: 601px) and (max-height: 760px) {
+  #app .delivery-layout .reason-slot { padding: 8px; }
+  #app .delivery-layout .reason-title { margin-bottom: 6px; font-size: 20px; }
+  #app .delivery-layout .reason-slot .choice-group { gap: 6px; }
+  #app .activity-screen .delivery-layout .reason-slot .choice {
+    min-height: 48px;
+    padding-block: 4px;
+    font-size: clamp(18px, 1.4vw, 21px);
+  }
+}
+@media (min-width: 601px) and (max-height: 560px) {
+  #app .delivery-layout .gas-card { min-height: 54px; grid-template-columns: auto minmax(0, 1fr); padding: 2px; }
+  #app .delivery-layout .gas-orb.gas-tank { width: 32px; height: 42px; }
+  #app .delivery-layout .gas-card strong { white-space: normal; font-size: 18px; }
+  #app .delivery-layout .reason-slot { padding: 5px; }
+  #app .delivery-layout .reason-slot .choice-group { gap: 4px; }
+  #app .activity-screen .delivery-layout .reason-slot .choice { padding: 2px 4px; line-height: 1.15; }
 }
 @keyframes result-in { from { opacity: 0; transform: translateY(-14px) scale(.86); } }
 @keyframes test-flicker { 50% { transform: scaleY(1.07) skewX(-2deg); } }
