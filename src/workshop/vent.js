@@ -8,7 +8,7 @@ const SET = {
  wide: { w: 1440, h: 650, y: 128, ground: 740, cx: 740, bench: 0, arc: [740, 640, 610, 440] },
  tall: { w: 1090, h: 890, y: 190, ground: 1010, cx: 700, bench: -38, arc: [520, 610, 440, 360] },
 };
-const SLOT = { S: 112, M: 188, L: 284, balloon: 372 };
+const SLOT = { S: 92, M: 188, L: 284, balloon: 372 };
 const SAY = {
  bottle: '병을 하나 골라 온실 받침대에 놓아요.',
  balloon: '풍선으로 병 입구를 막아요.',

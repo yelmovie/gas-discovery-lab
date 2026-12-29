@@ -166,8 +166,8 @@ export function mountMountainRun(host,task,ctx,textures,{toClassic}){
  function setPhase(next){phase=next;root.dataset.phase=next;controls.reset();assist=false;guide();}
  function guide(){
   if(completed)return;
-  if(phase==='predict'){ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',HINTS);ctx.nextAction?.('.run-predict .choice-group');}
-  else if(phase==='run'){ctx.guide?.('산꼭대기로 가기',recordButton.disabled?'↑를 꾹 눌러 올라가요. 턱에서는 점프해요.':'기록 버튼을 눌러 봉지 크기를 남겨요.',HINTS);ctx.nextAction?.(recordButton.disabled?'[data-run-dir=up]':'.run-record');}
+  if(phase==='predict'){ctx.question?.('예상','산꼭대기에 가면 봉지는 어떻게 될까요?');ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',HINTS);ctx.nextAction?.('.run-predict .choice-group');}
+  else if(phase==='run'){ctx.question?.('관찰',recordButton.disabled?'산꼭대기까지 올라가요.':'산꼭대기의 봉지 크기를 기록해요.');ctx.guide?.('산꼭대기로 가기',recordButton.disabled?'↑를 꾹 눌러 올라가요. 턱에서는 점프해요.':'기록 버튼을 눌러 봉지 크기를 남겨요.',HINTS);ctx.nextAction?.(recordButton.disabled?'[data-run-dir=up]':'.run-record');}
   else{ctx.guide?.('새 상황에 적용','막대를 보고 골라요.',HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
  }
  function renderCompare(){

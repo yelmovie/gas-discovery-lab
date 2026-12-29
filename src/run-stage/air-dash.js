@@ -80,7 +80,8 @@ export async function mountAirDash(host,kind,ctx,{onDone,onClassic}){
   const amount=pumping()?`공기 ${dash.air}/${course.fullAir}`:'';
   if(progress.textContent!==amount)progress.textContent=amount;
  }
- say(text.intro);update();
+ // 질문이 제목에 남아 있을 때 달리기 화면에는 첫 동작만 안내한다.
+ say(ctx.question?text.intro.split('\n').at(-1):text.intro);update();
 
  const blocked=()=>finished||document.hidden||Boolean(document.querySelector('dialog[open]'));
  const input=bindRunInput(root,{signal,blocked,sideView:true,action:doAction});

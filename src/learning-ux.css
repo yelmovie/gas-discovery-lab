@@ -308,7 +308,12 @@ html body .concept-dialog.film-captions .concept-caption{position:absolute!impor
 .finale-duel .duel-claim{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#fff1ee;border:2px solid #e9a99b}
 .finale-duel .duel-claim img{width:72px;height:72px;object-fit:contain}
 .finale-duel .duel-claim p{margin:0;font-size:22px;line-height:1.35;font-weight:700;color:#6b2219;word-break:keep-all}
-.finale-duel h2{margin:0;font-size:22px;line-height:1.3;word-break:keep-all}
+.finale-duel h2{margin:0;font-size:clamp(24px,2.5vw,36px);line-height:1.3;word-break:keep-all;text-align:center}
+.finale-screen .finale-layout:has(.duel-claim){display:flex;justify-content:center;align-items:center}
+.finale-layout:has(.duel-claim) .core-visual,.finale-panel:has(.duel-claim)>h1{display:none}
+#app .finale-screen .finale-panel:has(.duel-claim){width:min(100%,860px);max-height:100%;overflow:auto}
+.finale-duel .duel-step{text-align:center}
+.finale-duel .duel-claim+h2{background:#114a4b;color:#fffdf3;padding:8px 12px;border-radius:16px;font-size:clamp(24px,2.5vw,36px)}
 .finale-duel .duel-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .finale-duel .duel-record{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px;text-align:left;font-size:19px;line-height:1.2}
 .finale-duel .duel-record .icon{flex:none;width:24px;height:24px}
@@ -337,7 +342,7 @@ html body .concept-dialog.film-captions .concept-caption{position:absolute!impor
  #app .finale-screen .finale-panel:has(.finale-duel){width:100%;max-width:none;margin:0;height:100%;max-height:100%;overflow:auto;padding:8px 14px}
  .finale-panel:has(.finale-duel) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .finale-duel .duel-options{grid-template-columns:repeat(3,minmax(0,1fr))}
- .finale-duel .duel-claim+h2{display:none}
+ .finale-duel .duel-claim+h2{font-size:20px;padding:4px 8px}
 }
 /* 12-22 2차: 오답 뒤 지우기 전 1.3초, 방금 기록을 깜빡여 보여 준다. */
 .activity-host.is-reviewing :is(.measurement-card.selected, .weigh-readout, .volume-record.recorded, .pipe-cell.has-flow, .run-compare .volume-records) { animation: review-pulse .62s ease-in-out 2; }

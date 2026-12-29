@@ -35,12 +35,16 @@ export function mountDelivery(host,task,ctx){
    <div class="gas-information" hidden></div>
   </section>
  </div>`;
+ const propertyQuestion=`${gas.name}의 어떤 성질이 필요할까요?`;
  const cards=host.querySelector('.gas-cards'),slot=host.querySelector('.reason-slot');
  const hint=host.querySelector('.delivery-hint'),information=host.querySelector('.gas-information');
  const stopped=()=>delivered||ctx.signal.aborted;
  const save=()=>ctx.saveDraft({selected,misses});
  function guide(){
   if(stopped())return;
+  host.querySelector('.facility-copy').textContent=selected?task.goal:task.facility;
+  if(selected)ctx.question?.('성질',propertyQuestion);
+  else ctx.question?.('기체',task.goal);
   const message=selected?'이곳에 필요한 성질을 골라요.':hint.hidden?'그림을 보고 기체 통을 눌러요.':'시설이 부탁한 일을 다시 읽고, 그 일에 맞는 성질을 가진 기체를 찾아봐요.';
   ctx.guide?.(selected?'성질 고르기':'기체 고르기',message,[task.clue,task.goal]);
   ctx.nextAction?.(selected?'.reason-slot .choice-group':'.gas-cards');
@@ -73,7 +77,7 @@ export function mountDelivery(host,task,ctx){
   slot.replaceChildren();
   if(selected){
    const title=document.createElement('h3');
-   title.textContent=`${gas.name}의 어떤 성질이 필요할까요?`;
+   title.textContent=propertyQuestion;
    slot.append(title,choices(reasons,chooseReason,{group:title.textContent,pace:false}));
   }
  }

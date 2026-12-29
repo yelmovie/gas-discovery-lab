@@ -60,7 +60,7 @@ export function mountChain(host, task, ctx) {
  const goals = () => S.goals([{ label: '구슬을 코어까지', done: st.lit }, { label: '성질 이름표 붙이기', done: st.labels.length === 3 }]);
  function guide(text) {
   const free = MODULES.some(id => st.at[id] === null), why = st.fail?.reason; goals();
-  if (st.lit) { S.say('성질 찾기', text || SAY.card, ['장치 속 공기가 어떻게 되고 있나요?', '불로 데우는 장치, 꾹 누르는 장치, 공기를 내보내는 장치를 찾아봐요.', '승강기는 데워서, 대포는 눌러서, 수레는 공기를 내보내서 움직여요.']); return; }
+  if (st.lit) { ctx.question?.('연결', '각 장치에 알맞은 성질 이름표를 붙여요.'); S.say('성질 찾기', text || SAY.card, ['장치 속 공기가 어떻게 되고 있나요?', '불로 데우는 장치, 꾹 누르는 장치, 공기를 내보내는 장치를 찾아봐요.', '승강기는 데워서, 대포는 눌러서, 수레는 공기를 내보내서 움직여요.']); return; }
   S.say(free ? '장치 놓기' : '시험하기', text || (free ? SAY.place : SAY.test), ['구슬이 멈춘 곳의 장치와 길을 살펴봐요.', '위로 올려야 하는 자리와 옆으로 멀리 가야 하는 자리를 찾아봐요.', TIP[why] || '수레는 길게 뚫린 가운데 자리에서 달릴 수 있어요.']);
  }
  const save = () => { if (!st.demo) ctx.saveDraft({ device: 'core', at: st.at, bottle: bottle(), press: st.press, turn: st.turn, trials: st.trials, misses: st.misses, lit: st.lit, labels: st.labels }); };

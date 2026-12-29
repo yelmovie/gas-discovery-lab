@@ -81,6 +81,12 @@ export function mountWeight(host,task,ctx){
   if(asking)return;
   const prepared=level===0&&zero,baseline=records.some(r=>r.valid&&r.tare===tare);
   const currentRecord={air,valid:prepared,jar:'rigid-jar',tare},canCompare=records.some(r=>compareMeasurements(r,currentRecord,task).ok);
+  if(level!==0)ctx.question?.('준비','저울의 수평을 맞춰요.');
+  else if(!zero)ctx.question?.('준비',onScale?'용기를 저울에서 내려요.':'빈 저울의 0점을 맞춰요.');
+  else if(predicting()&&baseline)ctx.question?.('예상',task.direction>0?'공기를 넣으면 저울의 숫자는 어떻게 될까요?':'공기를 빼면 저울의 숫자는 어떻게 될까요?');
+  else if(!onScale)ctx.question?.('준비','용기를 저울에 올려요.');
+  else if(canCompare)ctx.question?.('측정','무게를 다시 재어 봐요.');
+  else ctx.question?.('실험',task.direction>0?'용기에 공기를 더 넣어 봐요.':'용기에서 공기를 빼 봐요.');
   const step=level!==0?['1 · 수평 맞추기','저울이 기울었어요. 수평 맞추기를 눌러 방울을 가운데로 옮겨요.']:!zero?['1 · 0점 맞추기',onScale?'용기를 내려 빈 저울을 준비해요.':'아무것도 없는데 0.64 g이에요. 빈 저울 0점을 눌러 0으로 맞춰요.']:predicting()&&baseline?['2 · 예상하기','실험 전에 예상 하나를 골라요.']:!onScale?['1 · 용기 올리기','용기를 눌러 올리거나 저울로 끌어 옮겨요.']:!baseline?['1 · 저울 준비','저울을 다시 준비해요.']:canCompare?['3 · 다시 재기','다시 재기를 눌러 두 무게를 비교해요.']:['2 · 공기 바꾸기',`${task.direction>0?'공기 넣기':'공기 빼기'}를 꾹 눌러 ${task.minDelta}칸 이상 바꿔요.`];
   ctx.guide?.(...step,['같은 용기와 같은 저울로 비교해야 해요.','빈 저울의 0점과 수평을 먼저 확인해요.',`공기 ${task.minDelta}칸 이상을 ${task.direction>0?'넣고':'빼고'} 다시 재어 보아요. 펌프 버튼을 길게 눌러도 돼요.`]);
   ctx.nextAction?.(completed?[]:level!==0?'[data-action="level"]':!zero?onScale?'[data-action="place"]':'[data-action="zero"]':!onScale?'.scale-jar':predicting()&&baseline?'.weight-predict .choice-group':canCompare?'.record-button':`[data-action="${task.direction>0?'add':'remove'}"]`);
@@ -89,7 +95,7 @@ export function mountWeight(host,task,ctx){
  function tagOf(i){const order=[...selected].sort((x,y)=>x-y),[before,after]=task.direction>0?['넣기 전','넣은 뒤']:['빼기 전','뺀 뒤'],role=order[0]===i?before:order.length===2&&order[1]===i?after:'';return `${roundOf(i)}회차${role?` · ${role}`:''}`;}
  /** 저울 두 대를 나란히 놓고 더 무거운 쪽을 짚게 한다. 두 숫자의 차이는 짚은 뒤에 보여 준다(미리 보이면 답이 된다). */
  function showScales(choose){
-  hideScales();comparing=true;renderRecords();host.querySelector('.weight-layout').classList.add('is-comparing');ctx.guide?.('본 것 짚기','더 무거운 쪽을 눌러 봐요.');
+  hideScales();comparing=true;renderRecords();host.querySelector('.weight-layout').classList.add('is-comparing');ctx.guide?.('본 것 짚기','두 저울의 숫자를 비교해요.');
   const [first,later]=[...selected].sort((x,y)=>x-y),[left,same,right]=SPOTS,mass=i=>`${records[i].mass.toFixed(2)} g`;
   const scale=(i,spot)=>`<button type="button" class="weigh-side" data-value="${spot.value}" aria-label="${spot.label}"><span class="weigh-tag">${tagOf(i)}</span><span class="weigh-pic">${prop('jar','weigh-jar')}${prop('scale','weigh-scale')}<span class="weigh-readout">${mass(i)}</span></span></button>`;
   const box=html(`<div class="weigh-compare" role="group" aria-label="왼쪽 ${tagOf(first)} ${mass(first)}, 오른쪽 ${tagOf(later)} ${mass(later)}. 더 무거운 쪽을 눌러 봐요.">${scale(first,left)}<button type="button" class="weigh-same" data-value="${same.value}"><b aria-hidden="true">=</b>${same.label}</button>${scale(later,right)}</div>`);
@@ -128,7 +134,7 @@ export function mountWeight(host,task,ctx){
   if(resumeAsk){const resume=resumeAsk;resumeAsk=null;redoing=false;panel.classList.toggle('has-transfer',applying);resume();return;}
   let misses=0;
   mountTransfer(slot,task,ctx,{hints:task.transferHints||[],onMiss:()=>misses++,basis:task.askBasis?WEIGHT_BASIS:null,
-   seen:{spots:showScales,target:'.weigh-compare button',answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 저울의 숫자를 비교해 봐요.'},
+   seen:{question:'더 무거운 쪽을 눌러 봐요.',spots:showScales,target:'.weigh-compare button',answer:task.direction>0?'bigger':'smaller',retry:'공기를 다시 바꾸고, 두 저울의 숫자를 비교해 봐요.'},
    onSeen:()=>{hideScales();renderRecords();const noteText=predictionNote(PREDICTIONS,prediction,task.direction>0?'bigger':'smaller',SEEN);note.textContent=noteText;note.hidden=!noteText;if(task.transfer){applying=true;panel.classList.add('has-transfer');ctx.guide?.(task.transferTitle||'생활 속 예','저울에서 본 것으로 보기를 골라요.');}},
    redo:resume=>{
     const first=records[Math.min(...selected)];
@@ -181,4 +187,3 @@ export function mountWeight(host,task,ctx){
  // 질문 도중에 새로고침했으면 기록한 두 무게로 질문을 다시 연다.
  {const last=records.length-1,first=records.findIndex((r,i)=>i<last&&compareMeasurements(r,records[last],task).ok);if(first>=0){selected=[first,last];compareSelected();}}
 }
-

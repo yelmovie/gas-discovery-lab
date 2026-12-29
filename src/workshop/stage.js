@@ -271,11 +271,11 @@ export function createStage(host, ctx, { device, label, art = [], layouts, backd
  S.ask = ({ question, options, answer, retry, hints, onRight, onWrong }) => {
   let misses = 0; askHints = hints; const review = back => { missed.add(device); S.say('다시 살펴봐요', retry); onWrong(open, back); };
   const open = () => {
-   if (signal.aborted || S.done) return; S.forget(); S.closeSteps(); hold(null); S.asking = true; root.classList.add('is-asking'); slot.replaceChildren(html(`<h3>${escapeHTML(question)}</h3>`), choices(shuffle(options), value => {
-    if (signal.aborted) return; const keyed = document.activeElement?.matches('.ws-ask :focus-visible'); S.asking = false; root.classList.remove('is-asking'); slot.replaceChildren();
+   if (signal.aborted || S.done) return; S.forget(); S.closeSteps(); hold(null); S.asking = true; ctx.question?.('관찰', question); root.classList.add('is-asking'); slot.replaceChildren(html(`<h3>${escapeHTML(question)}</h3>`), choices(shuffle(options), value => {
+    if (signal.aborted) return; const keyed = document.activeElement?.matches('.ws-ask :focus-visible'); S.asking = false; ctx.question?.(); root.classList.remove('is-asking'); slot.replaceChildren();
     if (value === answer) { sound('success'); onRight(misses); return; }
     misses++; refocus = keyed; sound('retry'); review();
-   })); pickSay(hints); ctx.nextAction?.('.ws-ask .choice-group');
+   }, { group: question })); pickSay(hints); ctx.nextAction?.('.ws-ask .choice-group');
   }; if (missed.has(device)) review(true); else open();
  };
  /** 자동재생은 물음을 대신 풀지 않는다. 물음이 떠 있으면 고르라는 말만 하고 멈춘다. */

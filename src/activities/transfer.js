@@ -16,6 +16,9 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
  const steps=hints.filter(Boolean),tried=new Set(),choicesAt=`.${slot.classList[0]} .choice-group`;let level=0,done=false,stage=seen?'seen':'apply',picked,arcadeOff=false;
  const spotting=()=>stage==='seen'&&!!seen.spots,next=()=>ctx.nextAction?.(spotting()?seen.target:choicesAt);
  function ask(){
+  const apply=stage==='apply',q=stage==='basis'?basis:apply?null:seen,picture=apply&&task.example;
+  const prompt=apply?task.transfer:q.question;
+  ctx.question?.(spotting()?'비교':stage==='basis'?'근거':apply?'적용':'관찰',prompt);
   // 12-22 2차: task.arcade가 있으면 생활 속 예를 고르기 전에 직접 달려 확인한다(공기 대시). 12-25: 달리기가 끝나도 답은 채워지지 않고, 같은 질문의 답을 학생이 고른다.
   if(stage==='apply'&&task.arcade&&!arcadeOff){
    const host=slot.closest('.activity-host');if(host){
@@ -26,10 +29,9 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    }
   }
   // 12-12 오후: 결론 뒤에 basis({question,options,answer,retry})가 있으면 「어떻게 알았나요?」를 하나 더 묻는다(11번 근거 고르기 방식).
-  const apply=stage==='apply',q=stage==='basis'?basis:apply?null:seen,picture=apply&&task.example;
   if(stage==='basis')ctx.guide?.('근거 고르기','실험에서 본 것으로 골라요.');
   slot.hidden=spotting();
-  slot.innerHTML=slot.hidden?'':`<div class="transfer-question${picture?' has-example':''}">${picture?`<img class="transfer-example" src="${task.example}" alt="${escapeHTML(task.exampleAlt||'')}" draggable="false">`:''}<h3>${escapeHTML(apply?task.transfer:q.question)}</h3></div>`;
+  slot.innerHTML=slot.hidden?'':`<div class="transfer-question${picture?' has-example':''}">${picture?`<img class="transfer-example" src="${task.example}" alt="${escapeHTML(task.exampleAlt||'')}" draggable="false">`:''}<h3>${escapeHTML(prompt)}</h3></div>`;
   let group=null;const choose=value=>{
    if(done||ctx.signal.aborted)return;
    if(value===(apply?task.answer:q.answer)){
@@ -43,13 +45,13 @@ export function mountTransfer(slot,task,ctx,{hints,onMiss=()=>{},onCorrect,evide
    const hint=own||(!apply&&q.retry)||steps[Math.min(apply?++level:1,steps.length)-1];
    // 12-12 오후: 다시 한 뒤에는 첫 질문(본 것)부터 다시 묻는다. 뒤 질문만 찍어 넘어가지 않게.
    // 12-22 2차: 지우기 전에 방금 기록을 1.3초 보여 준다(무엇을 다시 하는지 보이게). 그동안 보기는 숨긴다.
-   if(redo){slot.hidden=true;const view=slot.closest('.activity-host')||slot.parentElement;view?.classList.add('is-reviewing');ctx.nextAction?.([]);
+   if(redo){ctx.question?.('다시 보기','실험 결과를 다시 살펴봐요.');slot.hidden=true;const view=slot.closest('.activity-host')||slot.parentElement;view?.classList.add('is-reviewing');ctx.nextAction?.([]);
     setTimeout(()=>{view?.classList.remove('is-reviewing');if(done||ctx.signal.aborted)return;redo(()=>{if(done||ctx.signal.aborted)return;stage=seen?'seen':'apply';ask();next();},hint);},1300);}
    sound('retry');ctx.guide?.('다시 생각해요',hint);announce(hint); // 12-22: 오답음 먼저, 대사는 그 뒤(겹치지 않게)
    if(!redo&&evidence)lookAgain(group,[...(slot.closest('.activity-host')||document).querySelectorAll(evidence)],ctx,choicesAt);
   };
   if(spotting()){seen.spots(choose);return;}
-  group=choices(shuffle(apply?task.choices:q.options),choose);
+  group=choices(shuffle(apply?task.choices:q.options),choose,{group:prompt});
   slot.append(group);
  }
  ask();

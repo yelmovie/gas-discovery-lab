@@ -677,3 +677,63 @@ html body #app .has-film :is(.story-card,.ending-copy) :is(h1,p){text-wrap:balan
  #app .activity-screen .mission-guide .mission-npc,
  #app .activity-screen .mission-guide .mission-direction::before {display:none}
 }
+
+/* 답을 고르는 동안 제목 한 곳에만 현재 질문을 표시한다. 제목 높이만큼 실험 칸이 줄어 선택지를 가리지 않는다. */
+.mission-prompt .prompt-kind:empty{display:none}
+@media(min-width:601px) and (min-height:601px){
+ .activity-screen:has(.weigh-compare) .mission-heading[data-question]{margin-top:clamp(0px,calc(40dvh - 22vw),92px)}
+ .activity-screen:has(.weigh-compare) .mission-heading[data-question] h1{font-size:clamp(32px,3vw,44px)}
+}
+.activity-screen .mission-heading[data-question]{margin-inline:clamp(170px,13vw,220px);align-self:center}
+.mission-heading[data-question] .mission-prompt{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:top;gap:clamp(8px,1vw,16px);
+ max-width:100%;padding:8px clamp(14px,1.3vw,24px);border:2px solid #ffe4a4;border-radius:22px;
+ color:#fffef6;background:#10474a;box-shadow:0 4px 12px #07282e40;text-shadow:none;
+}
+.activity-screen .mission-heading[data-question] h1{
+ min-width:0;margin:0;font-size:clamp(26px,2.55vw,42px);font-weight:700;line-height:1.23;
+ color:inherit;text-wrap:balance;word-break:keep-all;text-shadow:none
+}
+.mission-prompt .prompt-kind{
+ flex:none;padding:4px 10px;border-radius:12px;background:#ffe19c;color:#283d34;
+ font:700 clamp(16px,1.2vw,22px)/1.2 var(--font-display)
+}
+.mission-heading[data-question]+.activity-host :is(.transfer-question h3,.ws-ask h3,.weight-predict h2,.mountain-predict h2,.run-predict h2,.delivery-question h2,.reason-slot h3){display:none}
+#app .mission-heading[data-question]+.activity-host .transfer-question.has-example{grid-template-columns:minmax(0,1fr);justify-items:center}
+.mission-heading[data-question]+.activity-host .transfer-example{max-width:clamp(60px,13dvh,140px)}
+@media(max-width:920px),(max-height:600px){
+ .activity-screen .mission-heading[data-question]{margin-inline:154px}
+ .activity-screen .mission-heading[data-question] h1{font-size:clamp(20px,2.65vw,25px)}
+ .mission-heading[data-question] .mission-prompt{padding:5px 12px;gap:8px;border-radius:16px}
+ .mission-prompt .prompt-kind{font-size:15px;padding:3px 8px}
+}
+@media(max-width:700px),(max-height:480px){
+ .mission-heading[data-question] .prompt-kind{display:none}
+ .activity-screen .mission-heading[data-question] h1{font-size:20px}
+}
+@media(max-width:600px){.activity-screen .mission-heading[data-question]{margin-inline:0}}
+/* 휴대폰 가로 화면에서는 첫 측정값을 한 줄로 묶어 세 보기 모두 손가락으로 누를 수 있게 한다. */
+@media(max-width:600px),(max-height:520px){
+ #app .weight-layout .records-panel:has(.weight-predict:not([hidden])) .measurement-card:only-child{
+  display:flex;align-items:center;justify-content:space-evenly;width:100%;min-height:44px;padding:3px 5px;gap:4px
+ }
+ #app .weight-layout .records-panel:has(.weight-predict:not([hidden])) .measurement-card strong{font-size:20px}
+ #app .weight-layout .weight-predict{padding:6px}
+ #app .weight-layout :is(.weight-predict,.weight-transfer) .choice-group{gap:5px}
+ #app .weight-layout :is(.weight-predict,.weight-transfer) .choice{min-height:44px;padding-block:4px}
+ #app .weight-layout .weight-transfer:has(.choice-group){gap:4px;padding:6px}
+ #app .weight-layout .weight-transfer:has(.choice-group) .transfer-question:not(.has-example){display:none}
+}
+@media(min-width:601px) and (max-height:520px){
+ #app .weight-layout .weight-transfer:has(.has-example):has(.choice-group){display:grid;grid-template-columns:18% minmax(0,1fr);align-items:center}
+ #app .weight-layout .records-panel.has-transfer{gap:4px}
+ #app .weight-layout .weight-prediction-note{padding:4px 6px;font-size:16px}
+ #app .activity-screen .delivery-layout .facility-art{max-height:34dvh}
+ #app .activity-screen .delivery-layout .facility-panel:has(.delivery-hint:not([hidden])) .facility-art{max-height:22dvh}
+}
+@media(max-width:600px){
+ #app .activity-screen .weight-layout:has(.weight-predict:not([hidden]),.weight-transfer .choice-group){grid-template-rows:minmax(0,1fr) auto}
+ #app .weight-layout .records-panel:has(.weight-predict:not([hidden]),.weight-transfer .choice-group){gap:6px;max-height:none}
+ #app .weight-layout:has(.weight-transfer .choice-group) .weight-actions{display:none}
+ #app .weight-layout .weight-transfer .transfer-example{max-width:64px}
+}

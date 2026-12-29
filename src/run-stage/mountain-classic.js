@@ -40,8 +40,8 @@ export function mountMountainClassic(host,task,ctx){
  const save=()=>ctx.saveDraft(draft());
  function guide(){
   if(completed)return;
-  if(phase==='predict'){ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.mountain-predict .choice-group');}
-  else if(phase==='observe'){ctx.guide?.('봉지 관찰',station==='summit'?'봉지 크기 기록하기를 눌러요.':'산꼭대기 · 낮은 압력을 눌러요.',MOUNTAIN_HINTS);ctx.nextAction?.(station==='summit'?'.mountain-record':'.mountain-stations [data-station="summit"]');}
+  if(phase==='predict'){ctx.question?.('예상','산꼭대기에 가면 봉지는 어떻게 될까요?');ctx.guide?.('예상하기','출발 전에 예상 하나를 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.mountain-predict .choice-group');}
+  else if(phase==='observe'){ctx.question?.('관찰',station==='summit'?'산꼭대기의 봉지 크기를 기록해요.':'산꼭대기로 가서 봉지 크기를 살펴봐요.');ctx.guide?.('봉지 관찰',station==='summit'?'봉지 크기 기록하기를 눌러요.':'산꼭대기 · 낮은 압력을 눌러요.',MOUNTAIN_HINTS);ctx.nextAction?.(station==='summit'?'.mountain-record':'.mountain-stations [data-station="summit"]');}
   else{ctx.guide?.('새 상황에 적용','막대를 보고 골라요.',MOUNTAIN_HINTS);ctx.nextAction?.('.transfer-slot .choice-group');}
  }
  function render(){

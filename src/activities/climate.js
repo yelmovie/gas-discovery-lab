@@ -80,6 +80,8 @@ function mountClassic(host,task,ctx){
   const ratio=volumeFor(task.mode,condition),both=validVolumePair(records,task),waiting=predicting();
   const operation=temperature?`병을 ${labels[task.target]}으로 밀어요.`:'피스톤을 아래로 밀어요.';
   ctx.guide?.(waiting?'예상하기':both?'새 상황에 적용':'조건 바꾸기',waiting?'실험 전에 예상 하나를 골라요.':both?(temperature?'풍선과 막대를 보고 골라요.':'피스톤과 막대를 보고 골라요.'):operation,[temperature?'공기의 양과 바깥 압력은 그대로 두고 온도만 바꿔요.':'압력은 누르는 힘의 세기예요. 공기의 양과 온도는 그대로 두고 압력만 바꿔요.','한 가지만 바꾸고 처음과 나중을 비교해요.','막대 길이는 공기가 차지하는 공간을 나타내요.']);
+  if(waiting)ctx.question?.('예상',predict.question(labels[task.target]));
+  else if(!both)ctx.question?.('실험',operation);
   predictPanel.hidden=!waiting;host.querySelector('.volume-records').hidden=waiting;
   host.querySelector('.climate-layout').classList.toggle('is-applying',both); // 12-11 T1: 기록이 모이면 조건 이름표·슬라이더 줄을 접고 막대로 푼다
   slider.disabled=waiting||completed;if(waiting)scene.setAttribute('aria-disabled','true');else if(!completed)scene.removeAttribute('aria-disabled');

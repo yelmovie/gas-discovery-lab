@@ -363,9 +363,9 @@ function showStage(host,stage){
  }
 }
 function showActivity(host,stage,index,{mount,mountPlayer}){
- const task=stage.tasks[index];host.classList.add('activity-screen');host.dataset.stage=stage.id;
+ const task=stage.tasks[index];host.classList.add('activity-screen');host.dataset.stage=stage.id;host.dataset.task=task.id;
  host.innerHTML=`<img class="scene-background" src="/assets/${stage.id}.webp" alt=""><div class="activity-shade"></div>
-  <header class="mission-heading"><div class="eyebrow">${stage.name}<span class="task-count"> · 의뢰 ${index+1}/${stage.tasks.length}</span></div><h1 tabindex="-1">${task.title}</h1></header>
+  <header class="mission-heading"><div class="eyebrow">${stage.name}<span class="task-count"> · 의뢰 ${index+1}/${stage.tasks.length}</span></div><div class="mission-prompt"><span class="prompt-kind" aria-hidden="true"></span><h1 tabindex="-1" aria-live="polite" aria-atomic="true">${task.title}</h1></div></header>
   <div class="activity-host"></div>
   <footer class="mission-rail">
    <div class="mission-guide"><img class="mission-npc" src="/assets/${stage.npc}-portrait.webp" alt="" draggable="false"><span class="mission-direction" id="next-action-guide"></span></div>
@@ -373,15 +373,24 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
   </footer>`;
  let completing=false,hints=['조작 도구를 찾고, 한 조건씩 바꾸어 살펴봐요.','관찰하고 처음 상태와 비교해요.'];
  const direction=host.querySelector('.mission-direction');
+ // 같은 제목 자리에 지금 답해야 할 질문을 보여 준다. 힌트와 피드백은 말풍선에만 갱신한다.
+ const heading=host.querySelector('.mission-heading'),title=heading.querySelector('h1'),kind=heading.querySelector('.prompt-kind');
+ function question(label='미션',text=task.goal){
+  if(completing||abort.signal.aborted)return;
+  heading.toggleAttribute('data-question',Boolean(text));
+  if(kind.textContent!==label)kind.textContent=label;
+  if(title.textContent!==(text||task.title))title.textContent=text||task.title;
+ }
  // 연타 무시(2026-12-12): 받지 않은 누름이 있으면 안내 말풍선에 잠깐 알리고, 그 사이 안내가 바뀌지 않았으면 원래 안내(음성 줄 포함)를 되돌린다.
  {const NOTE='천천히 하나씩 눌러 봐요.';let timer=0,kept=null;host.addEventListener('gas-rushed',()=>{if(direction.textContent!==NOTE){kept=document.createDocumentFragment();kept.append(...direction.childNodes);direction.textContent=NOTE;}clearTimeout(timer);timer=setTimeout(()=>{if(kept&&direction.textContent===NOTE)direction.replaceChildren(kept);kept=null;},1800);},{signal:abort.signal});}
  const nextAction=selectors=>{host.querySelectorAll('.is-next-action').forEach(el=>el.classList.remove('is-next-action'));for(const selector of Array.isArray(selectors)?selectors:[selectors])if(selector)host.querySelectorAll(selector).forEach(el=>el.classList.add('is-next-action'));};
  const player=mountPlayer(host,{signal:abort.signal,onInstruction:text=>{narration.stop();direction.textContent=text;},onTargets:nextAction});
- const context={signal:abort.signal,draft:store.save.drafts[task.id],
+ question();
+ const context={signal:abort.signal,draft:store.save.drafts[task.id],question,
   playback:spec=>player.configure(spec),nextAction,getPlaybackSpeed:()=>player.speed,
   saveDraft:draft=>{if(completing||context.signal.aborted)return;store.save.drafts[task.id]=draft;persist();},
   guide:(step,text,newHints)=>{host.dataset.step=step;if(text!==null&&player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},
-  complete:(summary,details)=>{if(completing||context.signal.aborted)return;completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id),rounds=evidenceRounds(task,details);award(stage,task,summary,rounds.length?{...details,rounds}:details);/* 12-22: 무게·부피 증거는 회차별로도 남긴다 */cue('award',{delay:.95});
+  complete:(summary,details)=>{if(completing||context.signal.aborted)return;question('','');completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id),rounds=evidenceRounds(task,details);award(stage,task,summary,rounds.length?{...details,rounds}:details);/* 12-22: 무게·부피 증거는 회차별로도 남긴다 */cue('award',{delay:.95});
    const finished=completeStage(store.save,stage.id);
    if(finished&&!alreadyComplete&&!store.demo)pendingRestoration.add(stage.id);
    const nextIndex=index<stage.tasks.length-1?index+1:stage.tasks.findIndex(t=>!store.save.evidence[stage.id].some(e=>e.taskId===t.id));

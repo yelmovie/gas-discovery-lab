@@ -31,6 +31,20 @@ function audit(){
   const shown=el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&Number(s.opacity)!==0&&r.width>0&&r.height>0&&!el.closest('[hidden],[inert]')&&!el.closest('details:not([open]) > :not(summary)');};
   const scope=document.querySelector('.activity-screen,.stage-screen,.finale-screen');
   if(!scope)throw Error('Expected an actual facility or experiment screen');
+  const prompt=scope.querySelector('.mission-heading[data-question] .mission-prompt');
+  if(scope.matches('.activity-screen:not(.activity-complete)')&&!prompt)add('missing-question',scope);
+  if(prompt){
+    const r=prompt.getBoundingClientRect(),title=prompt.querySelector('h1');
+    if(!shown(title)||!title.textContent.trim()||r.top<0||r.bottom>innerHeight||Math.abs(r.left+r.width/2-innerWidth/2)>4)add('question-position',prompt);
+    if(parseFloat(getComputedStyle(title).fontSize)<20)add('question-size',title);
+    for(const button of document.querySelectorAll('.global-controls button,.weigh-compare button,.choice-group .choice,.gas-card')){
+      if(!shown(button))continue;
+      const b=button.getBoundingClientRect();
+      if(r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top)add('question-overlap',button);
+    }
+    const scales=scope.querySelector('.weigh-compare');
+    if(scales&&shown(scales)&&!scope.querySelector('.is-reviewing')&&title.textContent!=='더 무거운 쪽을 눌러 봐요.')add('wrong-comparison-question',title);
+  }
   const experiment=scope.querySelector('.activity-host');
   if(experiment&&experiment.clientHeight<80)add('experiment-area-too-short',experiment,`${experiment.clientHeight}px`);
   const inView=r=>r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
@@ -219,4 +233,3 @@ console.log(JSON.stringify({screens:report.length,errors,resources,failures},nul
 assert.equal(errors.length,0,'No JavaScript errors');
 assert.equal(resources.length,0,'No missing resources');
 assert.equal(failures.length,0,'No text overlaps, clipping, unreachable controls or horizontal overflow');
-
