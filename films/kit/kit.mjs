@@ -11,7 +11,9 @@ const box=({x,y,w,h})=>`left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)
 // 이름표: 장면(beat) 시작 뒤 1.1초에 물체 위에 붙고, 다음 장면 직전에 떨어진다. 마지막 장면 것은 끝까지 남는다.
 const TAG_IN=1.1,TAG_OUT=.25;
 
+import {diagramPage} from '../diagrams.mjs';
 export function renderFilm(film){
+  if(film.diagram)return diagramPage(film.id);
   const labels=CONCEPT_LABELS[film.id];
   if(!labels)throw Error(`알 수 없는 개념영상 ${film.id}`);
   const objects=film.objects.map(o=>o.html

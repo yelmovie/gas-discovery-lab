@@ -1,7 +1,7 @@
 // 의뢰 4. 중앙 코어의 복구 장치(2026-12-24): 앞 의뢰에서 쓴 세 성질의 장치를 이어 구슬을 코어까지 보내고, 장치마다 이용한 성질을 붙인다.
 // 구슬은 rules.js의 계산대로 구른다. 멈춘 자리만 알려 주고, 무엇을 바꿀지는 학생이 정한다.
 import { createStage, mix, ease } from './stage.js';
-import { CHAIN, MODULES, PROPERTY, BALL, createChain, stepChain, airCells, clamp } from './rules.js';
+import { CHAIN, MODULES, PROPERTY, BALL, createChain, stepChain, airCells, clamp, liftSensor } from './rules.js';
 import { shuffle } from '../ui.js';
 import { sound, cue } from '../audio.js';
 
@@ -15,14 +15,14 @@ const SET = {
   shelf: [826, 672, 632, 687], core: [470, 700, 300], way: [[661, 663], [620, 666], [570, 667], [520, 667]], cardY: 306, card: [224, 86],
   tops: [[[-60, 788], [30, 842], [170, 928], [196, 932]], [[316, 832], [384, 840]], [[770, 904], [826, 912]], [[946, 520], [974, 520]]] },
 };
-const NAME = { lift: '풍선 승강기', cannon: '공기 대포', cart: '바람 수레' }, PLACE = ['첫째 자리', '둘째 자리', '셋째 자리'];
+const NAME = { lift: '센서 승강기', cannon: '공기 대포', cart: '바람 수레' }, PLACE = ['첫째 자리', '둘째 자리', '셋째 자리'];
 const CARD = { temperature: ['따뜻하면', '부피가 커져요'], pressure: ['누르면', '부피가 작아져요'], motion: ['공기가 나가면', '반대로 밀려요'] };
 const SAY = {
  place: '장치 셋을 빈자리에 하나씩 놓아요.',
  test: '장치를 맞추고, 빗장을 뽑아 시험해요.',
  run: '구슬이 어디까지 가는지 살펴봐요.',
  empty: '빈자리에서 멈췄어요. 여기에 장치를 놓아요.',
- 'lift-low': '구슬이 선반까지 못 올라갔어요. 병을 살펴봐요.',
+ 'lift-low': '위쪽 센서가 켜지지 않았어요. 병의 크기를 바꿔 봐요.',
  'lift-gap': '올라갔지만 다음 선반이 멀어요. 자리를 바꿔 봐요.',
  'cannon-weak': '구슬이 선반까지 못 날았어요. 세기를 바꿔 봐요.',
  'cannon-far': '구슬이 선반을 지나쳤어요. 세기를 바꿔 봐요.',
@@ -35,12 +35,12 @@ const SAY = {
  wrong: '장치가 움직이는 모습을 보고 다시 골라요.',
  more: '딱 맞아요! 남은 이름표도 붙여요.',
 };
-const TIP = { 'lift-low': '병이 크면 속에 든 공기가 많아 부피가 더 많이 커져요.', 'cannon-weak': '많이 누를수록 공기가 구슬을 세게 밀어요.', 'cannon-far': '덜 누르면 구슬이 더 낮고 가깝게 날아요.', 'cart-back': '수레는 공기가 나가는 쪽의 반대쪽으로 가요.',
+const TIP = { 'lift-low': '온도를 똑같이 높이면 큰 병에서 비눗막이 더 높이 부풀어요.', 'cannon-weak': '많이 누를수록 공기가 구슬을 세게 밀어요.', 'cannon-far': '덜 누르면 구슬이 더 낮고 가깝게 날아요.', 'cart-back': '수레는 공기가 나가는 쪽의 반대쪽으로 가요.',
  'cart-side': '수레는 공기가 나가는 쪽의 반대쪽으로 가요.' };
 
 export function mountChain(host, task, ctx) {
  const saved = ctx.draft?.device === 'core' ? ctx.draft : {};
- const S = createStage(host, ctx, { device: 'core', label: '구슬이 굴러가는 길과 장치를 놓을 세 자리, 중앙 공기 코어가 있는 기계실', art: ['core', 'bottle', 'neck', 'lamp', 'orb', 'wheel', 'nozzle'], layouts: SET,
+ const S = createStage(host, ctx, { device: 'core', label: '구슬이 굴러가는 길과 장치를 놓을 세 자리, 중앙 공기 코어가 있는 기계실', art: ['core', 'orb', 'wheel', 'nozzle'], layouts: SET,
   backdrop: { name: 'bg-core', ground: .874, at: tall => SET[tall ? 'tall' : 'wide'].ground } });
  const { g, root } = S, spots = [0, 1, 2], where = saved.at || {};
  const st = { at: Object.fromEntries(MODULES.map(id => [id, spots.includes(where[id]) ? where[id] : null])), big: saved.bottle === 'L' ? 1 : 0, press: clamp(Number(saved.press ?? .3) || 0),
@@ -60,13 +60,13 @@ export function mountChain(host, task, ctx) {
  const goals = () => S.goals([{ label: '구슬을 코어까지', done: st.lit }, { label: '성질 이름표 붙이기', done: st.labels.length === 3 }]);
  function guide(text) {
   const free = MODULES.some(id => st.at[id] === null), why = st.fail?.reason; goals();
-  if (st.lit) { ctx.question?.('연결', '각 장치에 알맞은 성질 이름표를 붙여요.'); S.say('성질 찾기', text || SAY.card, ['장치 속 공기가 어떻게 되고 있나요?', '불로 데우는 장치, 꾹 누르는 장치, 공기를 내보내는 장치를 찾아봐요.', '승강기는 데워서, 대포는 눌러서, 수레는 공기를 내보내서 움직여요.']); return; }
+  if (st.lit) { ctx.question?.('연결', '각 장치에 알맞은 성질 이름표를 붙여요.'); S.say('성질 찾기', text || SAY.card, ['장치 속 공기가 어떻게 되고 있나요?', '따뜻한 물에 담근 병과 누르는 통, 공기가 나오는 관을 찾아봐요.', '승강기는 비눗막의 변화를 감지해요. 대포는 공기를 누르고, 수레는 공기를 내보내요.']); return; }
   S.say(free ? '장치 놓기' : '시험하기', text || (free ? SAY.place : SAY.test), ['구슬이 멈춘 곳의 장치와 길을 살펴봐요.', '위로 올려야 하는 자리와 옆으로 멀리 가야 하는 자리를 찾아봐요.', TIP[why] || '수레는 길게 뚫린 가운데 자리에서 달릴 수 있어요.']);
  }
  const save = () => { if (!st.demo) ctx.saveDraft({ device: 'core', at: st.at, bottle: bottle(), press: st.press, turn: st.turn, trials: st.trials, misses: st.misses, lit: st.lit, labels: st.labels }); };
 
  // ── 만지는 곳 ──
- function place(id, i) { const other = who(i); if (other) st.at[other] = st.at[id]; st.at[id] = i; st.fail = null; sound('connect'); S.snap(mid(i), site(i).y + 40); save(); guide(); }
+ function place(id, i) { const other = who(i); if (other) st.at[other] = st.at[id]; st.at[id] = i; st.fail = null; sound('connect'); S.snap(mid(i), site(i).y + 40); save(); guide(id === 'lift' ? '비눗막이 부풀면 센서가 알아채고 모터가 판을 올려요.' : undefined); }
  const parts = {};
  for (const id of MODULES) parts[id] = S.part(id, { label: () => `${NAME[id]}${st.at[id] === null ? '' : `, ${PLACE[st.at[id]]}`}`, home: () => seat(id),
   /* 걸려 있을 때는 장치와 이름을 다 집을 수 있고(글은 작은 화면에서도 줄지 않는다), 놓은 뒤에는 윗부분만 집는다. 아래는 병·관을 만지는 자리다 */
@@ -97,7 +97,10 @@ export function mountChain(host, task, ctx) {
   st.pin = Math.min(1, st.pin + dt * 5); if (st.pin < 1) return; const { sim } = st, b = sim.ball; st.acc += dt;
   for (; st.acc >= 1 / 60 && !sim.result; st.acc -= 1 / 60) {
    const vx = b.vx, vy = b.vy; stepChain(sim, 1 / 60); if (st.n++ % 4 === 0) st.trail.push([b.x, b.y]); if (Math.hypot(b.vx - vx, b.vy - vy) > 260 && !b.inside) sound('tap');
-   sim.mods.forEach((m, i) => { if (st.seen[i] === m.state) return; const was = st.seen[i]; st.seen[i] = m.state; if (m.kind === 'lift' && m.state === 'work') cue('pump');
+   sim.mods.forEach((m, i) => { if (st.seen[i] === m.state) return; const was = st.seen[i]; st.seen[i] = m.state; if (m.kind === 'lift' && m.state === 'work') {
+     cue('pump');
+     if (!st.demo) S.say('승강기', '센서가 신호를 보내면 모터가 판을 올려요.');
+    }
     if (m.kind === 'cannon' && was === 'heat' && m.state === 'done') { cue('air'); S.shake(5); const a = m.site.dir > 0 ? m.site.angle : 180 - m.site.angle;
     for (let n = 0; n < 12; n++) S.wind(b.x, b.y, -a * RAD, { speed: 520, spread: .3 }); } if (m.kind === 'cart' && m.state === 'work') cue('air'); });
   }
@@ -136,7 +139,7 @@ export function mountChain(host, task, ctx) {
   st.labels = [...st.labels, id]; sound('connect'); S.snap(mid(st.at[id]), site(st.at[id]).y - 60); save(); if (st.labels.length < 3) { guide(SAY.more); return; }
   st.phase = 'end'; goals(); cue('success'); const order = spots.map(who);
   S.wait(1.1, () => { S.finish(); ctx.complete(task.why, { device: 'core', property: 'all', attempts: 1 + st.misses, trials: st.trials,
-   design: { source: order[0] === 'cannon' ? 'pump' : 'balloon', sites: order, bottle: bottle(), cells: airCells(st.press) } }); });
+   design: { sensor: true, source: order[0] === 'cannon' ? 'pump' : 'sensor', sites: order, bottle: bottle(), cells: airCells(st.press) } }); });
  }
  /** 이름표를 붙이는 동안 장치마다 되풀이하는 움직임(0→1→0). */
  const loop = id => { if (!st.lit || st.labels.includes(id)) return 0; const t = (S.clock * .3 + MODULES.indexOf(id) * .33) % 1; return t < .45 ? ease(t / .45) : t < .6 ? 1 : ease((1 - t) / .4); };
@@ -156,15 +159,30 @@ export function mountChain(host, task, ctx) {
   g.strokeStyle = '#ffe28a'; g.beginPath(); g.roundRect(s.x0 + 7, s.y, w, h, 14); g.stroke(); g.restore(); const c = mid(i), y = s.y + h / 2;
   S.line([[c - 15, y], [c + 15, y]], 6, '#ffe28a'); S.line([[c, y - 15], [c, y + 15]], 6, '#ffe28a');
  }
- /** 승강기: 등불이 병 속 공기를 데우면 부피가 커진 풍선이 판을 밀어 올린다. */
+ // 두 개의 광센서가 비눗막 높이를 읽고, 모터가 레일을 따라 판을 올린다.
  function drawLift(c, y, base, rise, warm, tilt) {
-  const foot = base - 40, neck = foot - 58, small = 1 - st.big, bh = mix(58, 42, small), bottom = foot - 16 * small, top = y - rise + 10, h = neck - top;
-  if (warm > .02) { const f = g.createRadialGradient(c, foot, 4, c, foot, 74); f.addColorStop(0, `rgba(255,176,60,${.85 * warm})`); f.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = f;
-   g.beginPath(); g.arc(c, foot, 74, 0, 7); g.fill(); }
-  S.img('lamp', c, base + 2, 42, { ay: 1 }); if (small > .1) S.rod(c, bottom - 1, c, foot + 3, 12); S.img('neck', c, neck + 4, clamp(26 + h * .85, 34, 108), { h: h + 6, ay: 1 });
-  if (warm > .02) { g.fillStyle = `rgba(255,170,80,${.45 * warm})`; g.beginPath(); g.roundRect(c - bh * .36, bottom - bh * .72, bh * .72, bh * .68, 8); g.fill();
-   } S.img('bottle', c, bottom, bh * .834, { h: bh, ay: 593 / 614 });
-  S.rod(c - 57, y - rise - tilt + 6, c + 57, y - rise + tilt + 6, 12, 'wood');
+  const bottom = base-17, lip = bottom-62, top = y-rise+6;
+  const {height,level} = liftSensor(bottle(),warm), r=15, h=height*8;
+  for (const side of [-1,1]) {
+   const x=c+side*47;
+   S.rod(x,base-9,x,top+tilt*side,12,'teal');
+   S.rod(x,base-12,x,base-52,17);
+  }
+  S.rod(c-57,top-tilt,c+57,top+tilt,12,'wood');
+  S.pill(c-34,bottom-32,68,34,6,'#8fe6f4','#286775');
+  const body = mix(36,51,st.big);
+  S.pill(c-body/2,bottom-body,body,body,9,'#edffffdb','#265e69');
+  S.pill(c-r,lip,r*2,62-body+3,4,'#deffff','#265e69');
+  S.pill(c-34,bottom-25,68,28,6,'#1ba9d883','#286775');
+  if(warm>.01) S.line([[c-25,bottom-18],[c+25,bottom-18]],5,'#ff9356');
+  g.beginPath();g.moveTo(c-r,lip);g.quadraticCurveTo(c,lip-2*h,c+r,lip);
+  g.strokeStyle='#833579';g.lineWidth=4;g.stroke();
+  for (const [at,id] of [[.5,'low'],[1.25,'high']]) {
+   const on=level===id || (level==='high'&&id==='low');
+   S.pill(c+27,lip-at*8-3,10,6,3,on?'#b6ff73':'#7b9391','#143f43');
+  }
+  S.pill(c-35,base-14,70,17,6,'#174947','#082e33');
+  g.fillStyle='#fff8de';g.font='bold 14px '+face;g.textAlign='center';g.textBaseline='middle';g.fillText('모터',c,base-6);
  }
  /** 대포: 손잡이를 누른 만큼 통 속 공기의 부피가 줄고, 구슬이 들어오면 공기가 다시 커지며 밀어 올린다. */
  function drawCannon(c, y, base, press, kick, angle) {

@@ -3,7 +3,7 @@ import {html,button,openDialog,escapeHTML} from './ui.js';
 import {quietAudio,sound} from './audio.js';
 import {icon} from './icons.js';
 import {narration} from './game-voices.js';
-import {CONCEPT_CLIPS,CONCEPT_WORDS,CONCEPT_LABELS,CONCEPT_SECONDS,CUE_SECONDS,cueAt} from './concept-clips.js';
+import {CONCEPT_CLIPS,CONCEPT_WORDS,CONCEPT_LABELS,CONCEPT_SECONDS,CUE_SECONDS,cueAt,conceptVoice} from './concept-clips.js';
 
 export function conceptFor(stage,task){
  const id=stage.id==='climate'?task.mode:stage.id==='delivery'?({nitrogen:'nitrogen',oxygen:'oxygen',carbon:task.id.endsWith('4')?'extinguisher':'carbon'})[task.gas]:task.concept||stage.id;
@@ -18,7 +18,7 @@ export function openConcept(stage,task,{nextLabel='활동으로 돌아가기',on
  const footer=html('<div class="concept-actions"></div>');let closed=false,failed=false,bufferTimer=0,last=-1,visiblePlaying=false;
  let releaseFocus=()=>{},mediaRequest=null,mediaUrl=null;
  // Each caption cue is read once by the stage character; the muted clip waits while a line is still speaking.
- const voiced=new Set(),lineId=i=>`concept-${clip.id}-${i+1}`;let release=()=>{},held=false;
+ const voiced=new Set(),lineId=i=>conceptVoice(clip.id,i);let release=()=>{},held=false;
  // The clip pauses a little before its next scene while a line is still speaking, so the paused frame keeps the burned-in caption of that line.
  const HOLD_LEAD=.6;
  function speak(i){if(closed||failed||i<0||voiced.has(i))return;voiced.add(i);narration.play(lineId(i));}
@@ -61,7 +61,7 @@ export function openConcept(stage,task,{nextLabel='활동으로 돌아가기',on
  });
  function visibility(){if(document.hidden){visiblePlaying=!video.paused;video.pause();clearTimeout(bufferTimer);}else if(visiblePlaying){visiblePlaying=false;start();}}
  document.addEventListener('visibilitychange',visibility);
- function cleanup(){closed=true;releaseFocus();unhold();if(narration.state.id?.startsWith(`concept-${clip.id}-`))narration.stop();clearTimeout(bufferTimer);video.pause();video.removeAttribute('src');video.load();releaseMedia();document.removeEventListener('visibilitychange',visibility);signal?.removeEventListener('abort',dismiss);quietAudio(false);}
+ function cleanup(){closed=true;releaseFocus();unhold();if(clip.cues.some((_,i)=>narration.state.id===lineId(i)))narration.stop();clearTimeout(bufferTimer);video.pause();video.removeAttribute('src');video.load();releaseMedia();document.removeEventListener('visibilitychange',visibility);signal?.removeEventListener('abort',dismiss);quietAudio(false);}
  function dismiss(){dialog.close();}signal?.addEventListener('abort',dismiss,{once:true});
  async function load(){
   releaseMedia();

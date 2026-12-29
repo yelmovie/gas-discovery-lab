@@ -9,7 +9,7 @@ import { clamp } from './rules.js';
 
 const pictures = new Map();
 const V = '/assets/visuals/';
-export const ART = { hand: `${V}hand-point-v1.webp`, gust: `${V}air-gust-v1.webp`, balloon: '/assets/prop-balloon.webp', chamber: `${V}pressure-chamber-v1.webp`,
+export const ART = { workshop: `${V}workshop-bg-v1.webp`, hand: `${V}hand-point-v1.webp`, gust: `${V}air-gust-v1.webp`, balloon: '/assets/prop-balloon.webp', chamber: `${V}pressure-chamber-v1.webp`,
  plunger: `${V}pressure-plunger-v1.webp`, neck: `${V}thermal-balloon-v1.webp`, bottle: `${V}empty-bottle-v1.webp`, core: `${V}air-core.webp`, crate: `${V}cargo-crate-v2.webp`,
  lumi: '/assets/lumi-portrait.webp', popo: '/assets/popo-portrait.webp', air: '/assets/air-portrait.webp' };
 /** 이름이 ART에 없으면 새 공작소 그림(ws-이름.webp)이다. 못 받은 그림은 비워 두고 놀이는 이어진다. */

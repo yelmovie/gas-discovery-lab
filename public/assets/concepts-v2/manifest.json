@@ -1,6 +1,6 @@
 {
-  "method": "HyperFrames 0.9.26 (films/ 공용 부품 + 편별 데이터, 게임 소품 그림) → FFmpeg",
-  "generated": "2026-12-24",
+  "method": "HyperFrames · SVG (온도, 공작소) → FFmpeg",
+  "generated": "2026-12-29",
   "files": [
     {
       "file": "flow.mp4",
@@ -50,8 +50,8 @@
     },
     {
       "file": "temperature.mp4",
-      "bytes": 671533,
-      "sha256": "2a2722291a960933fdf4753d695ff42662ba731b2f82e3f7732a580dcee99131",
+      "bytes": 137219,
+      "sha256": "4866ad346b1eee259bf2183183ff2cff70e0cdd77fc04d543884b6a13818b383",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -59,8 +59,8 @@
     },
     {
       "file": "temperature.webm",
-      "bytes": 609505,
-      "sha256": "a1ef7c1a5827d76724a92c75007472ce1e302a011bf9a0d0edc0420e2aecb711",
+      "bytes": 137271,
+      "sha256": "b6f040f8191169ff236d31ef492fbcf4c8614fa5d145b0fc5fd9ac58d8b2e8d9",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -68,8 +68,8 @@
     },
     {
       "file": "temperature.webp",
-      "bytes": 60724,
-      "sha256": "fc7c3ca456c16d922b832f20d22eb7228fd8368b65277b3ffb3614c136475720"
+      "bytes": 43750,
+      "sha256": "8b2c6e0e8dcbeff9c3132ddfb57e7f573982167cef5b5c93b54485e17758bb60"
     },
     {
       "file": "pressure.mp4",
@@ -188,8 +188,8 @@
     },
     {
       "file": "engineering.mp4",
-      "bytes": 503094,
-      "sha256": "2aadbb8560a25df5ddacb74540fd21c28ab40a3998492f8b5c0ba7141d89c552",
+      "bytes": 119047,
+      "sha256": "ad5cece878252caf05d93a047f94820ce7a18e86232917d232cdfc3b5c2922b5",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -197,8 +197,8 @@
     },
     {
       "file": "engineering.webm",
-      "bytes": 498210,
-      "sha256": "736d3dc423efddabfa2d105bf247970ba9580a80d6e82219ef9edba326dba9fb",
+      "bytes": 110003,
+      "sha256": "b2aa8d1b268682f5636a8947824dbf5c266fde37da9ab8f70ae134b376194f21",
       "seconds": 12,
       "width": 1280,
       "height": 720,
@@ -206,8 +206,8 @@
     },
     {
       "file": "engineering.webp",
-      "bytes": 50582,
-      "sha256": "f183779e09833d30688b8bbd959fa256fcdbc8159fa7965c5c6e54e25ada5464"
+      "bytes": 36054,
+      "sha256": "9afe0391526f2191cb826ebe7cf89e7f7db4f28e9ef52d4158de810e5c43d2ef"
     },
     {
       "file": "car.mp4",

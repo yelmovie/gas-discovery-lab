@@ -1,4 +1,5 @@
 import {STAGES} from './data.js';
+import {BATHS,filmObservations} from './workshop/rules.js';
 const BASE={straight:[1,3],elbow:[0,1]};
 const STEPS=[[-1,0],[0,1],[1,0],[0,-1]];
 function routePattern(path){
@@ -53,9 +54,10 @@ const list=value=>Array.isArray(value)?value.filter(v=>v&&typeof v==='object'):[
 const ventSeen=({noon,night})=>noon===undefined?`밤에 ${night?'닫혔어요':'열려 있었어요'}`:noon?night===undefined?'한낮에 열렸어요':night?'한낮에 열리고 밤에 닫혔어요':'한낮에 열리고 밤에도 열려 있었어요':`한낮에 덜 열${night===undefined?'렸어요':night?'리고 밤에 닫혔어요':'리고 밤에도 열려 있었어요'}`;
 const DEVICE_ROUNDS={
  rocket:d=>list(d.shots).map((s,i)=>({round:turnOf(s.trial,i),label:s.island==='far'?'포포의 섬':'루미의 섬',value:`공기를 ${s.cells}칸까지 누르고 ${s.angle}도로 쏘았어요`})).sort((a,b)=>a.round-b.round),
+ film:d=>filmObservations(list(d.observations).map(o=>o.bath)).map(({bath,water,shape},i)=>({round:i+1,label:BATHS[bath].label+' '+water+'℃',value:shape==='out'?'비눗막이 바깥으로 부풀었어요':'비눗막이 안으로 들어갔어요'})),
  vent:d=>list(d.tries).map((t,i)=>({round:turnOf(t.n,i),label:`${BOTTLES[t.bottle]} · 밀대 ${t.rod}cm`,value:ventSeen(t)})),
  car:d=>list(d.runs).map((r,i)=>({round:turnOf(r.n,i),label:`공기 ${r.air}칸 · ${SIDES[r.out]}`,value:r.moved?`자동차가 ${r.moved>0?'오른쪽':'왼쪽'}으로 ${Math.abs(r.moved)}칸 갔어요`:'자동차가 움직이지 않았어요'})),
- core:d=>Array.isArray(d.design?.sites)?[{round:turnOf(d.trials,0),label:'구슬이 코어에 닿은 차례',value:d.design.sites.map(id=>DEVICES[id]).join(' → ')}]:[]
+ core:d=>Array.isArray(d.design?.sites)?[{round:turnOf(d.trials,0),label:'구슬이 코어에 닿은 차례',value:d.design.sites.map(id=>id==='lift'&&d.design.sensor?'센서 승강기':DEVICES[id]).join(' → ')}]:[]
 };
 const CONDITION_LABELS={temperature:['차가운 곳','보통 온도','따뜻한 곳'],pressure:['낮은 압력','보통 압력','높은 압력']};
 export function evidenceRounds(task,details){

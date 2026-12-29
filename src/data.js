@@ -32,7 +32,7 @@ export const STAGES = [
  ]},
  {id:'engineering',name:'공기 공작소',chapter:'나만의 복구 장치',short:'조립하고 시험해요',npc:'air',color:'teal',evidence:'공기 장치 설계도',badge:'공기 엔지니어',description:'설계는 부품과 연결 방법을 정하는 일이에요. 공기로 움직이는 장치를 만들고 고쳐요.',keyTerms:['공기','부피','온도','반대쪽','성질','설계'],bridge:'이제 탐구 증거와 장치로 코어를 복구해요.',reward:'중앙 공기 코어의 연결부가 열려요.',standard:'4과15-04',tasks:[
   {id:'engineering-1',title:'공기 로켓으로 편지를 보내요',goal:'공기 로켓을 만들어 하늘섬 두 곳에 편지를 보내요.',target:'rocket',concept:'pressure',oldTitle:'공기로 작은 팬을 돌려요',why:'누르면 통 속 공기의 부피가 작아져요. 놓으면 다시 커지면서 로켓을 밀어 올려요.'},
-  {id:'engineering-2',title:'저절로 열리는 온실 창문',goal:'한낮에 열리고 밤에 닫히는 창문을 만들어요.',target:'vent',concept:'temperature',oldTitle:'높은 곳의 풍차를 돌려요',why:'따뜻해지면 병 속 공기의 부피가 커져 창문을 밀어 올려요. 식으면 작아져 창문이 닫혀요.'},
+  {id:'engineering-2',title:'비눗막으로 공기의 변화를 살펴요',goal:'물의 온도에 따라 비눗막은 어떻게 달라질까요?',target:'film',concept:'temperature',oldTitle:'높은 곳의 풍차를 돌려요',why:'병의 크기와 공기의 양은 그대로예요. 병 속 공기가 처음보다 따뜻할 때는 부피가 커져 비눗막이 부풀었고, 차가울 때는 부피가 작아져 비눗막이 안으로 들어갔어요.'},
   {id:'engineering-3',title:'풍선 자동차로 부품을 날라요',goal:'창고에서 부품을 싣고 승강장으로 돌아와요.',target:'car',concept:'car',oldTitle:'자동차가 나아가게 해요',why:'공기가 나가는 쪽과 반대쪽으로 자동차가 움직여요. 공기를 많이 넣을수록 더 멀리 가요.'},
   {id:'engineering-4',title:'중앙 코어의 복구 장치',goal:'세 장치를 이어 공기 구슬을 코어까지 보내요.',target:'core',concept:'engineering',why:'공기의 성질 세 가지를 이용한 내 장치가 중앙 코어를 다시 움직였어요.'}
  ]}
@@ -51,6 +51,8 @@ export const STORY = [
  {title:'내 장치로 마을을 되살려요',text:'모은 증거와 직접 만든 공기 장치로 중앙 코어를 움직여요. 모험 끝에는 나만의 연구 기록과 인증서가 남아요.',image:'ending',npc:'popo'}
 ];
 // 공기 공작소(12-24)와 바람 동력소 3번(12-25)은 의뢰가 바뀌었다. 그 전에 남긴 기록(장치 이름 device도, 틈 자리 leak도 없음)은 그때 한 의뢰 이름으로 보여 준다.
-export const recordTitle=(task,entry)=>task.oldTitle&&entry&&(entry.details?.device??entry.details?.leak)===undefined?task.oldTitle:task.title;
+// 예전 모형의 기록은 보존하되 새 실험에서 관찰한 것처럼 표시하지 않는다.
+export const recordSummary=entry=>entry.details?.device==='vent'?'예전 온실 모형에서 창문의 움직임을 살펴봤어요. 실제 창문이 열리는지는 이 모형만으로 알 수 없어요.':entry.summary;
+export const recordTitle=(task,entry)=>entry?.details?.device==='vent'?'이전 활동 · 온실 창문 모형':task.oldTitle&&entry&&(entry.details?.device??entry.details?.leak)===undefined?task.oldTitle:task.title;
 export function stageById(id){return STAGES.find(s=>s.id===id);}
 export function taskById(id){for(const s of STAGES){const t=s.tasks.find(t=>t.id===id);if(t)return {stage:s,task:t};}return null;}

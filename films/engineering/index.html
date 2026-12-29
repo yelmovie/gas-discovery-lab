@@ -1,138 +1,70 @@
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
-    <title>공기로 장치를 움직이려면?</title>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <style>
-/* 기체 도시 대작전 개념영상 공용 부품 — "실험 노트" 판형. 앱 색(청록·크림·금색)과 나눔스퀘어 네오 글꼴을 쓴다. */
-@font-face{font-family:'NanumSquareNeo';src:url('assets/fonts/NanumSquareNeoTTF-bRg.woff2') format('woff2');font-style:normal;font-weight:400;font-display:block}
-@font-face{font-family:'NanumSquareNeo';src:url('assets/fonts/NanumSquareNeoTTF-cBd.woff2') format('woff2');font-style:normal;font-weight:700;font-display:block}
-:root{--ink:#143f43;--teal:#1f6f6c;--teal-soft:#d6ebe4;--cream:#fffdf3;--paper:#f8f3e3;--line:#dbe6dc;--gold:#c98a1c;--gold-soft:#f7cf7c;--warm:#e58a4e;--cool:#4f8fb3}
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
-#root{position:relative;width:100%;height:100%;overflow:hidden;font-family:'NanumSquareNeo',sans-serif;color:var(--ink)}
-.paper{position:absolute;inset:0;background-color:var(--paper);background-image:linear-gradient(var(--line) 2px,transparent 2px),linear-gradient(90deg,var(--line) 2px,transparent 2px);background-size:60px 60px;background-position:-2px -2px}
-.paper-edge{position:absolute;left:0;top:0;bottom:0;width:70px;background:#efe6cc;border-right:4px solid #e2d3aa}
-.paper-edge i{position:absolute;left:22px;width:26px;height:26px;border-radius:50%;background:var(--paper);border:3px solid #d8c792}
-#cam{position:absolute;inset:0;transform-origin:0 0}
-.obj{position:absolute;display:block}
-.obj img,img.obj{width:100%;height:100%;object-fit:contain}
-.shadow{position:absolute;height:26px;border-radius:50%;background:#1f4a4318}
-.question{position:absolute;left:150px;top:96px;display:flex;align-items:center;gap:22px;font-size:64px;line-height:1.1;color:var(--ink)}
-.question b{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--gold-soft);border:5px solid var(--gold);font-size:56px;font-weight:400;color:#6b4a0c}
-.question .w{display:inline-block;white-space:pre}
-.tag{position:absolute;transform:translate(-50%,-100%);padding:12px 26px 14px;border-radius:18px;background:#fff;border:5px solid var(--teal);font-size:44px;line-height:1.1;white-space:nowrap;color:var(--ink);box-shadow:0 6px 0 #1f6f6c33}
-.tag::after{content:'';position:absolute;left:50%;bottom:-22px;margin-left:-14px;border:14px solid transparent;border-top:14px solid var(--teal);border-bottom:0;height:0}
-.tag.down{transform:translate(-50%,0)}.tag.down::after{bottom:auto;top:-22px;border-top:0;border-bottom:14px solid var(--teal)}
-.tag.gold{border-color:var(--gold)}.tag.gold::after{border-top-color:var(--gold)}.tag.gold.down::after{border-bottom-color:var(--gold)}
-.note{position:absolute;padding:18px 30px;border-radius:20px;background:var(--cream);border:4px dashed var(--teal);font-size:46px;line-height:1.25;color:var(--ink)}
-.conclusion{position:absolute;left:50%;top:858px;transform:translateX(-50%);padding:22px 56px 26px;border-radius:28px;background:var(--cream);border:6px solid var(--teal);font-size:62px;line-height:1.1;white-space:nowrap;color:var(--ink);box-shadow:0 10px 0 #1f6f6c2e}
-.conclusion em{font-style:normal;color:#9a5a10}
-.soli{position:absolute;left:1560px;top:700px;width:250px;height:250px;transform-origin:50% 100%}
-.soli img{width:100%;height:100%;object-fit:contain}
-.flow{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible}
-.flow path{fill:none;stroke-linecap:round}
-.readout{position:absolute;display:grid;place-items:center;border-radius:20px;background:#163f42;color:#d9fbe8;font-size:66px;letter-spacing:2px;border:6px solid #2b6e69}
-.readout span{position:absolute}
-
-    </style>
-  </head>
-  <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
-      <div id="cam">
-      <div class="paper" style="inset:-700px" data-layout-allow-overflow></div>
-      <div class="shadow" style="left:330px;top:712px;width:220px"></div><div class="shadow" style="left:1300px;top:712px;width:220px"></div><div class="shadow" style="left:1600px;top:712px;width:240px"></div>
-      <div class="obj" id="chamber" style="left:275px;top:560px;width:250px;height:162px;"><svg viewBox="0 0 250 162" width="250" height="162" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><rect x="100" y="8" width="130" height="152" rx="14" fill="#e8f8ff" fill-opacity=".7"/></svg></div>
-      <div class="obj" id="air" style="left:383px;top:572px;width:114px;height:146px;"><div style="width:100%;height:100%;background:linear-gradient(#6fc4e6,#2c8fbd);border-radius:0 0 8px 8px"></div></div>
-      <div class="obj" id="piston" style="left:275px;top:560px;width:250px;height:40px;"><svg viewBox="0 0 250 40" width="250" height="40" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(24 8) rotate(0)"><rect y="-7" width="206" height="14" rx="7" fill="url(#brass)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><circle cx="24" cy="15" r="20" fill="#f2694f" stroke="#7d2f1c" stroke-width="5"/></svg></div>
-      <div class="obj" id="glass" style="left:375px;top:560px;width:130px;height:162px;"><svg viewBox="0 0 130 162" width="130" height="162" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><rect x="3" y="4" width="124" height="155" rx="14" fill="none" stroke="#143f43" stroke-width="6"/><path d="M8 141.4h16" stroke="#143f43" stroke-width="4"/><path d="M8 126.8h16" stroke="#143f43" stroke-width="4"/><path d="M8 112.2h16" stroke="#143f43" stroke-width="4"/><path d="M8 97.6h16" stroke="#143f43" stroke-width="4"/><path d="M8 83h26" stroke="#143f43" stroke-width="4"/><path d="M8 68.4h16" stroke="#143f43" stroke-width="4"/><path d="M8 53.8h16" stroke="#143f43" stroke-width="4"/><path d="M8 39.2h16" stroke="#143f43" stroke-width="4"/><path d="M8 24.599999999999994h16" stroke="#143f43" stroke-width="4"/></svg></div>
-      <div class="obj" id="ball" style="left:493px;top:397px;width:62px;height:62px;z-index:1"><img src="assets/ws-orb.webp" alt=""></div>
-      <div class="obj" id="barrel" style="left:400px;top:400px;width:170px;height:180px;z-index:2"><svg viewBox="0 0 170 180" width="170" height="180" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(45 178) rotate(-61.9)"><rect x="0" y="-36" width="170" height="72" rx="10" fill="url(#cream)" stroke="#3f2f14" stroke-width="3"/><rect x="28" y="-38" width="22" height="76" rx="6" fill="#1f7a74"/><rect x="96" y="-38" width="22" height="76" rx="6" fill="#1f7a74"/><rect x="152" y="-42" width="24" height="84" rx="8" fill="url(#brass)" stroke="#3f2f14" stroke-width="3"/></g></svg></div>
-      <div class="obj" id="cart" style="left:730px;top:430px;width:310px;height:292px;z-index:2"><div class="shadow" style="left:90px;top:282px;width:220px"></div><img id="g0" src="assets/air-gust-v1.webp" alt="" style="position:absolute;left:-120px;top:158px;width:190px;height:82px;opacity:0"><img id="g1" src="assets/air-gust-v1.webp" alt="" style="position:absolute;left:-60px;top:190px;width:140px;height:60px;opacity:0">
-   <img id="bag" src="assets/thermal-balloon-v1.webp" alt="" style="position:absolute;left:153px;top:82px;width:94px;height:110px"><img src="assets/ws-nozzle.webp" alt="" style="position:absolute;left:72px;top:178px;width:140px;height:33px">
-   <svg viewBox="0 0 310 292" width="310" height="292" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(132 72) rotate(90)"><rect y="-7" width="164" height="14" rx="7" fill="url(#teal)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(268 72) rotate(90)"><rect y="-7" width="164" height="14" rx="7" fill="url(#teal)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(120 214) rotate(0)"><rect y="-6" width="160" height="12" rx="6" fill="url(#brass)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(108 70) rotate(0)"><rect y="-8" width="184" height="16" rx="7" fill="url(#wood)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g></svg><img id="w0" src="assets/ws-wheel.webp" alt="" style="position:absolute;left:90px;top:206px;width:84px;height:84px"><img id="w1" src="assets/ws-wheel.webp" alt="" style="position:absolute;left:226px;top:206px;width:84px;height:84px"></div>
-      <div class="obj" id="glow" style="left:1310px;top:560px;width:200px;height:200px;opacity:0"><div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(#ffb340e6,#ffb34000 68%)"></div></div>
-      <div class="obj" id="lift" style="left:1310px;top:300px;width:200px;height:422px;"><svg viewBox="0 0 200 422" width="200" height="422" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(14 20) rotate(90)"><rect y="-5" width="400" height="10" rx="5" fill="url(#teal)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(186 20) rotate(90)"><rect y="-5" width="400" height="10" rx="5" fill="url(#teal)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g></svg></div>
-      <div class="obj" id="swell" style="left:1325px;top:340px;width:170px;height:200px;"><img src="assets/thermal-balloon-v1.webp" alt=""></div>
-      <div class="obj" id="lamp" style="left:1369px;top:634px;width:82px;height:88px;"><img src="assets/ws-lamp.webp" alt=""></div>
-      <div class="obj" id="flask" style="left:1368px;top:534px;width:84px;height:101px;"><img src="assets/empty-bottle-v1.webp" alt=""></div>
-      <div class="obj" id="warm" style="left:1382px;top:566px;width:56px;height:58px;opacity:0"><div style="width:100%;height:100%;border-radius:12px;background:#ffaa50"></div></div>
-      <div class="obj" id="plate" style="left:1328px;top:496px;width:164px;height:20px;"><svg viewBox="0 0 164 20" width="164" height="20" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(4 10) rotate(0)"><rect y="-8" width="156" height="16" rx="7" fill="url(#wood)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g></svg></div>
-      <div class="obj" id="ramp" style="left:1490px;top:335px;width:190px;height:50px;"><svg viewBox="0 0 190 50" width="190" height="50" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(6 12) rotate(8.8)"><rect y="-6" width="182.2" height="12" rx="6" fill="url(#brass)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g></svg></div>
-      <div class="obj" id="stand" style="left:1590px;top:496px;width:250px;height:226px;"><svg viewBox="0 0 250 226" width="250" height="226" style="position:absolute;left:0;top:0;overflow:visible"><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8923a"/><stop offset=".28" stop-color="#f6dc9b"/><stop offset=".6" stop-color="#c8923a"/><stop offset="1" stop-color="#7d5518"/></linearGradient><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d9b4"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#a8946a"/></linearGradient><linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6f6c"/><stop offset=".28" stop-color="#69b8ad"/><stop offset=".6" stop-color="#1d6f6c"/><stop offset="1" stop-color="#0c3f41"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9793a"/><stop offset=".28" stop-color="#e2ab6b"/><stop offset=".6" stop-color="#b9793a"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs><g transform="translate(36 14) rotate(90)"><rect y="-8" width="210" height="16" rx="7" fill="url(#teal)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(214 14) rotate(90)"><rect y="-8" width="210" height="16" rx="7" fill="url(#teal)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g><g transform="translate(6 12) rotate(0)"><rect y="-10" width="238" height="20" rx="7" fill="url(#wood)" stroke="#3f2f14" stroke-opacity=".4" stroke-width="2"/></g></svg></div>
-      <div class="obj" id="light" style="left:1523px;top:172px;width:400px;height:400px;opacity:0"><div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(#befaffee,#78e1ff00 66%)"></div></div>
-      <div class="obj" id="core" style="left:1560px;top:291px;width:300px;height:214px;"><img src="assets/air-core.webp" alt=""></div>
-      <div class="obj" id="rotor" style="left:1673px;top:322px;width:100px;height:100px;"><div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden"><img src="assets/air-core.webp" alt="" style="position:absolute;left:-113px;top:-31px;width:300px;height:214px"></div></div>
-      <svg class="flow" viewBox="0 0 1920 1080"><path id="go" d="M835 386 H975" stroke="#c98a1c" stroke-width="16" stroke-dasharray="34 30" opacity="0"/><path id="go-head" d="M950 358 L984 386 L950 414" stroke="#c98a1c" stroke-width="16" stroke-linejoin="round" opacity="0"/></svg>
-      <div class="anchor" id="tag0" style="position:absolute;left:440px;top:738px;width:0;height:0;opacity:0;z-index:5"><div class="tag down">눌린 공기</div></div>
-      <div class="anchor" id="tag1" style="position:absolute;left:770px;top:738px;width:0;height:0;opacity:0;z-index:5"><div class="tag down gold">나가는 공기</div></div>
-      <div class="anchor" id="tag2" style="position:absolute;left:1410px;top:738px;width:0;height:0;opacity:0;z-index:5"><div class="tag down">따뜻한 공기</div></div>
-      
-      </div>
-      <div class="paper-edge"><i style="top:150px"></i><i style="top:330px"></i><i style="top:510px"></i><i style="top:690px"></i><i style="top:870px"></i></div>
-      <div class="question" id="q"><b>?</b><span><span class="w">공기로 </span><span class="w">장치를 </span><span class="w">움직이려면? </span></span></div>
-      <div id="conclusion" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0"><div class="conclusion">공기의 <em>성질</em>로 장치를 움직여요</div></div>
-      <div class="soli" id="soli" style="opacity:0"><img src="assets/soli.svg" alt=""></div>
-    </div>
-    <script>
-      const tl = gsap.timeline({ paused: true });
-      tl.fromTo('#q .w',{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)',duration:.16,stagger:.08,ease:'power4.out'},.15);
-      tl.fromTo("#q b",{"scale":0.6,"opacity":0},{"scale":1,"opacity":1,"duration":0.45,"ease":"back.out(1.7)"},0.1);
-      tl.fromTo("#tag0",{"opacity":0,"y":-14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},1.1);
-      tl.fromTo("#tag0",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},3.75);
-      tl.fromTo("#tag1",{"opacity":0,"y":-14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},4.7);
-      tl.fromTo("#tag1",{"opacity":1},{"opacity":0,"duration":0.18,"ease":"power2.in","immediateRender":false},7.75);
-      tl.fromTo("#tag2",{"opacity":0,"y":-14},{"opacity":1,"y":0,"duration":0.4,"ease":"expo.out"},8.4);
-      tl.fromTo("#go",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},4.9);
-      tl.fromTo('#go',{strokeDashoffset:0},{"strokeDashoffset":-484,"duration":2.1999999999999993,"ease":"none"},4.9);
-      tl.fromTo("#go-head",{"opacity":0},{"opacity":1,"duration":0.3,"ease":"power1.out"},5.1000000000000005);
-      tl.fromTo("#go",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},7);
-      tl.fromTo("#go-head",{"opacity":1},{"opacity":0,"duration":0.25,"ease":"power2.in","immediateRender":false},7);
-      tl.fromTo("#air",{"scaleY":1,"transformOrigin":"50% 100%"},{"scaleY":0.36,"duration":1.1,"ease":"power2.inOut"},1);
-      tl.fromTo("#piston",{"y":0},{"y":93,"duration":1.1,"ease":"power2.inOut"},1);
-      tl.fromTo("#air",{"scaleY":0.36},{"scaleY":1,"duration":0.16,"ease":"power2.out","immediateRender":false},2.5);
-      tl.fromTo("#piston",{"y":93},{"y":0,"duration":0.16,"ease":"power2.out","immediateRender":false},2.5);
-      tl.fromTo("#ball",{"x":0,"y":0},{"x":406,"duration":1.1,"ease":"none"},2.5);
-      tl.fromTo("#ball",{"y":0},{"y":-170,"duration":0.5,"ease":"power2.out","immediateRender":false},2.5);
-      tl.fromTo("#ball",{"y":-170},{"y":41,"duration":0.6,"ease":"power2.in","immediateRender":false},3);
-      tl.fromTo("#g0",{"scaleX":-1},{"scaleX":-1,"duration":0.01,"ease":"power2.inOut"},0);
-      tl.fromTo("#g1",{"scaleX":-1},{"scaleX":-1,"duration":0.01,"ease":"power2.inOut"},0);
-      tl.fromTo("#g0",{"scaleX":-1,"opacity":1,"x":50},{"scaleX":-1,"opacity":0,"x":-70,"duration":0.7,"ease":"power1.in","immediateRender":false},4.7);
-      tl.fromTo("#g1",{"scaleX":-1,"opacity":1,"x":50},{"scaleX":-1,"opacity":0,"x":-70,"duration":0.7,"ease":"power1.in","immediateRender":false},5);
-      tl.fromTo("#g0",{"scaleX":-1,"opacity":1,"x":50},{"scaleX":-1,"opacity":0,"x":-70,"duration":0.7,"ease":"power1.in","immediateRender":false},5.4);
-      tl.fromTo("#g1",{"scaleX":-1,"opacity":1,"x":50},{"scaleX":-1,"opacity":0,"x":-70,"duration":0.7,"ease":"power1.in","immediateRender":false},5.7);
-      tl.fromTo("#g0",{"scaleX":-1,"opacity":1,"x":50},{"scaleX":-1,"opacity":0,"x":-70,"duration":0.7,"ease":"power1.in","immediateRender":false},6.1);
-      tl.fromTo("#g1",{"scaleX":-1,"opacity":1,"x":50},{"scaleX":-1,"opacity":0,"x":-70,"duration":0.7,"ease":"power1.in","immediateRender":false},6.3999999999999995);
-      tl.fromTo("#bag",{"scale":1,"transformOrigin":"50% 100%"},{"scale":0.36,"duration":2.2,"ease":"none"},4.8);
-      tl.fromTo("#cart",{"x":0},{"x":270,"duration":2.1,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#tag1",{"x":0},{"x":270,"duration":2.1,"ease":"power2.inOut","immediateRender":false},4.9);
-      tl.fromTo("#go",{"x":0},{"x":270,"duration":2.1,"ease":"power2.inOut","immediateRender":false},4.9);
-      tl.fromTo("#go-head",{"x":0},{"x":270,"duration":2.1,"ease":"power2.inOut","immediateRender":false},4.9);
-      tl.fromTo("#ball",{"x":406},{"x":676,"duration":2.1,"ease":"power2.inOut","immediateRender":false},4.9);
-      tl.fromTo("#w0",{"rotation":0},{"rotation":368,"duration":2.1,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#w1",{"rotation":0},{"rotation":368,"duration":2.1,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#ball",{"x":676,"rotation":0},{"x":886,"rotation":360,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.1);
-      tl.fromTo("#swell",{"scale":0.18,"transformOrigin":"50% 98%"},{"scale":0.18,"duration":0.01,"ease":"power2.inOut"},0);
-      tl.fromTo("#glow",{"opacity":0},{"opacity":1,"duration":0.4,"ease":"power2.inOut"},8.2);
-      tl.fromTo("#warm",{"opacity":0},{"opacity":0.55,"duration":0.6,"ease":"power2.inOut"},8.3);
-      tl.fromTo("#swell",{"scale":0.18},{"scale":1,"duration":1.4,"ease":"power2.inOut","immediateRender":false},8.6);
-      tl.fromTo("#plate",{"y":0},{"y":-160,"duration":1.4,"ease":"power2.inOut"},8.6);
-      tl.fromTo("#ball",{"y":41},{"y":-119,"duration":1.4,"ease":"power2.inOut","immediateRender":false},8.6);
-      tl.fromTo("#ball",{"x":886,"y":-119},{"x":1199,"y":-56,"duration":0.6,"ease":"power1.in","immediateRender":false},10.05);
-      tl.fromTo("#ball",{"opacity":1},{"opacity":0,"duration":0.12,"ease":"power2.inOut","immediateRender":false},10.6);
-      tl.fromTo("#light",{"opacity":0},{"opacity":1,"duration":0.4,"ease":"power2.out"},10.6);
-      tl.fromTo("#rotor",{"rotation":0},{"rotation":560,"duration":1.4,"ease":"power1.in"},10.6);
-      tl.fromTo("#cam",{"x":0,"y":0,"scale":1},{"x":-38,"y":-32,"scale":1.04,"duration":0.75,"ease":"power2.inOut"},4.9);
-      tl.fromTo("#cam",{"x":-38,"y":-32,"scale":1.04},{"x":0,"y":0,"scale":1,"duration":0.6,"ease":"power2.inOut","immediateRender":false},7.65);
-      tl.fromTo("#conclusion",{"opacity":0,"y":24},{"opacity":1,"y":0,"duration":0.55,"ease":"expo.out"},9);
-      tl.fromTo("#q",{"opacity":1},{"opacity":0.55,"duration":0.4,"ease":"power1.out"},9);
-      tl.fromTo("#soli",{"opacity":0,"scale":0.55,"y":40},{"opacity":1,"scale":1,"y":0,"duration":0.6,"ease":"back.out(1.6)"},9.35);
-      tl.fromTo("#soli",{"rotation":0},{"rotation":-7,"duration":0.22,"ease":"power2.out","immediateRender":false},10.1);
-      tl.fromTo("#soli",{"rotation":-7},{"rotation":0,"duration":0.4,"ease":"back.out(2)","immediateRender":false},10.32);
-      window.__timelines["main"] = tl;
-      tl.seek(0);
-    </script>
-  </body>
-</html>
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>공기의 성질로 움직이는 장치</title>
+<style>body{margin:0;background:#f9f3e5}svg{width:100vw;height:100vh}</style>
+<main data-duration="12"></main><script>
+const render=function draw({id,cues,beat,room,warm,cold,hotRise,coldRise,sensorRise}, t) {
+ const k=Math.min(2,Math.floor(t/beat));
+ const ease=(start,duration)=>{const x=Math.min(1,Math.max(0,(t-start)/duration));return x*x*(3-2*x);};
+ const ink='#123f42', teal='#146663', amber='#a74222', blue='#135c9d', paper='#fffcf2';
+ const box=(x,y,w,h,color,edge='none',radius=12,width=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${color}" stroke="${edge}" stroke-width="${width}"/>`;
+ const circle=(x,y,r,color,edge='none',width=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="${edge}" stroke-width="${width}"/>`;
+ const line=(x,y,X,Y,color=ink,w=5,dash='none')=>`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+ const label=(x,y,text,size=32,color=ink)=>`<text text-anchor="middle" x="${x}" y="${y}" font-size="${size}" fill="${color}" font-family="Apple SD Gothic Neo, NanumSquare Neo, Noto Sans CJK KR, sans-serif" font-weight="bold">${text}</text>`;
+ const chip=(x,y,w,text,color=teal)=>box(x-w/2,y-32,w,55,color,'none',27)+label(x,y+6,text,28,'#fff');
+ const ball=(x,y)=>circle(x,y,23,'url(#ball)',blue,3)+circle(x-8,y-9,5,'#fff');
+ const film=(x,y,r,ratio)=>{
+  const h=ratio*r,R=Math.abs(h)<.1?0:(r*r+h*h)/2/Math.abs(h);
+  const d=`M${x-r} ${y}`+(R?`A${R} ${R} 0 0 ${h>0?1:0} ${x+r} ${y}`:`H${x+r}`);
+  return `<path d="${d}" fill="#b9f4fc" fill-opacity=".4" stroke="#183958" stroke-width="10"/><path d="${d}" fill="none" stroke="url(#shimmer)" stroke-width="6"/>`+
+   (Math.abs(h)>14?circle(x-r*.38,y-h*.67,Math.min(9,r/9),'#fff'):'');
+ };
+ function bottle(x,y,ratio,water) {
+  return `<g transform="translate(${x} ${y})">
+  <path d="M-60 0V65C-60 100-94 86-94 152V295Q-94 315-74 315H74Q94 315 94 295V152C94 86 60 100 60 65V0Z" fill="url(#glass)" stroke="#396978" stroke-width="5"/>
+  ${box(-66,-4,132,16,'url(#glass)',ink,7)}${line(-77,140,-77,260,'#ffffff',8)}
+  ${water?box(-170,145,340,178,'#8bdae7a0','#437586',17,5)+line(-170,145,170,145,'#146781',7)+line(-155,166,155,166,'#fff',4):''}
+  ${film(0,0,54,ratio)}${label(0,220,'공기',30)}</g>`;
+ }
+ function experiment() {
+  const ratio=hotRise*ease(4.25,1.75)+(coldRise-hotRise)*ease(8.2,2.2);
+  const title=['처음 공기 '+room+'℃','따뜻한 물 '+warm+'℃','찬물 '+cold+'℃'][k],color=[teal,amber,blue][k];
+  return chip(321,130,268,title,color)+bottle(321,213,ratio,k>0)+line(406,212,725,296,teal,4,'9 12')+
+   circle(914,338,207,paper,color,6)+circle(914,338,195,'url(#lens)')+
+   `<g clip-path="url(#lensClip)">${box(770,337,288,221,'url(#glass)',ink,4,5)}${box(764,334,300,22,'url(#glass)',ink,7)}
+    ${film(914,340,134,ratio)}${Math.abs(ratio)>.08?line(786,340,1042,340,ink,3,'9 10'):''}</g>`+
+   chip(916,527,260,['평평한 비눗막','바깥쪽으로','병 안쪽으로'][k],color);
+ }
+ function machines() {
+  // 피스톤과 수레, 센서로 작동하는 모터의 세 동작을 나누어 보여 준다.
+  const press=88*(ease(.4,1.2)-ease(2,.38)),flight=Math.min(1,Math.max(0,(t-2.08)/1.48)),cart=ease(4.55,2.5);
+  const heat=ease(8.15,1),rise=113*ease(9.28,1.65),x=573+135*cart,top=310-rise;
+  return [242,640,1038].map((x,i)=>box(x-181,133,362,420,paper,i===k?teal:'#dfd5b9',22,i===k?6:3)
+   +chip(x,508,316,['공기 대포','바람 수레','센서 → 모터'][i],i===k?teal:'#536d70')).join('')+
+   box(182,241,120,196,'url(#glass)',ink,9,5)+box(189,251+press,106,177-press,'#7bc9ee','none',3)+
+   line(242,174+press,242,250+press,'#bd8732',15)+line(203,175+press,281,175+press,amber,18)+line(189,249+press,295,249+press,teal,12)+
+   line(303,400,342,400,ink,36)+line(342,400,342,308,ink,36)+line(303,400,342,400,'#d9aa5f',25)+line(342,400,342,310,'#d9aa5f',25)+
+   ball(342,281-4*90*flight*(1-flight))+
+   box(x-92,359,184,28,'#e5af5a',ink,9,4)+circle(x-57,408,26,ink)+circle(x+57,408,26,ink)+circle(x-57,408,12,paper)+circle(x+57,408,12,paper)+
+   circle(x,342-(1-cart)*74,20+74*(1-cart),'url(#red)',amber,4)+line(x,351,x-83,351,teal,16)+
+   (cart>0&&cart<1?[0,1,2].map(i=>line(x-102,332+18*i,x-105-(i===1?64:42),332+18*i,blue,7)).join(''):'')+
+   line(917,426,917,188,teal,12)+line(1159,426,1159,188,teal,12)+
+   box(954,398,168,51,heat>0?'#67bcce':'#e0eef0',ink)+box(982,377,112,67,'url(#glass)',ink)+box(997,370,82,12,'url(#glass)',ink,5)+film(1038,371,36,sensorRise*heat)+
+   circle(1112,355,11,heat>.6?'#64d06e':'#ded5be',ink)+line(1125,355,1159,355,teal,5)+
+   box(900,top,276,19,'#d9a452',ink,6,4)+ball(1038,top-24)+label(1038,429,heat>0?'따뜻한 물':'물',22);
+ }
+ const temp=id==='temperature';
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+ <defs>
+ <linearGradient id="glass"><stop stop-color="#8ac1c8"/><stop offset=".12" stop-color="#fff"/><stop offset=".24" stop-color="#bce3e5"/><stop offset=".8" stop-color="#ecffff"/><stop offset="1" stop-color="#6da8b6"/></linearGradient>
+ <linearGradient id="lens" x2="0" y2="1"><stop stop-color="#134152"/><stop offset="1" stop-color="#61c2cc"/></linearGradient>
+ <linearGradient id="shimmer"><stop stop-color="#65f7df"/><stop offset=".25" stop-color="#fff"/><stop offset=".43" stop-color="#f69de9"/><stop offset=".7" stop-color="#fff178"/><stop offset="1" stop-color="#52e4f4"/></linearGradient>
+ <radialGradient id="ball" cx=".32" cy=".24" r=".76"><stop stop-color="#efffff"/><stop offset=".55" stop-color="#72d8f1"/><stop offset="1" stop-color="#1c7eba"/></radialGradient>
+ <radialGradient id="red" cx=".3" cy=".2" r=".8"><stop stop-color="#ffded0"/><stop offset=".34" stop-color="#ff6356"/><stop offset="1" stop-color="#bb2834"/></radialGradient>
+ <clipPath id="lensClip"><circle cx="914" cy="338" r="195"/></clipPath>
+ <pattern id="grid" patternUnits="userSpaceOnUse" width="40" height="40"><path d="M40 0H0V40" stroke="#e7dcc7" fill="none"/></pattern></defs>
+ ${box(0,0,1280,720,'#f9f3e5','none',0)}${box(0,0,1280,720,'url(#grid)','none',0)}
+ ${label(640,76,temp?'온도가 달라지면 비눗막은 어떻게 될까요?':k===2?'비눗막이 부풀면 센서가 감지하고 모터가 판을 올려요.':'공기의 성질을 장치에 어떻게 이용할까요?',k===2&&!temp?39:44)}
+ ${temp?experiment():machines()}${box(46,580,1188,114,ink,'none',23)}
+ ${label(640,650,cues[k],cues[k].length>32?32:39,'#fffdf6')}</svg>`;
+}, spec={"id":"engineering","cues":["눌린 공기는 다시 커지면서 구슬을 밀어내요.","공기가 나가면 수레는 반대쪽으로 움직여요.","따뜻하게 하면 기체가 차지하는 공간이 커져요."],"beat":4,"room":20,"warm":35,"cold":10,"hotRise":0.9761478779565509,"coldRise":-0.7285572931443347,"sensorRise":0.9761478779565509};
+let start;function frame(ms){start??=ms;document.querySelector('main').innerHTML=render(spec,((ms-start)/1000)%12);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);</script></html>

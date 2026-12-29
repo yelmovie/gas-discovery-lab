@@ -65,17 +65,28 @@ export function missOf(geo, path, id) {
  return 'low';
 }
 
-// ── 의뢰 2. 온실 창문: 따뜻하면 공기의 부피가 커진다 ──
-// touch: 새벽과 밤(8℃)에 밀대 아래 판이 풍선에 막 닿는 길이. need: 한낮에 창문이 들려야 하는 높이. rise: 병 크기마다 한낮에 풍선이 커지는 높이(공기가 많을수록 많이 커진다).
-export const VENT = { need: 56, shut: 5, touch: 96, rod: [26, 126], rise: { S: 40, M: 77, L: 115 } };
-/** 하루의 온도. t: 0 새벽(8℃) → 0.5 한낮(34℃) → 1 밤(8℃). 같은 온도로 돌아오면 부피도 처음과 같다. */
-export const dayTemp = t => 8 + 13 * (1 - Math.cos(2 * Math.PI * clamp(t)));
-/** 지금 온도에서 풍선이 커진 높이(rise), 창문이 들린 높이(open), 풍선과 밀대 사이 틈(gap). */
-export function ventState({ bottle, balloon, rod }, t) {
- const temp = dayTemp(t), sealed = Boolean(bottle && balloon), rise = sealed ? VENT.rise[bottle] * (temp - 8) / 26 : 0, lift = sealed ? rise + rod - VENT.touch : 0;
- return { temp, sealed, rise, open: Math.max(0, lift), gap: sealed ? Math.max(0, -lift) : 0 };
+// 의뢰 2. 비눗막으로 덮은 단단한 병. 얇은 막이 자유롭게 움직여 안팎의 압력이 거의 같고
+// 공기가 새지 않는 경우의 근사. 병 자체의 부피는 일정하다. 표면 장력과 증발의 영향은 생략한다.
+export const FILM = { room: 20, volume: 250, radius: 1.85 }; // ℃, mL, cm
+export const BATHS = {
+ warm: { label: '따뜻한 물', water: 35 },
+ cold: { label: '찬물', water: 10 }
+};
+export function filmState(air, volume = FILM.volume) {
+ const { room, radius } = FILM;
+ const delta = volume * (air - room) / (273.15 + room); // V/T 일정, 절대 온도
+ // 입구를 밑면으로 하는 구면 마개. ΔV = πh(3r²+h²)/6, h<0이면 병 안쪽.
+ const height = 2 * radius * Math.sinh(Math.asinh(3 * delta / (Math.PI * radius ** 3)) / 3);
+ return { volume: volume + delta, height, shape: height > 0 ? 'out' : height < 0 ? 'in' : 'flat' };
 }
-export const ventPasses = (design, when) => when === 'noon' ? ventState(design, .5).open >= VENT.need : ventState(design, 1).sealed && ventState(design, 1).open <= VENT.shut;
+// 관찰을 끝낸 조건만 한 번씩, 실제로 본 순서대로 복원한다.
+export function filmObservations(order) {
+ if (!Array.isArray(order)) return [];
+ return [...new Set(order.filter(k => typeof k === 'string' && Object.hasOwn(BATHS, k)))].map(bath => {
+  const { water } = BATHS[bath];
+  return { bath, water, shape: filmState(water).shape };
+ });
+}
 
 // ── 의뢰 3. 풍선 자동차: 공기가 나가는 쪽의 반대쪽으로 밀린다 ── 길이는 도로 칸(0~12)
 export const CAR = { ends: [.3, 12.1], station: { x: 2.2, w: 2.3 }, depot: { x: 9.8, w: 2.3 }, push: 13, drag: 2.2, roll: .5, burn: 2.25 };
@@ -98,19 +109,25 @@ export const parkedAt = x => Math.abs(x - CAR.depot.x) <= CAR.depot.w / 2 ? 'dep
 // lines: 구슬이 구르고 부딪히는 선(선반·벽·바닥). track: 2번 자리에서 수레가 달릴 수 있는 길이.
 export const CHAIN = {
  wide: {
-  start: [118, 470], inlet: { x: 1322, y: 424, w: 60 }, right: 1600, floor: 760, lift: { S: 128, L: 216 },
+  start: [118, 470], inlet: { x: 1322, y: 424, w: 60 }, right: 1600, floor: 760, lift: { low: 128, high: 216 },
   lines: [[70, 492, 300, 596], [300, 596, 360, 600], [360, 600, 360, 760], [480, 760, 480, 500], [480, 500, 590, 512], [590, 512, 590, 760], [590, 690, 1010, 690], [1010, 760, 1010, 580],
    [1010, 580, 1110, 592], [1110, 592, 1110, 760], [1230, 760, 1230, 412], [1230, 412, 1430, 428], [1430, 428, 1430, 380], [360, 740, 480, 740], [1110, 740, 1230, 740]],
   sites: [{ x0: 360, x1: 480, y: 600, dir: 1, track: 0, angle: 76 }, { x0: 590, x1: 706, y: 562, dir: 1, track: 304, angle: 66 }, { x0: 1110, x1: 1230, y: 592, dir: 1, track: 0, angle: 84 }],
  },
  tall: {
-  start: [66, 822], inlet: { x: 632, y: 688, w: 60 }, right: 1000, floor: 1090, lift: { S: 140, L: 276 },
+  start: [66, 822], inlet: { x: 632, y: 688, w: 60 }, right: 1000, floor: 1090, lift: { low: 140, high: 276 },
   lines: [[30, 842, 170, 928], [170, 928, 196, 932], [196, 932, 196, 1090], [316, 1090, 316, 832], [316, 832, 384, 840], [384, 840, 384, 1090], [384, 1016, 770, 1016], [770, 1090, 770, 904],
    [770, 904, 826, 912], [826, 912, 826, 1090], [946, 1090, 946, 520], [826, 672, 540, 694], [540, 694, 540, 640], [826, 672, 826, 700], [196, 1070, 316, 1070], [826, 1070, 946, 1070]],
   sites: [{ x0: 196, x1: 316, y: 932, dir: 1, track: 0, angle: 76 }, { x0: 384, x1: 500, y: 890, dir: 1, track: 270, angle: 66 }, { x0: 826, x1: 946, y: 912, dir: -1, track: 0, angle: 84, step: 240 }],
  },
 };
 export const BALL = 22, CANNON_V = 1240, CHAIN_G = 1400;
+// 코어 조립 게임. 비눗막은 광센서의 신호만 바꾼다. 두 정지 높이는 모터의 설정값이다.
+export function liftSensor(bottle, heat = 1) {
+ const air = FILM.room + (BATHS.warm.water - FILM.room) * clamp(heat);
+ const { height } = filmState(air, bottle === 'L' ? FILM.volume : 90);
+ return { height, level: height >= 1.25 ? 'high' : height >= .5 ? 'low' : 'off' };
+}
 export const MODULES = ['lift', 'cannon', 'cart'];
 /** design: {sites:['lift','cannon','cart'] 순서대로 놓은 장치, bottle:'S'|'L', press:0~1, aim:0~180} */
 export function createChain(geo, design) {
@@ -135,7 +152,7 @@ function stepModule(sim, m, i, dt) {
   const on = b.x > x0 && b.x < x1 && b.y + BALL > y - m.rise - 16 && b.y < y - m.rise + 10;
   if (m.state === 'idle' && on) { m.time += dt; if (m.time > .25) { m.state = 'heat'; m.time = 0; } }
   else if (m.state === 'heat') { m.time += dt; if (m.time > .5) { m.state = 'work'; m.time = 0; } }
-  else if (m.state === 'work') { m.time += dt; const k = clamp(m.time / 1.7), top = sim.geo.lift[sim.design.bottle] || sim.geo.lift.S, next = top * k * k * (3 - 2 * k);
+  else if (m.state === 'work') { m.time += dt; const k = clamp(m.time / 1.7), top = sim.geo.lift[liftSensor(sim.design.bottle).level], next = top * k * k * (3 - 2 * k);
    m.v = (next - m.rise) / dt; m.rise = next; if (k >= 1) { m.state = 'done'; m.v = 0; m.time = 0; } }
  }
  if (m.kind === 'cannon') {

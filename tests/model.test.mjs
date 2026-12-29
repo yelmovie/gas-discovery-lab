@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {APP,STAGES,recordTitle} from '../src/data.js';
+import {APP,STAGES,recordTitle,recordSummary} from '../src/data.js';
 import {PIPE_PATTERNS,tracePipe,createPipePuzzle,massFor,compareMeasurements,volumeFor,validVolumePair,validateDelivery,isStageOpen,completeStage,teacherRoute} from '../src/model.js';
 import {freshSave,validateSave,loadSave} from '../src/state.js';
 import {validateMap,findPath,canStand,lineClear,movePoint,distance} from '../src/navigation.js';
@@ -79,12 +79,16 @@ test('evidenceRounds reads weight and volume evidence as separate numbered round
 test('evidenceRounds reads what each air device did, numbered by the trial it happened in',()=>{
  const [rocket,vent,car,core]=STAGES[4].tasks,read=(task,details)=>evidenceRounds(task,details).map(r=>[r.round,r.label,r.value]);
  assert.deepEqual(read(rocket,{device:'rocket',trials:5,shots:[{island:'near',cells:5,angle:60,trial:5},{island:'far',cells:4,angle:58,trial:3}]}),[[3,'포포의 섬','공기를 4칸까지 누르고 58도로 쏘았어요'],[5,'루미의 섬','공기를 5칸까지 누르고 60도로 쏘았어요']]);
+ const legacy={summary:'이전 설명',details:{device:'vent'}};
+ assert.equal(recordTitle(vent,legacy),'이전 활동 · 온실 창문 모형');assert.match(recordSummary(legacy),/모형만으로/);assert.equal(legacy.summary,'이전 설명');
+ assert.deepEqual(read(core,{device:'core',trials:2,design:{sensor:true,sites:['lift','cart','cannon']}}),[[2,'구슬이 코어에 닿은 차례','센서 승강기 → 바람 수레 → 공기 대포']]);
+ assert.deepEqual(read(vent,{device:'film',observations:[{bath:'cold'},{bath:'warm'}]}),[[1,'찬물 10℃','비눗막이 안으로 들어갔어요'],[2,'따뜻한 물 35℃','비눗막이 바깥으로 부풀었어요']]);
  assert.deepEqual(read(vent,{device:'vent',tries:[{n:1,bottle:'S',rod:17,noon:false},{n:2,bottle:'L',rod:12,noon:true,night:true}]}),[[1,'작은 병 · 밀대 17cm','한낮에 덜 열렸어요'],[2,'큰 병 · 밀대 12cm','한낮에 열리고 밤에 닫혔어요']]);
  assert.deepEqual(read(vent,{device:'vent',tries:[{n:1,bottle:'M',rod:15,noon:true,night:false}]}),[[1,'중간 병 · 밀대 15cm','한낮에 열리고 밤에도 열려 있었어요']]);
  assert.deepEqual(read(car,{device:'car',runs:[{n:2,air:3,out:'front',moved:0},{n:3,air:3,out:'left',moved:7}]}),[[2,'공기 3칸 · 우리 쪽','자동차가 움직이지 않았어요'],[3,'공기 3칸 · 왼쪽','자동차가 오른쪽으로 7칸 갔어요']]);
  assert.deepEqual(read(core,{device:'core',trials:4,design:{sites:['lift','cart','cannon']}}),[[4,'구슬이 코어에 닿은 차례','풍선 승강기 → 바람 수레 → 공기 대포']]);
  // 망가진 기록은 빈 목록이다(연구 가방이 멈추지 않는다)
- for(const [task,device] of [[rocket,'rocket'],[vent,'vent'],[car,'car'],[core,'core'],[core,'없는 장치']])for(const rest of [{},{shots:7,tries:'x',runs:null,design:{sites:3}},{shots:[null],tries:[null],runs:[null],design:null}])assert.deepEqual(evidenceRounds(task,{device,...rest}),[],device);
+ for(const [task,device] of [[rocket,'rocket'],[vent,'vent'],[vent,'film'],[car,'car'],[core,'core'],[core,'없는 장치']])for(const rest of [{},{shots:7,tries:'x',runs:null,design:{sites:3}},{shots:[null],tries:[null],runs:[null],design:null}])assert.deepEqual(evidenceRounds(task,{device,...rest}),[],device);
 });
 test('a record made before the workshop was rebuilt keeps the name of the task that was really done',()=>{
  const [first,,,core]=STAGES[4].tasks;

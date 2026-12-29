@@ -1,7 +1,7 @@
 // QA 공통(2026-12-24). 공기 공작소 의뢰 4개를 끌지 않고(누르기·키보드) 끝까지 한다. 끌기로 하는 점검은 따로 둔다.
 // 알맞은 설계를 적어 두지 않고 놀이와 같은 계산(src/workshop/rules.js)으로 찾는다. 규칙이 바뀌면 점검도 따라 바뀐다.
 import assert from 'node:assert/strict';
-import {ROCKET,AIM,STEP,fly,ventPasses,CAR,driveCar,parkedAt,CHAIN,PROPERTY,runChain} from '../src/workshop/rules.js';
+import {ROCKET,AIM,STEP,fly,CAR,driveCar,parkedAt,CHAIN,PROPERTY,runChain} from '../src/workshop/rules.js';
 import {calm} from './qa-pace.mjs';
 export const WORKSHOP_ANSWERS=['눌렸다가 다시 커진 공기','따뜻해져 병 속 공기의 부피가 커졌어요','공기가 나가는 쪽의 반대쪽'];
 const rocketPlan=(geo,id)=>{for(let lean=0;lean<30;lean++)for(const angle of [geo.hint-lean,geo.hint+lean])if(angle>=AIM[0]&&angle<=AIM[1])for(let n=4;n<35;n++)if([-1,0,1].every(d=>fly(geo,{angle,press:(n+d)*STEP,cap:true,nose:true}).hit===id))return{angle,n};throw Error('로켓이 닿는 설계가 없다: '+id);};
@@ -52,13 +52,24 @@ export async function playWorkshop(page,index,{how='click',detour=false,miss=fal
   await ask(()=>shoot({angle:geo.hint,n:5}));
  }
  if(index===1){
-  const at=key=>until(key=>document.querySelector('.ws-root').dataset[key]==='true',key),fails=async()=>Number((await data()).fails);
-  const sun=async t=>slide('sun',Math.round((t-Number((await data()).t))*10)),dawn=()=>until(()=>Number(document.querySelector('.ws-root').dataset.t)<.01);
-  if(detour){await fit('S','stand');await fit('balloon','mouth');await onStep('ready');const was=await fails();await sun(.5);await until(n=>Number(document.querySelector('.ws-root').dataset.fails)>n,was);assert.equal(await open(),0);await onStep('failed');}
-  await fit('L','stand');await dawn();await fit('balloon','mouth');if(!detour)await onStep('ready');
-  let rod=Number((await data()).rod),n=0;while(!['noon','night'].every(when=>ventPasses({bottle:'L',balloon:true,rod:rod+n*10},when)))if(++n>10)throw Error('낮과 밤에 모두 되는 밀대 길이가 없다');
-  await slide('rod',n,true);await sun(.5);await at('noon');await sun(1);await at('night');await until(()=>document.querySelector('.ws-root').dataset.auto==='false');
-  await ask(async()=>{await dawn();await sun(.5);});
+  const [first,second]=how==='tap'?['cold','warm']:['warm','cold'];
+  const observe=async id=>{
+   await press(id);
+   await until(id=>{const d=document.querySelector('.ws-root').dataset;return d.bath===id&&d.phase!=='observing';},id);
+   assert.equal((await data()).shape,id==='warm'?'out':'in');
+  };
+  if((await data()).sealed!=='true')await press('soap');
+  await until(()=>document.querySelector('.ws-root').dataset.shape==='flat');await onStep('ready');
+  await observe(first);
+  assert.equal((await data()).done,'1');assert.equal(await open(),0);assert.equal(await page.locator('.ws-ask .choice').count(),0);
+  if(detour){assert.equal(await spot(first).isVisible(),false,'같은 수조로 양쪽 관찰을 채울 수 없다');await onStep('failed');}
+  await observe(second);
+  await ask(async()=>observe((await data()).bath==='warm'?'cold':'warm'));
+  await page.locator('.discovery-result').waitFor();
+  const record=await page.evaluate(async()=> (await import('/src/state.js')).store.save.evidence.engineering.find(e=>e.taskId==='engineering-2'));
+  assert.equal(record.details.attempts,miss?3:1);
+  assert.deepEqual(record.details.observations.map(o=>o.bath),[first,second]);
+  if(!miss)assert.equal(record.details.firstTry,true);
  }
  if(index===2){
   const run=async({n,turn})=>{for(let i=Number((await data()).air);i<n;i++){await press('balloon');await until(n=>Number(document.querySelector('.ws-root').dataset.air)>n,i);}await slide('nozzle',(turn-Number((await data()).turn))/45);await trial('cork');};

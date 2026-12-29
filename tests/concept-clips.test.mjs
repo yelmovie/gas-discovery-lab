@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {CONCEPT_CLIPS,CONCEPT_LABELS,CONCEPT_WORDS,CONCEPT_SECONDS,CUE_SECONDS,cueAt} from '../src/concept-clips.js';
 import {films} from '../films/films.data.mjs';
+import {conceptVoice} from '../src/concept-clips.js';
+import {voiceLines} from '../src/voice-lines.js';
+import {diagramFrame} from '../films/diagrams.mjs';
+test('온도와 장치 영상에는 현재 관찰, 자막과 같은 녹음만 쓴다',()=>{
+ for(const id of ['temperature','engineering']){
+  CONCEPT_CLIPS[id][1].forEach((text,i)=>{
+   assert.equal(voiceLines.find(v=>v.id===conceptVoice(id,i)).text,text);
+   assert.ok(diagramFrame(id,cueAt(i)+1).includes(text));
+  });
+ }
+ assert.match(diagramFrame('engineering',10),/모터가 판을 올려요/);
+ assert.match(diagramFrame('temperature',6),/따뜻한 물 35℃/);
+ assert.match(diagramFrame('temperature',11),/찬물 10℃/);
+});
 import {renderFilm} from '../films/kit/kit.mjs';
 
 test('every concept clip has three cues, three scene labels and highlight words',()=>{

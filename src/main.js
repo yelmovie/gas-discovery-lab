@@ -1,7 +1,7 @@
 import {emphasizeConcept} from './concept-focus.js';
 import { narration, attachVoice, voiceForText } from './game-voices.js';
 import { voiceLines } from './voice-lines.js';
-import {APP,STAGES,stageById,recordTitle} from './data.js';
+import {APP,STAGES,stageById,recordTitle,recordSummary} from './data.js';
 import {storyScreens,rememberStoryReturn} from './story-screens.js';
 import {TEACHER_SCREENS,teacherControls} from './teacher-dock.js';
 import {store,persist,award,allComplete,completeFinale,resetProgress} from './state.js';
@@ -462,8 +462,8 @@ function showResearch(){
  const body=html(`<div class="research-book">${recorded.length?recorded.map(stage=>`
   <section><h3>${stage.name}</h3>${store.save.evidence[stage.id].map(entry=>`
    <details><summary>${recordTitle(stage.tasks.find(task=>task.id===entry.taskId),entry)}</summary>
-    <p>${emphasizeConcept(entry.summary,stage.keyTerms)}</p>
-    ${entry.firstObservation&&entry.firstObservation.date!==entry.date?`<p>첫 탐구: ${escapeHTML(entry.firstObservation.summary)}</p>`:''}
+    <p>${emphasizeConcept(recordSummary(entry),stage.keyTerms)}</p>
+    ${entry.firstObservation&&entry.firstObservation.date!==entry.date?`<p>첫 탐구: ${escapeHTML(recordSummary(entry.firstObservation))}</p>`:''}
     ${(rounds=>rounds.length?`<ul class="evidence-rounds" aria-label="회차별 증거">${rounds.map(r=>`<li><b>${r.round}회차</b><span>${escapeHTML(r.label)}</span><span>${escapeHTML(r.value)}</span></li>`).join('')}</ul>`:'')(evidenceRounds(stage.tasks.find(task=>task.id===entry.taskId),entry.details))}
    </details>`).join('')}</section>`).join(''):'<p>탐구를 마치면 이 가방에 기록이 남아요.</p>'}</div>`);
  const footer=html('<div></div>');
@@ -493,7 +493,7 @@ function showFinale(host){
  for(const stage of STAGES){
   const evidence=store.save.evidence[stage.id];
   body.querySelector('.final-evidence').append(html(`<details class="evidence-detail"><summary class="evidence-review checked">${icon('check')}<span>${stage.evidence}</span></summary>
-   <p>${escapeHTML(evidence.at(-1)?.summary||'시연용 예시: 조건을 바꾸어 관찰하고 증거를 확인했어요.')}</p></details>`));
+   <p>${escapeHTML((evidence.length&&recordSummary(evidence.at(-1)))||'시연용 예시: 조건을 바꾸어 관찰하고 증거를 확인했어요.')}</p></details>`));
  }
  // 2026-12-05 F4: 장치를 연결하기 전에 악당의 주장 셋을 증거 기록으로 반박하는 마무리 대결(틀려도 진행, 처음 고른 증거가 맞으면 별).
  const duel=()=>{narration.stop();mountFinaleDuel(body,{signal,onDone:result=>{if(!demo){store.save.finaleDuel=betterDuel(store.save.finaleDuel,result);persist();}repair();}});};
@@ -503,7 +503,7 @@ function showFinale(host){
   narration.stop();
   const design=store.save.evidence.engineering.find(entry=>entry.taskId==='engineering-4')?.details?.design;
   // 12-24: 공작소 4번에서 이은 차례대로 내가 만든 장치를 보여 준다. 예전 기록은 옛 부품 그대로.
-  const made={lift:['ws-vent','온실 창문 장치'],cart:['balloon-car','풍선 자동차'],cannon:['ws-rocket','공기 로켓']},sites=Array.isArray(design?.sites)?design.sites.filter(id=>made[id]):[];
+  const made={lift:design?.sensor?['empty-bottle-v1','센서 승강기의 병']:['ws-vent','이전 풍선 승강기 모형'],cart:['balloon-car','풍선 자동차'],cannon:['ws-rocket','공기 로켓']},sites=Array.isArray(design?.sites)?design.sites.filter(id=>made[id]):[];
   const parts=sites.length?sites.map(id=>`<img class="prop" src="/assets/visuals/${made[id][0]}.webp" alt="${made[id][1]}">`):[design?.source==='pump'?prop('pump','','공기 펌프'):prop('balloon','','풍선'),prop('nozzle','','노즐')];
   body.innerHTML=`<div class="final-design">${parts.join(icon('arrow'))}${icon('arrow')}<img class="prop" src="/assets/visuals/air-core.webp" alt="중앙 공기 코어"></div>
    <div class="air-gauge" role="progressbar" aria-label="코어의 공기" aria-valuenow="0"><i></i></div><div class="final-status" role="status"></div><div class="final-supply"></div>`;

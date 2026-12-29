@@ -1,3 +1,4 @@
+import { diagramFilm } from './diagrams.mjs';
 // 개념영상 10편의 데이터. 그림은 게임 안의 실제 소품(public/assets)만 쓰고, 없는 것(탱크·물통·눈금판)만 코드로 그린다.
 // 장면 0·1·2는 앱 자막 3개(src/concept-clips.js)와 같은 순서·같은 시각(cueAt)으로 나뉜다. 입자 모형은 넣지 않는다.
 const fan=(x,y,s)=>[{id:'housing',src:'fan-housing-v1.webp',x,y,w:s,h:s},{id:'rotor',src:'fan-rotor-v1.webp',x:Math.round(x+s*.18),y:Math.round(y+s*.07),w:Math.round(s*.64),h:Math.round(s*.70),style:'z-index:2'}].reverse();
@@ -46,17 +47,7 @@ export const films=[
  tags:[{beat:0,x:1460,y:320},{beat:1,x:500,y:330,gold:true},{beat:2,x:1460,y:320,gold:true}],
  zoom:{x:1100,y:430,scale:1.16}},
 
-{id:'temperature',question:'따뜻해지면 기체의 부피는?',conclusion:'따뜻하면 <em>부피</em>가 커지고, 차가우면 작아져요',
- // 게임(환경 관측소 1·2)처럼 병을 「따뜻한 곳」「차가운 곳」으로 옮긴다: 관측소 배경 그림 카드가 바뀐다. 점선 원 = 처음 크기(게임의 「처음 크기」).
- // 차가운 곳에서는 처음보다 작아진다(게임 2번 의뢰와 같음).
- objects:[card('room','climate-room-v1.webp',400,200,1120,620),card('warm','climate-warm-v1.webp',400,200,1120,620,'opacity:0'),card('cold','climate-cold-v1.webp',400,200,1120,620,'opacity:0'),
-  {id:'bottle',src:'empty-bottle-v1.webp',x:810,y:430,w:300,h:360,style:'z-index:2'},{id:'balloon',src:'prop-balloon.webp',x:810,y:176,w:300,h:300,style:'z-index:1'},
-  {id:'start',x:897,y:313,w:126,h:126,style:'opacity:0;z-index:3',html:'<div style="width:100%;height:100%;border-radius:50%;border:6px dashed #fffdf3;box-shadow:0 0 0 3px #1f6f6c"></div>'}],
- actions:[{sel:'#balloon',at:0,dur:.01,from:{scale:.5,transformOrigin:'50% 96%'},to:{scale:.5}},
-  {sel:'#warm',at:4.1,dur:.6,from:{opacity:0},to:{opacity:1},ease:'power1.inOut'},{sel:'#start',at:4.5,dur:.4,from:{opacity:0},to:{opacity:1},ease:'power1.out'},{sel:'#balloon',at:4.8,dur:2.6,from:{scale:.5},to:{scale:.86},ease:'power1.inOut'},
-  {sel:'#cold',at:8.1,dur:.6,from:{opacity:0},to:{opacity:1},ease:'power1.inOut'},{sel:'#balloon',at:8.6,dur:2.2,from:{scale:.86},to:{scale:.38},ease:'power1.inOut'}],
- tags:[{beat:0,x:960,y:300},{beat:1,x:1360,y:300,gold:true},{beat:2,x:1360,y:300}],
- zoom:{x:960,y:420,scale:1.15}},
+diagramFilm('temperature'),
 
 // 게임 환경 관측소 3(피스톤을 밀어 압력 높이기, 「처음 높이」 점선)과 4(산꼭대기에서 밀봉 봉지가 부풂)를 장면 순서대로 보여 준다.
 {id:'pressure',question:'누르는 힘이 바뀌면 공기의 부피는?',conclusion:'압력이 높으면 <em>부피</em>가 줄고, 낮으면 커져요',
@@ -120,39 +111,7 @@ export const films=[
  tags:[{beat:0,x:610,y:300},{beat:1,x:1426,y:300,gold:true},{beat:2,x:760,y:300,gold:true}],
  zoom:{x:1080,y:500,scale:1.12}},
 
-// 게임 공작소 의뢰 4: 게임에서 되는 차례(대포 → 수레 → 승강기)대로 구슬이 코어까지 간다. 장치 모양은 src/workshop/chain.js와 같게 SVG로 그린다.
-{id:'engineering',question:'공기로 장치를 움직이려면?',conclusion:'공기의 <em>성질</em>로 장치를 움직여요',
- objects:[
-  {id:'chamber',x:275,y:560,w:250,h:162,html:svg(250,162,`<rect x="100" y="8" width="130" height="152" rx="14" fill="#e8f8ff" fill-opacity=".7"/>`)},
-  {id:'air',x:383,y:572,w:114,h:146,html:'<div style="width:100%;height:100%;background:linear-gradient(#6fc4e6,#2c8fbd);border-radius:0 0 8px 8px"></div>'},
-  {id:'piston',x:275,y:560,w:250,h:40,html:svg(250,40,`${bar(24,8,230,8,14)}<circle cx="24" cy="15" r="20" fill="#f2694f" stroke="#7d2f1c" stroke-width="5"/>`)},
-  {id:'glass',x:375,y:560,w:130,h:162,html:svg(130,162,`<rect x="3" y="4" width="124" height="155" rx="14" fill="none" stroke="#143f43" stroke-width="6"/>${[1,2,3,4,5,6,7,8,9].map(i=>`<path d="M8 ${156-i*14.6}h${i===5?26:16}" stroke="#143f43" stroke-width="4"/>`).join('')}`)},
-  {id:'ball',src:'ws-orb.webp',x:493,y:397,w:62,h:62,style:'z-index:1'},
-  {id:'barrel',x:400,y:400,w:170,h:180,style:'z-index:2',html:svg(170,180,`<g transform="translate(45 178) rotate(-61.9)"><rect x="0" y="-36" width="170" height="72" rx="10" fill="url(#cream)" stroke="#3f2f14" stroke-width="3"/><rect x="28" y="-38" width="22" height="76" rx="6" fill="#1f7a74"/><rect x="96" y="-38" width="22" height="76" rx="6" fill="#1f7a74"/><rect x="152" y="-42" width="24" height="84" rx="8" fill="url(#brass)" stroke="#3f2f14" stroke-width="3"/></g>`)},
-  {id:'cart',x:730,y:430,w:310,h:292,style:'z-index:2',html:`<div class="shadow" style="left:90px;top:282px;width:220px"></div><img id="g0" src="assets/air-gust-v1.webp" alt="" style="position:absolute;left:-120px;top:158px;width:190px;height:82px;opacity:0"><img id="g1" src="assets/air-gust-v1.webp" alt="" style="position:absolute;left:-60px;top:190px;width:140px;height:60px;opacity:0">
-   <img id="bag" src="assets/thermal-balloon-v1.webp" alt="" style="position:absolute;left:153px;top:82px;width:94px;height:110px"><img src="assets/ws-nozzle.webp" alt="" style="position:absolute;left:72px;top:178px;width:140px;height:33px">
-   ${svg(310,292,`${bar(132,72,132,236,14,'teal')}${bar(268,72,268,236,14,'teal')}${bar(120,214,280,214,12)}${bar(108,70,292,70,16,'wood')}`)}<img id="w0" src="assets/ws-wheel.webp" alt="" style="position:absolute;left:90px;top:206px;width:84px;height:84px"><img id="w1" src="assets/ws-wheel.webp" alt="" style="position:absolute;left:226px;top:206px;width:84px;height:84px">`},
-  {id:'glow',x:1310,y:560,w:200,h:200,style:'opacity:0',html:'<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(#ffb340e6,#ffb34000 68%)"></div>'},
-  {id:'lift',x:1310,y:300,w:200,h:422,html:svg(200,422,`${bar(14,20,14,420,10,'teal')}${bar(186,20,186,420,10,'teal')}`)},
-  {id:'swell',src:'thermal-balloon-v1.webp',x:1325,y:340,w:170,h:200},{id:'lamp',src:'ws-lamp.webp',x:1369,y:634,w:82,h:88},{id:'flask',src:'empty-bottle-v1.webp',x:1368,y:534,w:84,h:101},
-  {id:'warm',x:1382,y:566,w:56,h:58,style:'opacity:0',html:'<div style="width:100%;height:100%;border-radius:12px;background:#ffaa50"></div>'},
-  {id:'plate',x:1328,y:496,w:164,h:20,html:svg(164,20,bar(4,10,160,10,16,'wood'))},
-  {id:'ramp',x:1490,y:335,w:190,h:50,html:svg(190,50,bar(6,12,186,40,12))},
-  {id:'stand',x:1590,y:496,w:250,h:226,html:svg(250,226,`${bar(36,14,36,224,16,'teal')}${bar(214,14,214,224,16,'teal')}${bar(6,12,244,12,20,'wood')}`)},
-  {id:'light',x:1523,y:172,w:400,h:400,style:'opacity:0',html:'<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(#befaffee,#78e1ff00 66%)"></div>'},
-  {id:'core',src:'air-core.webp',x:1560,y:291,w:300,h:214},
-  {id:'rotor',x:1673,y:322,w:100,h:100,html:'<div style="position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden"><img src="assets/air-core.webp" alt="" style="position:absolute;left:-113px;top:-31px;width:300px;height:214px"></div>'}],
- shadows:[{x:330,y:712,w:220},{x:1300,y:712,w:220},{x:1600,y:712,w:240}],
- flows:[{id:'go',d:'M835 386 H975',head:'M950 358 L984 386 L950 414',color:'#c98a1c',window:[4.9,7.1],out:7}],
- actions:[{sel:'#air',at:1,dur:1.1,from:{scaleY:1,transformOrigin:'50% 100%'},to:{scaleY:.36}},{sel:'#piston',at:1,dur:1.1,from:{y:0},to:{y:93}},{sel:'#air',at:2.5,dur:.16,from:{scaleY:.36},to:{scaleY:1},ease:'power2.out'},{sel:'#piston',at:2.5,dur:.16,from:{y:93},to:{y:0},ease:'power2.out'},
-  {sel:'#ball',at:2.5,dur:1.1,from:{x:0,y:0},to:{x:406},ease:'none'},{sel:'#ball',at:2.5,dur:.5,from:{y:0},to:{y:-170},ease:'power2.out'},{sel:'#ball',at:3,dur:.6,from:{y:-170},to:{y:41},ease:'power2.in'},
-  {sel:'#g0',at:0,dur:.01,from:{scaleX:-1},to:{scaleX:-1}},{sel:'#g1',at:0,dur:.01,from:{scaleX:-1},to:{scaleX:-1}},...[4.7,5.4,6.1].flatMap(at=>[{sel:'#g0',at,dur:.7,from:{scaleX:-1,opacity:1,x:50},to:{scaleX:-1,opacity:0,x:-70},ease:'power1.in'},{sel:'#g1',at:at+.3,dur:.7,from:{scaleX:-1,opacity:1,x:50},to:{scaleX:-1,opacity:0,x:-70},ease:'power1.in'}]),
-  {sel:'#bag',at:4.8,dur:2.2,from:{scale:1,transformOrigin:'50% 100%'},to:{scale:.36},ease:'none'},{sel:'#cart',at:4.9,dur:2.1,from:{x:0},to:{x:270}},{sel:'#tag1',at:4.9,dur:2.1,from:{x:0},to:{x:270}},{sel:'#go',at:4.9,dur:2.1,from:{x:0},to:{x:270}},{sel:'#go-head',at:4.9,dur:2.1,from:{x:0},to:{x:270}},{sel:'#ball',at:4.9,dur:2.1,from:{x:406},to:{x:676}},{sel:'#w0',at:4.9,dur:2.1,from:{rotation:0},to:{rotation:368}},{sel:'#w1',at:4.9,dur:2.1,from:{rotation:0},to:{rotation:368}},
-  {sel:'#ball',at:7.1,dur:.6,from:{x:676,rotation:0},to:{x:886,rotation:360}},{sel:'#swell',at:0,dur:.01,from:{scale:.18,transformOrigin:'50% 98%'},to:{scale:.18}},{sel:'#glow',at:8.2,dur:.4,from:{opacity:0},to:{opacity:1}},{sel:'#warm',at:8.3,dur:.6,from:{opacity:0},to:{opacity:.55}},
-  {sel:'#swell',at:8.6,dur:1.4,from:{scale:.18},to:{scale:1}},{sel:'#plate',at:8.6,dur:1.4,from:{y:0},to:{y:-160}},{sel:'#ball',at:8.6,dur:1.4,from:{y:41},to:{y:-119}},
-  {sel:'#ball',at:10.05,dur:.6,from:{x:886,y:-119},to:{x:1199,y:-56},ease:'power1.in'},{sel:'#ball',at:10.6,dur:.12,from:{opacity:1},to:{opacity:0}},{sel:'#light',at:10.6,dur:.4,from:{opacity:0},to:{opacity:1},ease:'power2.out'},{sel:'#rotor',at:10.6,dur:1.4,from:{rotation:0},to:{rotation:560},ease:'power1.in'}],
- tags:[{beat:0,x:440,y:738,down:true},{beat:1,x:770,y:738,down:true,gold:true,delay:.7},{beat:2,x:1410,y:738,down:true,delay:.4}],
- zoom:{x:960,y:560,scale:1.04}},
+diagramFilm('engineering'),
 
 // 게임 공작소 의뢰 3: 지금 게임의 차체 그림에 풍선을 붙인 모습(engineering-visuals.css .car-balloon과 같은 자리). 바람 그림이 뒤로 나간다.
 {id:'car',question:'풍선 자동차는 왜 앞으로 갈까?',conclusion:'공기는 뒤로, <em>자동차</em>는 앞으로',

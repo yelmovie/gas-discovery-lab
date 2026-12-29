@@ -47,17 +47,26 @@ test('로켓: 덜 만들면 공기가 새는 까닭대로 실패한다',()=>{
  const open=shot(geo,60,.8,{nose:false}),[x,y]=open.path[0];assert.equal(open.reason,'nose');assert.ok(open.path.length>5);assert.ok(Math.hypot(open.path.at(-1)[0]-x,open.path.at(-1)[1]-y)<8,'제자리로 돌아온다');
 });
 
-test('온실 창문: 따뜻할수록 부피가 커지고, 막지 않은 병은 창문을 밀지 못한다',()=>{
- assert.ok(R.dayTemp(.5)>R.dayTemp(0));assert.ok(Math.abs(R.dayTemp(0)-R.dayTemp(1))<1e-9,'하루가 지나면 처음 온도로 돌아온다');
- for(const bottle of ['S','M','L']){const design={bottle,balloon:true,rod:120};assert.ok(R.ventState(design,.5).rise>R.ventState(design,.25).rise&&R.ventState(design,.25).rise>R.ventState(design,1).rise);assert.ok(Math.abs(R.ventState(design,0).rise-R.ventState(design,1).rise)<1e-9,'식으면 처음 부피로 돌아온다');}
- assert.ok(R.ventState({bottle:'L',balloon:true,rod:120},.5).rise>R.ventState({bottle:'M',balloon:true,rod:120},.5).rise,'공기가 많은 병이 더 많이 커진다');
- for(const t of [0,.5,1])assert.equal(R.ventState({bottle:'L',balloon:false,rod:R.VENT.rod[1]},t).open,0);
+test('비눗막의 높이는 처음에 0이고 부피 변화와 방향, 크기가 맞는다',()=>{
+ const {room,volume,radius}=R.FILM;
+ assert.deepEqual(R.filmState(room),{volume,height:0,shape:'flat'});
+ let last=-Infinity;
+ for(const t of range(R.BATHS.cold.water,R.BATHS.warm.water,.25)){
+  const v=R.filmState(t),h=v.height;
+  assert.ok(h>last);last=h;
+  assert.ok(Math.abs(v.volume/(t+273.15)-volume/(room+273.15))<1e-10);
+  assert.ok(Math.abs(Math.PI*h*(3*radius**2+h*h)/6-(v.volume-volume))<1e-9);
+  assert.ok(Math.abs(h)<radius,'입구보다 크게 둥글어지지 않는다');
+ }
+ assert.ok(Math.abs(R.filmState(35).volume-262.79)<.01);
+ assert.ok(Math.abs(R.filmState(10).volume-241.47)<.01);
 });
-test('온실 창문: 한낮과 밤을 함께 맞추는 설계는 여러 가지이고, 작은 병으로는 안 된다',()=>{
- const good=bottle=>range(R.VENT.rod[0],R.VENT.rod[1],3).filter(rod=>['noon','night'].every(when=>R.ventPasses({bottle,balloon:true,rod},when)));
- assert.equal(good('S').length,0);assert.ok(good('M').length>=5);assert.ok(good('L').length>good('M').length);
- assert.ok(!R.ventPasses({bottle:'L',balloon:true,rod:R.VENT.rod[1]},'night'),'너무 길면 밤에 안 닫힌다');assert.ok(!R.ventPasses({bottle:'M',balloon:true,rod:R.VENT.rod[0]},'noon'),'너무 짧으면 한낮에 덜 열린다');
- assert.ok(!R.ventPasses({bottle:null,balloon:false,rod:100},'night'),'아무것도 안 만든 창문은 통과가 아니다');
+test('물 온도를 바꾸어도 같은 조건에서는 같은 결과, 중복과 예전 창문 설계는 제외',()=>{
+ const warm={bath:'warm',water:35,shape:'out'},cold={bath:'cold',water:10,shape:'in'};
+ assert.deepEqual(R.filmObservations(['warm','cold','warm']),[warm,cold]);
+ assert.deepEqual(R.filmObservations(['cold','cold','warm']),[cold,warm]);
+ assert.deepEqual(R.filmObservations(['warm','warm']),[warm]);
+ for(const bad of [{noon:true,night:true},null,'warm',[null,'L','noon','night','__proto__',['warm']]])assert.deepEqual(R.filmObservations(bad),[]);
 });
 
 test('자동차: 바람이 나가는 쪽의 반대쪽으로 가고, 옆으로 나간 바람은 차를 못 민다',()=>{
@@ -73,6 +82,12 @@ test('자동차: 창고까지 가고 승강장으로 돌아올 수 있으며, �
  assert.equal(R.parkedAt(R.driveCar(station.x,.6,180)),'depot');assert.equal(R.parkedAt(R.driveCar(depot.x,.6,0)),'station','한 칸씩 누르기만 해도 맞출 수 있다');
  /* 12-26: 한 칸도 못 가면 관을 돌리라고 한다. 어느 자리에서든 공기 한 칸으로 갈 수 있는 쪽이 하나는 있어야 그 말이 막다른 길이 되지 않는다 */
  for(const x of range(R.CAR.ends[0],R.CAR.ends[1],.1))assert.ok([0,180].some(aim=>Math.abs(R.driveCar(x,.2,aim)-x)>=.5),`${x}에서 움직일 수 있다`);
+});
+
+test('승강기 모형은 비눗막 높이를 감지하고 모터로 움직인다',()=>{
+ for(const bottle of ['S','L'])assert.deepEqual(R.liftSensor(bottle,0),{height:0,level:'off'});
+ assert.equal(R.liftSensor('S').level,'low');assert.equal(R.liftSensor('L').level,'high');
+ assert.equal(R.liftSensor('L').height,R.filmState(R.BATHS.warm.water).height);
 });
 
 const ORDERS=[['lift','cart','cannon'],['cannon','cart','lift'],['lift','cannon','cart'],['cart','lift','cannon'],['cart','cannon','lift'],['cannon','lift','cart']];
