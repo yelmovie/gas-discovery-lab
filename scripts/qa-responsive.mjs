@@ -4,7 +4,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,pick,predictFirst,seenAnswer,classicDash,sendGas,plugLeak} from './qa-pace.mjs';
+import {checkMissionFilm,calm,pick,predictFirst,seenAnswer,classicDash,sendGas,plugLeak} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -200,6 +200,7 @@ for(const [width,height] of viewports){
           await pick(page,task.reason);
         }else await playWorkshop(page,i,{onStep:name=>check(null,name,name==='question'||i===0)});
         await page.locator('.discovery-result').waitFor();
+        await checkMissionFilm(page);
         await check(null,'complete',i===0);
         // Auto-scroll the actual next action to prove it can be reached, then
         // inspect the bottom of the result panel as well as its starting state.

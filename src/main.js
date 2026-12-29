@@ -216,10 +216,17 @@ async function enterActivity(host, stage, index, signal) {
  }
  if(focus)host.querySelector('h1')?.focus({preventScroll:true});
 }
+const dialogClosed=dialog=>new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
 async function openConcept(stage,task,options) {
  try{
   const [module]=await waitForScreen(Promise.all([import('./concepts.js'),loadConceptVisuals()]),options.signal);
-  if(!options.signal.aborted&&!document.querySelector('dialog[open]'))module.openConcept(stage,task,options);
+  // 실험이 끝날 때 설정 등이 열려 있으면 그 창을 닫은 뒤에만 영상을 연다.
+  while(!options.signal.aborted){
+   const other=document.querySelector('dialog[open]');
+   if(!other)return await dialogClosed(module.openConcept(stage,task,options));
+   if(!options.fromMission)return;
+   await dialogClosed(other);
+  }
  }catch{if(!options.signal.aborted)announce('개념 영상을 열지 못했어요. 새로고침한 뒤 다시 열어 주세요.');}
 }
 // 설정의 「공기 장치 미션」(2026-11-22): 첫 화면에 있던 입구와 같은 공방을 연다.
@@ -397,28 +404,39 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
    delete store.save.drafts[task.id];store.save.last=nextIndex>=0?{screen:'activity',stageId:stage.id,index:nextIndex}:{screen:'map'};persist();
    const nextLabel=nextIndex>=0?'다음 의뢰 시작':'마을 변화 보러 가기';
    let proceeding=false;const proceed=()=>{if(proceeding||context.signal.aborted)return;proceeding=true;if(nextIndex>=0)navigate({screen:'activity',stageId:stage.id,index:nextIndex});else{returnFrom=stage.id;navigate({screen:'map'});}};
-   const review=()=>openConcept(stage,task,{signal:context.signal,reward:finished?stage.badge:'탐구 완료',nextLabel,onNext:proceed});
    const slot=host.querySelector('.evidence-slot')||host.querySelector('.transfer-slot');
    const result=html(`<section class="discovery-result" aria-label="탐구 결과">
     <div class="discovery-label">${icon(finished?'star':'check')} ${finished?escapeHTML(stage.badge):'탐구 완료'}</div>
     <p>${emphasizeConcept(summary,stage.keyTerms)}</p>
    </section>`);
    const actions=html('<div class="completed-actions"></div>');
-   actions.append(button(`${nextLabel} ${icon('arrow')}`,proceed,'button primary is-next-action success-next'),
-    button('개념 영상 보기',review,'button secondary'));
+   const replay=button('개념 영상 다시 보기',review,'button secondary concept-replay');
+   const next=button(`${nextLabel} ${icon('arrow')}`,proceed,'button primary is-next-action success-next');
+   actions.append(next,replay);
    if(slot)slot.replaceChildren(result);else host.querySelector('.activity-host').append(result);
    host.querySelector('.playback-controls').replaceWith(actions);
    host.classList.add('activity-complete');
    host.querySelector('.mission-guide').hidden=true;
    host.querySelector('.utility-tools .buddy')?.remove();
    host.querySelectorAll('.activity-feedback').forEach(element=>element.hidden=true);
-   if(nextIndex<0){
-    const replay=attachVoice(actions,`bridge-${stage.id}`,abort.signal);
-    if(replay)actions.querySelector('.npc-dialogue-voice').classList.add('bridge-voice');
-   }
    result.tabIndex=-1;
    result.focus({preventScroll:true});
-   announce(summary);
+   // 먼저 저장한 결과로 돌아온다. 자동 영상과 다섯 시설의 마무리 음성이 겹치지 않게 한다.
+   async function review(){
+    if(replay.disabled||context.signal.aborted||proceeding)return;
+    next.disabled=replay.disabled=true;
+    await openConcept(stage,task,{signal:context.signal,fromMission:true});
+    if(context.signal.aborted||proceeding)return;
+    next.disabled=replay.disabled=false;
+   }
+   review().then(()=>{
+    if(context.signal.aborted||proceeding)return;
+    result.focus({preventScroll:true});
+    announce(summary);
+    if(nextIndex<0&&attachVoice(actions,`bridge-${stage.id}`,context.signal)){
+     actions.querySelector('.npc-dialogue-voice').classList.add('bridge-voice');
+    }
+   });
   }};
  try{mount(host.querySelector('.activity-host'),task,context);}
  catch(error){

@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle,PIPE_PATTERNS} from '../src/model.js';
-import {calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
+import {checkMissionFilm,calm,seenAnswer,SEEN_SAME,hasPrediction} from './qa-pace.mjs';
 import {playDash} from './qa-air-dash.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -96,7 +96,7 @@ async function solve(stage,task,index){
   }
   await tap(button(task.reason));
  }else await playWorkshop(page,index,{how:'tap',detour:true,miss:index===0,onStep:name=>name==='failed'?shot(`engineering-${index+1}-failed`):undefined});
- await page.locator('.discovery-result').waitFor();const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
+ await page.locator('.discovery-result').waitFor();await checkMissionFilm(page);const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
 }
 // 12-22: 완료 표시 클래스(.pm-finished)가 없어져 마지막 미션 완료는 저장(won)으로 확인한다.
 async function optionalMissions(){

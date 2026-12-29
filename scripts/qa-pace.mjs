@@ -44,3 +44,21 @@ export async function plugLeak(page,{how='click',miss=false}={}){
  }
  return found;
 }
+
+// 완료 직후 선택 없이 한 편만 열린다. 건너뛰면 원래 결과와 다음 행동이 남아야 한다.
+export async function checkMissionFilm(page,{waitForPlayback=true,finish=false}={}){
+ const film=page.locator('dialog.mission-film[open]'),skip=film.getByRole('button',{name:'건너뛰기',exact:true});
+ await skip.waitFor();
+ assert.equal(await film.count(),1);
+ if(waitForPlayback){
+  await page.waitForFunction(()=>{const video=document.querySelector('dialog.mission-film[open] video');return video&&!video.paused&&video.currentTime>0;},null,{timeout:12000});
+  assert.equal(await skip.isVisible(),true);
+ }
+ const target=await skip.evaluate(b=>{const r=b.getBoundingClientRect();return r.height>=44&&r.right<=innerWidth&&r.top>=0&&r.bottom<innerHeight/3&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+ assert.ok(target,'건너뛰기 버튼이 다른 요소에 가려지지 않는다');
+ if(!finish)await skip.click();
+ await film.waitFor({state:'detached',timeout:35000});
+ await page.locator('.success-next:enabled').waitFor();
+ assert.equal(await page.locator('.discovery-result').isVisible(),true);
+ assert.equal(await page.locator('.concept-replay').isEnabled(),true);
+}

@@ -289,6 +289,16 @@ html body .concept-dialog .concept-caption .science-keyword{color:#173f35}
 html body .concept-dialog .concept-fallback{position:relative;z-index:4;order:-1;width:min(900px,100%);max-height:45%;overflow:auto;color:var(--ink)}
 html body .concept-dialog .concept-meta{display:none}
 .concept-dialog :is(.dialog-head h2,.dialog-foot,.science-focus-rail){transition:opacity .2s,visibility .2s}
+/* 미션 영상에서는 자막을 가리지 않는 오른쪽 위에 건너뛰기만 고정한다. */
+html body .dialog.mission-film .dialog-foot{display:none}
+html body .dialog.mission-film .dialog-head .concept-skip{
+ position:absolute;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
+ display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:6px 16px;
+ font-size:clamp(17px,1.4vw,22px);font-weight:700;line-height:1.2;white-space:nowrap;
+ color:#123f42;background:#fffdf3;border:2px solid #175458;border-radius:24px;box-shadow:0 3px 10px #001b2840
+}
+html body .dialog.concept-dialog.mission-film .dialog-head h2{max-width:calc(100% - 165px)}
+html body .dialog.mission-film .concept-skip .icon{width:21px;height:21px}
 html body .concept-dialog.is-playing .dialog-head{background:none}
 html body .concept-dialog.is-playing :is(.dialog-head h2,.dialog-foot,.science-focus-rail){opacity:0;visibility:hidden;pointer-events:none}
 html body .concept-dialog.film-captions .concept-caption{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;animation:none}

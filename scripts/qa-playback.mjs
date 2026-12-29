@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
-import {calm,pick,seenAnswer,classicDash,sendGas} from './qa-pace.mjs';
+import {checkMissionFilm,calm,pick,seenAnswer,classicDash,sendGas} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 import {checkPlaybackTools,togglePlaybackTools} from './qa-playback-tools.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
@@ -72,6 +72,7 @@ for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
    }
   }
  }
+ if(await p.locator('.discovery-result').count())await checkMissionFilm(p);
  report.push({task:t.id,passed:true});console.log('Replay checked',t.id);
 }
 // A pause keeps the exact apparatus state; a rate change applies on resume.

@@ -2,7 +2,7 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {playWorkshop} from './qa-workshop.mjs';
-import {sendGas,plugLeak} from './qa-pace.mjs';
+import {checkMissionFilm,sendGas,plugLeak} from './qa-pace.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES} from '../src/data.js';
 import {voiceLines} from '../src/voice-lines.js';
@@ -64,15 +64,17 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await sendGas(p,task);
   await p.getByRole('button',{name:task.reason,exact:true}).click();
  }else await playWorkshop(p,i);
- await p.locator('.discovery-result').waitFor();await bounds(task.id);
- assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');
+ await p.locator('.discovery-result').waitFor();
+ await checkMissionFilm(p,{waitForPlayback:process.env.QA_SKIP_VIDEO!=='1',finish:process.env.QA_SKIP_VIDEO!=='1'&&i===0});
+ await bounds(task.id);
+ assert.equal(await p.locator('dialog[open]').count(),0,'The video returns to the completed experiment');
  assert.equal(await p.evaluate(async id=>Boolean((await import('/src/state.js')).store.save.drafts[id]),task.id),false,'A replay must start with a new draft');
  assert.equal(await p.locator('.discovery-result').evaluate(el=>el===document.activeElement),true);
  await p.keyboard.press('Tab');assert.equal(await p.locator('.completed-actions .primary').evaluate(el=>el===document.activeElement),true);
- if(i===stage.tasks.length-1)await voice('reward-'+stage.id);
+ if(i===stage.tasks.length-1)await voice('bridge-'+stage.id);
  if(i===0){await p.locator('.activity-host').evaluate(async el=>{await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));});await p.screenshot({path:`.tmp/qa/result-${stage.id}.png`,animations:'disabled'});}
  if(process.env.QA_SKIP_VIDEO!=='1'){
- await p.getByRole('button',{name:'개념 영상 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
+ await p.getByRole('button',{name:'개념 영상 다시 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
  const videoInfo=await v.evaluate(v=>({duration:v.duration,w:v.videoWidth,h:v.videoHeight,src:v.currentSrc}));
  assert.ok(Math.abs(videoInfo.duration-CONCEPT_SECONDS)<.1,`영상 길이 ${videoInfo.duration}`);
  await v.evaluate(v=>{v.pause();v.currentTime=4.2;});

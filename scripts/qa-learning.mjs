@@ -2,7 +2,7 @@ const QA=process.env.QA_URL||'http://127.0.0.1:4176';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 import {STAGES,GASES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
-import {calm,pick,predictFirst,seenAnswer,SEEN_SAME,SCALE_SAME,classicDash,sendGas,plugLeak} from './qa-pace.mjs';
+import {checkMissionFilm,calm,pick,predictFirst,seenAnswer,SEEN_SAME,SCALE_SAME,classicDash,sendGas,plugLeak} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
 import {DUEL_CLAIMS} from '../src/finale-duel-rules.js';
 import {CONCEPT_SECONDS} from '../src/concept-clips.js';
@@ -85,16 +85,18 @@ for(const stage of STAGES)for(const task of stage.tasks){
   }
   await pick(p,task.reason);
  }else await playWorkshop(p,i,{detour:true,miss:true,onStep:name=>name==='question'?bounds(task.id+'-question'):undefined}); // 12-24: 공작소는 장치 놀이로 바뀌었다
- await p.locator('.discovery-result').waitFor();await bounds(task.id);
+ await p.locator('.discovery-result').waitFor();
+ await checkMissionFilm(p,{waitForPlayback:process.env.QA_SKIP_VIDEO!=='1',finish:process.env.QA_SKIP_VIDEO!=='1'&&i===0});
+ await bounds(task.id);
  // 12-25: 무게와 바람도 틀린 횟수가 성취 기록에 남는다(이 점검에서 일부러 틀린 횟수+1).
  {const missed={'flow-1':2,'flow-2':1,'flow-3':2,'flow-4':3,'weight-1':3,'weight-2':2}[task.id];if(missed)assert.equal(await p.evaluate(async id=>(await import('/src/state.js')).store.save.achievement[id].tries,task.id),missed,`${task.id} 시도 횟수`);}
- assert.equal(await p.locator('dialog[open]').count(),0,'Completion must keep the experiment visible');
+ assert.equal(await p.locator('dialog[open]').count(),0,'The video returns to the completed experiment');
  assert.equal(await p.evaluate(async id=>Boolean((await import('/src/state.js')).store.save.drafts[id]),task.id),false,'A replay must start with a new draft');
  assert.equal(await p.locator('.discovery-result').evaluate(el=>el===document.activeElement),true);
  await p.keyboard.press('Tab');assert.equal(await p.locator('.completed-actions .primary').evaluate(el=>el===document.activeElement),true);
  if(i===0){await p.locator('.activity-host').evaluate(async el=>{await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));});await p.screenshot({path:`.tmp/qa/result-${stage.id}.png`,animations:'disabled'});}
  if(process.env.QA_SKIP_VIDEO!=='1'){
- await p.getByRole('button',{name:'개념 영상 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
+ await p.getByRole('button',{name:'개념 영상 다시 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
  const videoInfo=await v.evaluate(v=>({duration:v.duration,w:v.videoWidth,h:v.videoHeight,src:v.currentSrc}));
  assert.ok(Math.abs(videoInfo.duration-CONCEPT_SECONDS)<.1,`영상 길이 ${videoInfo.duration}`);
  await v.evaluate(v=>{v.pause();v.currentTime=4.2;});
@@ -131,7 +133,7 @@ for(let j=0;j<9;j++)for(let k=0;k<(liveSolution[j]-liveCells[j].rotation+4)%4;k+
  if(!await cell.isDisabled())assert.equal(await cell.evaluate(el=>el===document.activeElement),true,`focus lost on cell ${j}: `+await p.evaluate(()=>document.activeElement?.outerHTML.slice(0,160)));
 }
 {const answer=p.getByRole('button',{name:STAGES[0].tasks[0].seen.answer,exact:true});await answer.focus();await p.keyboard.press('Enter');} // 본 것도 키보드로 고른다
-await p.locator('.discovery-result').waitFor();await p.locator('.completed-actions .primary').click();assert.equal(new URL(p.url()).hash,'#stage/flow/1');
+await p.locator('.discovery-result').waitFor();await checkMissionFilm(p);await p.locator('.completed-actions .primary').click();assert.equal(new URL(p.url()).hash,'#stage/flow/1');
 // Leaving during the fan celebration must not save an abandoned attempt.
 await p.goto(QA+'/#stage/flow/0');
 const beforeAbort=await p.evaluate(async()=>(await import('/src/state.js')).store.save.evidence.flow[0].date);
