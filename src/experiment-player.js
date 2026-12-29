@@ -40,7 +40,18 @@ export function createPlayback({signal,schedule=setTimeout,cancel=clearTimeout,n
   return player;
 }
 
+// 교실에서 기기를 함께 쓰므로 이 화면을 새로 열 때마다 시연 도구를 숨긴다.
+// 의뢰를 옮겨도 모듈 상태는 유지하고, 학생의 저장 기록에는 쓰지 않는다.
 let preferredSpeed=1;
+export let playbackToolsVisible=false;
+const toolChanges=new EventTarget();
+export function setPlaybackToolsVisible(visible){
+  if(playbackToolsVisible===visible)return;
+  playbackToolsVisible=visible;
+  if(!visible)preferredSpeed=1;
+  toolChanges.dispatchEvent(new Event('change'));
+}
+
 export function mountExperimentPlayer(screen,{signal,onInstruction,onTargets}){
   const controls=screen.querySelector('.playback-controls');
   controls.innerHTML=`<button type="button" class="button secondary autoplay-button" aria-pressed="false">${icon('play')}<span>자동재생</span></button><label class="playback-speed"><span class="sr-only">자동재생 속도</span><select aria-label="자동재생 속도"><option value="0.5" aria-label="0.5배 천천히">0.5×</option><option value="1" aria-label="1배 보통">1×</option><option value="2" aria-label="2배 빠르게">2×</option></select></label>`;
@@ -50,11 +61,18 @@ export function mountExperimentPlayer(screen,{signal,onInstruction,onTargets}){
     toggle.setAttribute('aria-pressed',String(state==='running'));
     const label=state==='running'?'직접 해보기':state==='paused'?'이어서 재생':state==='finished'||state==='waiting'?'다시 관찰':'자동재생';
     toggle.innerHTML=`${icon(state==='running'?'pause':'play')}<span>${label}</span>`;
-    toggle.disabled=['complete','aborted'].includes(state);select.disabled=toggle.disabled;
+    toggle.disabled=!playbackToolsVisible||['complete','aborted'].includes(state);select.disabled=toggle.disabled;
     if(state==='running'&&step){if(step.label)onInstruction(step.label);if(step.target)onTargets(step.target);}
     if(state==='error')onInstruction('재생을 멈췄어요. 화면의 조작으로 이어서 탐구해요.');
   }});
-  player.setSpeed(preferredSpeed);select.value=String(preferredSpeed);
+  function syncTools(){
+    controls.hidden=!playbackToolsVisible;
+    if(controls.hidden&&player.state!=='idle')player.interrupt();
+    player.setSpeed(preferredSpeed);
+    select.value=String(preferredSpeed);
+  }
+  toolChanges.addEventListener('change',syncTools,{signal});
+  syncTools();
   toggle.onclick=()=>player.state==='running'?player.pause():player.play();
   select.onchange=()=>{preferredSpeed=Number(select.value);player.setSpeed(preferredSpeed);};
   const host=screen.querySelector('.activity-host');

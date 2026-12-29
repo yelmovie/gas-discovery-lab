@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {STAGES,CLIMATE_BASIS} from '../src/data.js';
 import {pick,seenAnswer,SEEN_SAME} from './qa-pace.mjs';
+import {togglePlaybackTools} from './qa-playback-tools.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const width=Number(process.env.QA_WIDTH)||1280,height=Number(process.env.QA_HEIGHT)||800,out=`.tmp/qa/run-stage/${width}x${height}`;await fs.mkdir(out,{recursive:true});
 const climate=STAGES.find(s=>s.id==='climate'),task=climate.tasks[3],KEY='gas-city-adventure-v1';
@@ -125,6 +126,7 @@ try{
   await pick(p,seenAnswer('climate',task));await pick(p,task.answer);if(task.askBasis)await pick(p,CLIMATE_BASIS.answer);await p.locator('.discovery-result').waitFor();
   assert.deepEqual((await saved(p)).evidence.climate.find(e=>e.taskId===task.id).details.records,expected);
   await open(p);await p.reload();await p.locator('.activity-screen').waitFor();await phase(p,'predict');
+  await togglePlaybackTools(p,true);
   await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').click();
   await p.locator('.mountain-classic').waitFor();
   await p.waitForFunction(()=>['finished','waiting'].includes(document.querySelector('.activity-screen')?.dataset.playback));

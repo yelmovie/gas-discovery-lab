@@ -6,20 +6,36 @@ import {STAGES,WEIGHT_BASIS,CLIMATE_BASIS} from '../src/data.js';
 import {createPipePuzzle} from '../src/model.js';
 import {calm,pick,seenAnswer,classicDash,sendGas} from './qa-pace.mjs';
 import {playWorkshop} from './qa-workshop.mjs';
+import {checkPlaybackTools,togglePlaybackTools} from './qa-playback-tools.mjs';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const root=process.cwd(),out='.tmp/qa/playback';await fs.mkdir(out,{recursive:true});
 const b=await chromium.launch({channel:'chrome',headless:true,args:[`--disk-cache-dir=${root}/.tmp/browser/playback-cache`,'--disable-crash-reporter']});
 const c=await b.newContext({viewport:{width:1024,height:600},storageState:{cookies:[],origins:[]},hasTouch:true,reducedMotion:'reduce'}),p=await classicDash(c).then(()=>c.newPage()),errors=[],report=[];
 p.on('pageerror',e=>errors.push(e.message));
 await c.addInitScript(evidence=>{if(!localStorage.getItem('gas-city-adventure-v1'))localStorage.setItem('gas-city-adventure-v1',JSON.stringify({version:1,introSeen:true,evidence,drafts:{},settings:{music:false,sfx:false}}));},Object.fromEntries(STAGES.map(s=>[s.id,s.tasks.map(t=>({taskId:t.id,summary:'격리된 자동재생 검증',details:{},date:'before'}))])));
-async function open(stage,i){await p.goto(`${QA}/#stage/${stage}/${i}`);await p.locator('.activity-screen').waitFor();}
+async function open(stage,i){await p.goto(`${QA}/#stage/${stage}/${i}`);await p.locator(`.activity-screen[data-stage="${stage}"] .mission-heading h1`).filter({hasText:STAGES.find(s=>s.id===stage).tasks[i].title}).waitFor();}
 async function play(){await p.getByRole('combobox',{name:'자동재생 속도'}).selectOption('2');await p.locator('.autoplay-button').tap();}
 async function settled(){await p.waitForFunction(()=>['finished','waiting','error'].includes(document.querySelector('.activity-screen')?.dataset.playback));assert.notEqual(await p.locator('.activity-screen').getAttribute('data-playback'),'error');}
 async function evidence(task){return p.evaluate(async t=>(await import('/src/state.js')).store.save.evidence[t.id.split('-')[0]].find(x=>x.taskId===t.id),task);}
 async function draft(task){return p.evaluate(async id=>(await import('/src/state.js')).store.save.drafts[id],task.id);}
 try{
 for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
- const t=s.tasks[i];await open(s.id,i);const before=await draft(t);
+ await open(s.id,i);
+ await checkPlaybackTools(p,false);
+}
+await open('delivery',0);
+await togglePlaybackTools(p,true);
+await p.locator('.playback-speed select').selectOption('0.5');
+await p.locator('.autoplay-button').tap();
+assert.equal(await p.locator('.activity-screen').getAttribute('data-playback'),'running');
+await togglePlaybackTools(p,false);
+assert.equal(await p.locator('.playback-speed select').inputValue(),'1');
+await togglePlaybackTools(p,true);
+await p.reload();
+await checkPlaybackTools(p,false);
+await togglePlaybackTools(p,true);
+for(const s of STAGES)for(let i=0;i<s.tasks.length;i++){
+ const t=s.tasks[i];await open(s.id,i);await checkPlaybackTools(p,true);const before=await draft(t);
  if(s.id==='engineering'){
   // 12-24: 자동재생은 손짓만 보여 준다. 만든 장치는 남기지만 목표를 이루거나 물음·이름표를 대신 고르지 않는다.
   const goals=()=>p.locator('.ws-board .is-done').count(),watch=async()=>{await play();await settled();assert.equal(await p.locator('.discovery-result').count(),0,'Replay never finishes a device');};
@@ -71,7 +87,7 @@ await open('weight',0);await p.getByRole('combobox',{name:'자동재생 속도'}
 const left=await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1'));await p.waitForTimeout(2100);assert.equal(await p.evaluate(()=>localStorage.getItem('gas-city-adventure-v1')),left);
 // Teacher controls stay available in a separate dialog and close on navigation.
 await p.evaluate(async()=>{(await import('/src/state.js')).setTeacherPreview(true);});await open('engineering',0);await p.getByRole('button',{name:'교사용 빠른 이동',exact:true}).tap();await p.locator('.teacher-nav-dialog').waitFor();await p.getByRole('button',{name:'다음 단계 (오른쪽 방향키)',exact:true}).tap();assert.equal(await p.locator('dialog[open]').count(),0);assert.ok(p.url().endsWith('#stage/engineering/1'));
-assert.deepEqual(errors,[]);await fs.writeFile(`${out}/report.json`,JSON.stringify({report,errors,pauseResume:true,speedChange:true,manualInterruption:true,abort:true,teacherNavigation:true},null,2));console.log('PASS: all 20 autoplay boundaries, pause/resume, speed, manual interruption, abort and teacher navigation');
+assert.deepEqual(errors,[]);await fs.writeFile(`${out}/report.json`,JSON.stringify({report,errors,pauseResume:true,speedChange:true,manualInterruption:true,abort:true,teacherNavigation:true},null,2));console.log(`PASS: ${report.length} activities, teacher switch, pause/resume, speed, manual interruption, abort and teacher navigation`);
 }finally{await b.close();}
 
 // 2026-12-01: 환경 관측소 1~3번은 해 보기 전에 예상을 먼저 고른다.
