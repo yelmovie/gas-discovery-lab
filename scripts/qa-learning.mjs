@@ -86,7 +86,8 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await pick(p,task.reason);
  }else await playWorkshop(p,i,{detour:true,miss:true,onStep:name=>name==='question'?bounds(task.id+'-question'):undefined}); // 12-24: 공작소는 장치 놀이로 바뀌었다
  await p.locator('.discovery-result').waitFor();
- await checkMissionFilm(p,{waitForPlayback:process.env.QA_SKIP_VIDEO!=='1',finish:process.env.QA_SKIP_VIDEO!=='1'&&i===0});
+ const completedStage=i===stage.tasks.length-1?stage.id:null;
+ await checkMissionFilm(p,{completedStage,waitForPlayback:process.env.QA_SKIP_VIDEO!=='1',finish:process.env.QA_SKIP_VIDEO!=='1'&&stage.id==='flow'});
  await bounds(task.id);
  // 12-25: 무게와 바람도 틀린 횟수가 성취 기록에 남는다(이 점검에서 일부러 틀린 횟수+1).
  {const missed={'flow-1':2,'flow-2':1,'flow-3':2,'flow-4':3,'weight-1':3,'weight-2':2}[task.id];if(missed)assert.equal(await p.evaluate(async id=>(await import('/src/state.js')).store.save.achievement[id].tries,task.id),missed,`${task.id} 시도 횟수`);}
@@ -95,7 +96,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  assert.equal(await p.locator('.discovery-result').evaluate(el=>el===document.activeElement),true);
  await p.keyboard.press('Tab');assert.equal(await p.locator('.completed-actions .primary').evaluate(el=>el===document.activeElement),true);
  if(i===0){await p.locator('.activity-host').evaluate(async el=>{await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));});await p.screenshot({path:`.tmp/qa/result-${stage.id}.png`,animations:'disabled'});}
- if(process.env.QA_SKIP_VIDEO!=='1'){
+ if(completedStage&&process.env.QA_SKIP_VIDEO!=='1'){
  await p.getByRole('button',{name:'개념 영상 다시 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
  const videoInfo=await v.evaluate(v=>({duration:v.duration,w:v.videoWidth,h:v.videoHeight,src:v.currentSrc}));
  assert.ok(Math.abs(videoInfo.duration-CONCEPT_SECONDS)<.1,`영상 길이 ${videoInfo.duration}`);
@@ -103,7 +104,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.waitForFunction(()=>{const video=document.querySelector('.concept-dialog video');return video&&!video.seeking&&Math.abs(video.currentTime-4.2)<.1;},null,{timeout:15000});
  assert.equal(await p.locator('[data-science-step].is-current').getAttribute('data-science-step'),'1','4.2초는 두 번째 장면');
  await bounds(task.id+'-video');
- if(i===0)await p.screenshot({path:`.tmp/qa/video-${stage.id}.png`});
+ await p.screenshot({path:`.tmp/qa/video-${stage.id}.png`});
  await p.keyboard.press('Escape');
  }
  const count=await p.evaluate(async id=>(await import('/src/state.js')).store.save.evidence[id].length,stage.id);assert.equal(count,i+1);

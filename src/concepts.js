@@ -3,13 +3,9 @@ import {html,button,openDialog,escapeHTML} from './ui.js';
 import {quietAudio,sound} from './audio.js';
 import {icon} from './icons.js';
 import {narration} from './game-voices.js';
-import {CONCEPT_CLIPS,CONCEPT_WORDS,CONCEPT_LABELS,CONCEPT_SECONDS,CUE_SECONDS,cueAt,conceptVoice} from './concept-clips.js';
+import {conceptFor,CONCEPT_WORDS,CONCEPT_LABELS,CONCEPT_SECONDS,CUE_SECONDS,cueAt,conceptVoice} from './concept-clips.js';
 
-export function conceptFor(stage,task){
- const id=stage.id==='climate'?task.mode:stage.id==='delivery'?({nitrogen:'nitrogen',oxygen:'oxygen',carbon:task.id.endsWith('4')?'extinguisher':'carbon'})[task.gas]:task.concept||stage.id;
- const clips=CONCEPT_CLIPS;
- return {id,title:clips[id][0],cues:clips[id][1]};
-}
+export {conceptFor};
 
 // Discovery is saved before opening. A broken/blocked video can never trap a learner.
 export function openConcept(stage,task,{nextLabel='활동으로 돌아가기',onNext=()=>{},signal,reward='',fromMission=false}={}){

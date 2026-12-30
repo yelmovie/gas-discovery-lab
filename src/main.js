@@ -6,7 +6,8 @@ import {storyScreens,rememberStoryReturn} from './story-screens.js';
 import {TEACHER_SCREENS,teacherControls} from './teacher-dock.js';
 import {store,persist,award,allComplete,completeFinale,resetProgress} from './state.js';
 import {noteHint} from './achievement.js';
-import {completeStage,isStageOpen,evidenceRounds} from './model.js';
+import {stageConcepts} from './concept-clips.js';
+import {completeStage,stageOutcome,isStageOpen,evidenceRounds} from './model.js';
 import {html,button,openDialog,prop,buddy,escapeHTML,announce,holdButton,SOLI_IMAGE} from './ui.js';
 import './touch.js'; // 조금 밀린 손가락도 누른 것으로 받는다(첫 화면부터)
 import {icon} from './icons.js';
@@ -359,11 +360,11 @@ function showStage(host,stage){
    list.append(html(`<div class="stage-task ${current?'current':'locked'}"${current?' aria-current="step"':''}>${content}</div>`));
   }
  }
- if(records.length){
-  const replay=button('개념 영상 다시 보기',()=>{
+ if(finished){
+  const replay=button('개념 영상 모아 보기',()=>{
    const menu=html('<div class="concept-library"></div>'),dialog=openDialog('나의 개념 영상',menu);
-   for(const task of stage.tasks.filter(isRecorded)){
-    menu.append(button(task.title,()=>{dialog.close();openConcept(stage,task,{signal:abort.signal});},'button secondary'));
+   for(const {task,title} of stageConcepts(stage)){
+    menu.append(button(title,()=>{dialog.close();openConcept(stage,task,{signal:abort.signal});},'button secondary'));
    }
   },'button secondary concept-revisit');
   host.querySelector('.stage-plan').append(replay);
@@ -398,9 +399,8 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
   saveDraft:draft=>{if(completing||context.signal.aborted)return;store.save.drafts[task.id]=draft;persist();},
   guide:(step,text,newHints)=>{host.dataset.step=step;if(text!==null&&player.state!=='running'){direction.innerHTML=emphasizeConcept(text,stage.keyTerms);voiceForText(direction,text,abort.signal);}if(newHints)hints=newHints;},
   complete:(summary,details)=>{if(completing||context.signal.aborted)return;question('','');completing=true;narration.stop();player.complete();nextAction([]);const alreadyComplete=completeStage(store.save,stage.id),rounds=evidenceRounds(task,details);award(stage,task,summary,rounds.length?{...details,rounds}:details);/* 12-22: 무게·부피 증거는 회차별로도 남긴다 */cue('award',{delay:.95});
-   const finished=completeStage(store.save,stage.id);
-   if(finished&&!alreadyComplete&&!store.demo)pendingRestoration.add(stage.id);
-   const nextIndex=index<stage.tasks.length-1?index+1:stage.tasks.findIndex(t=>!store.save.evidence[stage.id].some(e=>e.taskId===t.id));
+   const {finished,justFinished,nextIndex,reviewTask}=stageOutcome(store.save,stage,index,alreadyComplete);
+   if(justFinished&&!store.demo)pendingRestoration.add(stage.id);
    delete store.save.drafts[task.id];store.save.last=nextIndex>=0?{screen:'activity',stageId:stage.id,index:nextIndex}:{screen:'map'};persist();
    const nextLabel=nextIndex>=0?'다음 의뢰 시작':'마을 변화 보러 가기';
    let proceeding=false;const proceed=()=>{if(proceeding||context.signal.aborted)return;proceeding=true;if(nextIndex>=0)navigate({screen:'activity',stageId:stage.id,index:nextIndex});else{returnFrom=stage.id;navigate({screen:'map'});}};
@@ -410,9 +410,10 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
     <p>${emphasizeConcept(summary,stage.keyTerms)}</p>
    </section>`);
    const actions=html('<div class="completed-actions"></div>');
-   const replay=button('개념 영상 다시 보기',review,'button secondary concept-replay');
+   const replay=reviewTask&&button('개념 영상 다시 보기',review,'button secondary concept-replay');
    const next=button(`${nextLabel} ${icon('arrow')}`,proceed,'button primary is-next-action success-next');
-   actions.append(next,replay);
+   actions.append(next);
+   if(replay)actions.append(replay);
    if(slot)slot.replaceChildren(result);else host.querySelector('.activity-host').append(result);
    host.querySelector('.playback-controls').replaceWith(actions);
    host.classList.add('activity-complete');
@@ -421,22 +422,24 @@ function showActivity(host,stage,index,{mount,mountPlayer}){
    host.querySelectorAll('.activity-feedback').forEach(element=>element.hidden=true);
    result.tabIndex=-1;
    result.focus({preventScroll:true});
-   // 먼저 저장한 결과로 돌아온다. 자동 영상과 다섯 시설의 마무리 음성이 겹치지 않게 한다.
+   // 중간에는 다음 의뢰로 바로 진행한다. 재도전할 때는 직접 눌러야 영상이 열린다.
    async function review(){
-    if(replay.disabled||context.signal.aborted||proceeding)return;
+    if(!replay||replay.disabled||context.signal.aborted||proceeding)return;
     next.disabled=replay.disabled=true;
-    await openConcept(stage,task,{signal:context.signal,fromMission:true});
+    await openConcept(stage,reviewTask,{signal:context.signal,fromMission:true});
     if(context.signal.aborted||proceeding)return;
     next.disabled=replay.disabled=false;
    }
-   review().then(()=>{
+   if(justFinished)review().then(showResult);
+   else showResult();
+   function showResult(){
     if(context.signal.aborted||proceeding)return;
     result.focus({preventScroll:true});
     announce(summary);
     if(nextIndex<0&&attachVoice(actions,`bridge-${stage.id}`,context.signal)){
      actions.querySelector('.npc-dialogue-voice').classList.add('bridge-voice');
     }
-   });
+   }
   }};
  try{mount(host.querySelector('.activity-host'),task,context);}
  catch(error){

@@ -65,7 +65,8 @@ for(const stage of STAGES)for(const task of stage.tasks){
   await p.getByRole('button',{name:task.reason,exact:true}).click();
  }else await playWorkshop(p,i);
  await p.locator('.discovery-result').waitFor();
- await checkMissionFilm(p,{waitForPlayback:process.env.QA_SKIP_VIDEO!=='1',finish:process.env.QA_SKIP_VIDEO!=='1'&&i===0});
+ const completedStage=i===stage.tasks.length-1?stage.id:null;
+ await checkMissionFilm(p,{completedStage,waitForPlayback:process.env.QA_SKIP_VIDEO!=='1',finish:process.env.QA_SKIP_VIDEO!=='1'&&stage.id==='flow'});
  await bounds(task.id);
  assert.equal(await p.locator('dialog[open]').count(),0,'The video returns to the completed experiment');
  assert.equal(await p.evaluate(async id=>Boolean((await import('/src/state.js')).store.save.drafts[id]),task.id),false,'A replay must start with a new draft');
@@ -73,7 +74,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.keyboard.press('Tab');assert.equal(await p.locator('.completed-actions .primary').evaluate(el=>el===document.activeElement),true);
  if(i===stage.tasks.length-1)await voice('bridge-'+stage.id);
  if(i===0){await p.locator('.activity-host').evaluate(async el=>{await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));});await p.screenshot({path:`.tmp/qa/result-${stage.id}.png`,animations:'disabled'});}
- if(process.env.QA_SKIP_VIDEO!=='1'){
+ if(completedStage&&process.env.QA_SKIP_VIDEO!=='1'){
  await p.getByRole('button',{name:'개념 영상 다시 보기',exact:true}).click();await p.locator('.concept-dialog').waitFor();const v=p.locator('.concept-dialog video');await p.waitForFunction(()=>{const v=document.querySelector('video');return v?.readyState>=2&&v.videoWidth===1280;});
  const videoInfo=await v.evaluate(v=>({duration:v.duration,w:v.videoWidth,h:v.videoHeight,src:v.currentSrc}));
  assert.ok(Math.abs(videoInfo.duration-CONCEPT_SECONDS)<.1,`영상 길이 ${videoInfo.duration}`);
@@ -81,7 +82,7 @@ for(const stage of STAGES)for(const task of stage.tasks){
  await p.waitForFunction(()=>{const video=document.querySelector('.concept-dialog video');return video&&!video.seeking&&Math.abs(video.currentTime-4.2)<.1;},null,{timeout:15000});
  assert.equal(await p.locator('[data-science-step].is-current').getAttribute('data-science-step'),'1','4.2초는 두 번째 장면');
  await bounds(task.id+'-video');
- if(i===0)await p.screenshot({path:`.tmp/qa/video-${stage.id}.png`});
+ await p.screenshot({path:`.tmp/qa/video-${stage.id}.png`});
  await p.keyboard.press('Escape');
  }
  const count=await p.evaluate(async id=>(await import('/src/state.js')).store.save.evidence[id].length,stage.id);assert.equal(count,i+1);

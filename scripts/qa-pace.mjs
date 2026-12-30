@@ -45,10 +45,20 @@ export async function plugLeak(page,{how='click',miss=false}={}){
  return found;
 }
 
-// 완료 직후 선택 없이 한 편만 열린다. 건너뛰면 원래 결과와 다음 행동이 남아야 한다.
-export async function checkMissionFilm(page,{waitForPlayback=true,finish=false}={}){
+// 처음으로 모든 의뢰를 해결한 경우만 시설별 대표 영상 한 편이 열린다.
+const finalClip={flow:'flow',weight:'weight',climate:'pressure',delivery:'extinguisher',engineering:'engineering'};
+export async function checkMissionFilm(page,{completedStage=null,waitForPlayback=true,finish=false}={}){
  const film=page.locator('dialog.mission-film[open]'),skip=film.getByRole('button',{name:'건너뛰기',exact:true});
+ if(!completedStage){
+  assert.equal(await film.count(),0,'중간 의뢰와 재도전에서는 자동 재생하지 않는다');
+  assert.equal(await page.locator('.success-next').isEnabled(),true,'영상 대기 없이 다음 행동을 할 수 있다');
+  if((await page.locator('.success-next').textContent()).includes('다음 의뢰')){
+   assert.equal(await page.locator('.concept-replay').count(),0);
+  }
+  return;
+ }
  await skip.waitFor();
+ assert.equal(await film.locator('video').getAttribute('poster'),'/assets/concepts-v2/'+finalClip[completedStage]+'.webp');
  assert.equal(await film.count(),1);
  if(waitForPlayback){
   await page.waitForFunction(()=>{const video=document.querySelector('dialog.mission-film[open] video');return video&&!video.paused&&video.currentTime>0;},null,{timeout:12000});
@@ -59,6 +69,7 @@ export async function checkMissionFilm(page,{waitForPlayback=true,finish=false}=
  if(!finish)await skip.click();
  await film.waitFor({state:'detached',timeout:35000});
  await page.locator('.success-next:enabled').waitFor();
+ assert.equal(await film.count(),0,'같은 영상을 다시 열지 않는다');
  assert.equal(await page.locator('.discovery-result').isVisible(),true);
  assert.equal(await page.locator('.concept-replay').isEnabled(),true);
 }

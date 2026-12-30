@@ -15,6 +15,22 @@ export const CONCEPT_CLIPS={
  engineering:['공기의 성질로 움직이는 장치',['눌린 공기는 다시 커지면서 구슬을 밀어내요.','공기가 나가면 수레는 반대쪽으로 움직여요.','따뜻하게 하면 기체가 차지하는 공간이 커져요.']],
  car:['공기는 뒤로, 자동차는 앞으로',['풍선에 공기를 모으고 출구를 뒤로 향하게 해요.','공기가 뒤로 빠져나가요.','공기가 뒤로 나가면서 자동차는 앞으로 움직여요.']]
 };
+export function conceptFor(stage,task){
+ const id=stage.id==='climate'?task.mode:stage.id==='delivery'?({nitrogen:'nitrogen',oxygen:'oxygen',carbon:task.id.endsWith('4')?'extinguisher':'carbon'})[task.gas]:task.concept||stage.id;
+ const clips=CONCEPT_CLIPS;
+ return {id,title:clips[id][0],cues:clips[id][1]};
+}
+
+// 같은 영상을 쓰는 의뢰가 여럿이어도 모아 보기에서는 한 번만 보인다.
+export function stageConcepts(stage){
+ const clips=new Map();
+ for(const task of stage.tasks){
+  const clip=conceptFor(stage,task);
+  if(!clips.has(clip.id))clips.set(clip.id,{...clip,task});
+ }
+ return [...clips.values()];
+}
+
 // 마지막 장면은 온도 실험의 녹음을 다시 쓴다. 예전 풍선 승강기 녹음은 재생하지 않는다.
 export const conceptVoice=(id,i)=>id==='engineering'&&i===2?'concept-temperature-2':'concept-'+id+'-'+(i+1);
 export const CONCEPT_WORDS={flow:['공기','관','이동'],weight:['0점','공기','무게'],temperature:['기체의 양','따뜻','부피','차갑'],pressure:['기체의 양','온도','힘','압력','부풀'],nitrogen:['질소','반응'],oxygen:['산소','호흡'],carbon:['이산화 탄소','녹아','기포'],extinguisher:['이산화 탄소','불이 타는 것을 돕지','성질'],engineering:['눌린 공기','반대쪽','따뜻','공간'],car:['공기','뒤로','자동차','앞으로']};

@@ -96,7 +96,7 @@ async function solve(stage,task,index){
   }
   await tap(button(task.reason));
  }else await playWorkshop(page,index,{how:'tap',detour:true,miss:index===0,onStep:name=>name==='failed'?shot(`engineering-${index+1}-failed`):undefined});
- await page.locator('.discovery-result').waitFor();await checkMissionFilm(page);const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
+ await page.locator('.discovery-result').waitFor();await checkMissionFilm(page,{completedStage:index===stage.tasks.length-1?stage.id:null});const s=await save();assert.equal(s.settings.adminUnlockAll,false);assert.equal(s.evidence[stage.id].filter(e=>e.taskId===task.id).length,1);await shot(task.id+'-complete');mark('student completed '+task.id,{count:s.evidence[stage.id].length});await checkpoint('latest');
 }
 // 12-22: 완료 표시 클래스(.pm-finished)가 없어져 마지막 미션 완료는 저장(won)으로 확인한다.
 async function optionalMissions(){

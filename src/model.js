@@ -92,6 +92,16 @@ export function resumeDelivery(task,draft){
 }
 export function validateDelivery(gas,reason,task){if(gas!==task.gas)return {ok:false,kind:'gas'};if(reason!==task.reason)return {ok:false,kind:'reason'};return {ok:true};}
 export function completeStage(save,id){const stage=STAGES.find(s=>s.id===id);if(!stage)return false;const ids=new Set((save.evidence?.[id]||[]).map(e=>e.taskId));return stage.tasks.every(t=>ids.has(t.id));}
+// 마지막 번호만으로 완료를 판단하지 않는다. 저장된 모든 의뢰가 처음 갖춰진 순간에만 자동 재생한다.
+export function stageOutcome(save,stage,index,wasComplete){
+ const finished=completeStage(save,stage.id);
+ const justFinished=finished&&!wasComplete;
+ const nextIndex=finished
+  ? (!justFinished&&index+1<stage.tasks.length?index+1:-1)
+  : stage.tasks.findIndex(task=>!save.evidence[stage.id].some(record=>record.taskId===task.id));
+ const reviewTask=finished&&nextIndex<0?stage.tasks.at(-1):null;
+ return {finished,justFinished,nextIndex,reviewTask};
+}
 export function isStageOpen(save,index){if(!Number.isInteger(index)||index<0||index>=STAGES.length)return false;return save.settings?.adminUnlockAll===true||index===0||completeStage(save,STAGES[index-1].id);}
 // Teacher shortcuts: map → (facility intro → 4 tasks) × 5 → finale, one flat path.
 export function teacherRoute(route,move){
